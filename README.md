@@ -1,3 +1,3 @@
 Project : PlanetarySimulator
 Dorian COLLINET
-Séverin Vaillant
+Séverin VAILLANT
