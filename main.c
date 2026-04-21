@@ -22,16 +22,16 @@ int main(void) {
     InitWindow(screenWidth, screenHeight, "PlanetarySimulator - Dorian & Séverin");
 
     //2 bodies
-    body_t body1;
-    body_t body2;
-    // body_t moon;
-    ds_body_init_from_raw(&body1,"Sun",1.989e30,0,0,0,0,696.342e6);
-    ds_body_init_from_raw(&body2,"Earth",5.972e24,1.496e11,0,0,29780.0,6378e3);
-    // ds_body_init_from_raw(&moon,"Moon",7.342e22,1.496e11+384400000*90.0,0,0,29780.0+1022.0,17374e3);
+    body_t Sun;
+    body_t Earth;
+    body_t Jupiter;
+    ds_body_init_from_raw(&Sun,"Sun",1.989e30,0,0,0,0,696.342e6);
+    ds_body_init_from_raw(&Earth,"Earth",5.972e24,1.496e11,0,0,29780.0,6378e3);
+    ds_body_init_from_raw(&Jupiter,"Jupiter",1.898e27,7.785e11,0,0,13070.0,69911e3);
 
     //Camera
     Camera2D camera = {0};
-    camera.target = (Vector2)body1.pos; // What we look at (meters)
+    camera.target = (Vector2)Sun.pos; // What we look at (meters)
     camera.offset = (Vector2){ screenWidth/2.0f, screenHeight/2.0f }; // centre of the screen
     camera.zoom = 1e-9f; // conversion m -> pixels (1e11 -> 100 pixels) : links the physical space to the screen pixels !
     camera.rotation = 0.0f;
@@ -59,12 +59,11 @@ int main(void) {
             ClearBackground(BLACK);
 
             DrawText("First test : 2 bodies (+ moon)", 10, 10, 20, RAYWHITE);
-            DrawCircleV((Vector2)body1.pos, 100*body1.radius, ORANGE);
-            DrawCircleV((Vector2)body2.pos, 1000*body2.radius, BLUE);
-            // DrawCircleV((Vector2)moon.pos, 100*moon.radius, GRAY);
-            ph_2bodies_acceleration(&body1, &body2, dt);
-            // ph_2bodies_acceleration(&body1, &moon, dt);
-            // ph_2bodies_acceleration(&body2, &moon, dt);
+            DrawCircleV((Vector2)Sun.pos, 100*Sun.radius, ORANGE);
+            DrawCircleV((Vector2)Earth.pos, 1000*Earth.radius, BLUE);
+            DrawCircleV((Vector2)Jupiter.pos, 100*Jupiter.radius, BROWN);
+            ph_2bodies_acceleration(&Sun, &Earth, dt);
+            ph_2bodies_acceleration(&Sun, &Jupiter, dt);
             
 
 
