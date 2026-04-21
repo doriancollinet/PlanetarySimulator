@@ -1,8 +1,12 @@
+//Including the standard libraries
 #include <stdio.h>
+
+//Including our libraries
 #include "raylib.h"
 
 //Including the project files
 #include "data_structures.h"
+
 
 // #include "data_structures.c"
 
@@ -13,18 +17,24 @@ int main(void) {
     // Initialization
     //--------------------------------------------------------------------------------------
     const int screenWidth = 1920;
-    const int screenHeight = 1200;
-
+    const int screenHeight = 1080;
     InitWindow(screenWidth, screenHeight, "PlanetarySimulator - Dorian & Séverin");
 
     //2 bodies
-    // body_t body1;
-    // body_t body2;
-    // float mas
-    // ds_body_init(&body1,"Soleil",0,0,0,0,0,0);
-    Vector2 ballPosition = { (float)screenWidth/2, (float)screenHeight/2 };
+    body_t body1;
+    body_t body2;
+    ds_body_init_from_raw(&body1,"Sun",1.989e30,0,0,0,0,696.342e6);
+    ds_body_init_from_raw(&body2,"Earth",5.972e24,1.496e11,0,0,29780.0,6378e3);
+    // Vector2 ballPosition = { (float)screenWidth/2, (float)screenHeight/2 };
 
-    SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
+    //Camera
+    Camera2D camera = {0};
+    camera.target = (Vector2)body1.pos; // What we look at (meters)
+    camera.offset = (Vector2){ screenWidth/2.0f, screenHeight/2.0f }; // centre of the screen
+    camera.zoom = 1e-9f; // conversion m -> pixels (1e11 -> 100 pixels) : links the physical space to the screen pixels !
+    camera.rotation = 0.0f;
+
+    SetTargetFPS(60);               // Set our simulation to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
 
     // Main simulation loop
@@ -32,21 +42,23 @@ int main(void) {
     {
         // Update
         //----------------------------------------------------------------------------------
-        if (IsKeyDown(KEY_RIGHT)) ballPosition.x += 2.0f;
-        if (IsKeyDown(KEY_LEFT)) ballPosition.x -= 2.0f;
-        if (IsKeyDown(KEY_UP)) ballPosition.y -= 2.0f;
-        if (IsKeyDown(KEY_DOWN)) ballPosition.y += 2.0f;
+       
         //----------------------------------------------------------------------------------
 
         // Draw
         //----------------------------------------------------------------------------------
         BeginDrawing();
+        BeginMode2D(camera);
 
-            ClearBackground(RAYWHITE);
 
-            DrawText("move the ball with arrow keys", 10, 10, 20, DARKGRAY);
+            ClearBackground(BLACK);
 
-            DrawCircleV(ballPosition, 50, MAROON);
+            DrawText("First test : 2 bodies", 10, 10, 20, RAYWHITE);
+            DrawCircleV((Vector2)body1.pos, 100*body1.radius, ORANGE);
+            DrawCircleV((Vector2)body2.pos, 1000*body2.radius, BLUE);
+
+
+            // DrawCircleV(ballPosition, 50, ORANGE);
 
         EndDrawing();
         //----------------------------------------------------------------------------------

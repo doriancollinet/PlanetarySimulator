@@ -8,7 +8,7 @@
 #ifndef DATA_STRUCTURES_H
 #define DATA_STRUCTURES_H
 
-#include "generic_list.h"
+#include "list.h"
 #include "raylib.h"
 
 
