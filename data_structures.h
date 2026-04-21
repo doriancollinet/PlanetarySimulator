@@ -41,6 +41,20 @@ typedef struct body {
 void ds_body_init(struct body* body1, char* name, float* mass, float* x, float* y, float* vx, float*vy, float* radius);
 
 /**
+ * @brief Initialisation of a body without pointers. The body has already been declared.
+ * 
+ * @param body1 is a pointer towards the body to be initialized.
+ * @param name is a pointer towards a string to designate this body.
+ * @param mass is a float : the body's mass.
+ * @param x is a float : the body's x position.
+ * @param y is a float : the body's y position.
+ * @param vx is a float : the body's x velocity.
+ * @param vy is a float : the body's y velocity.
+ * @param radius is a float : the body's radius.
+ */
+void ds_body_init_from_raw(body_t* body1, char* name, float mass, float x, float y, float vx, float vy, float radius);
+
+/**
  * @brief Inserting a body in the list of all simulated celestial bodies.
  * 
  * @param bodies_list is a pointer towards the list of all simulated celestial bodies.

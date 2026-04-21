@@ -12,6 +12,16 @@ void ds_body_init(body_t* body1, char* name, float* mass, float* x, float* y, fl
     body1->vel.y = *vy;
     body1->radius = *radius;
 }
+// Initialisation of a body through pointers. It has already been declared.
+void ds_body_init_from_raw(body_t* body1, char* name, float mass, float x, float y, float vx, float vy, float radius) {
+    body1->name = name;
+    body1->mass = mass;
+    body1->pos.x = x; 
+    body1->pos.y = y;
+    body1->vel.x = vx;
+    body1->vel.y = vy;
+    body1->radius = radius;
+}
 
 // Function to add a body to the bodies list
 void ds_bodies_list_append(generic_list_t* bodies_list, struct body* body1) {
