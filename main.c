@@ -18,9 +18,10 @@ int main(void) {
     InitWindow(screenWidth, screenHeight, "PlanetarySimulator - Dorian & Séverin");
 
     //2 bodies
-    body_t body1;
-    body_t body2;
-    ds_body_init(&body1,"Soleil",0,0,0,0,0,0);
+    // body_t body1;
+    // body_t body2;
+    // float mas
+    // ds_body_init(&body1,"Soleil",0,0,0,0,0,0);
     Vector2 ballPosition = { (float)screenWidth/2, (float)screenHeight/2 };
 
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
