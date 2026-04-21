@@ -1,3 +1,10 @@
+/**
+ * @file data_structures.h
+ * @brief Here we implement all the data structures we will use in this projet. Note : some stuctures from the raylib library are used.
+ * @date 2026-04-21
+ *  
+ */
+
 #ifndef DATA_STRUCTURES_H
 #define DATA_STRUCTURES_H
 
@@ -5,8 +12,10 @@
 #include "raylib.h"
 
 
-// Definition of a body
-
+/**
+ * @brief Data structure to represent a celestial body (planet, star, ...) with its main fixed or evolving data.
+ * 
+ */
 typedef struct body {
     char* name;
     float mass;      // en kg
@@ -17,13 +26,34 @@ typedef struct body {
 } body_t ;
 
 
-
+/**
+ * @brief Initialisation of a body through pointers. It has already been declared.
+ * 
+ * @param body1 is a pointer towards the body to be initialized.
+ * @param name is a pointer towards a string to designate this body. 
+ * @param mass is a pointer towards a float : the body's mass.
+ * @param x is a pointer towards a float : the body's x position.
+ * @param y is a pointer towards a float : the body's y position.
+ * @param vx is a pointer towards a float : the body's x velocity
+ * @param vy is a pointer towards a float : the body's y velocity
+ * @param radius is a pointer towards a float : the body's radius.
+ */
 void ds_body_init(struct body* body1, char* name, float* mass, float* x, float* y, float* vx, float*vy, float* radius);
 
-
+/**
+ * @brief Inserting a body in the list of all simulated celestial bodies.
+ * 
+ * @param bodies_list is a pointer towards the list of all simulated celestial bodies.
+ * @param body1 is a pointer towards the body to be inserted.
+ */
 void ds_bodies_list_append(generic_list_t* bodies_list, struct body* body1);
 
-
+/**
+ * @brief Removing a body from the list of all simulated celestial bodies.
+ * 
+ * @param bodies_list is a pointer towards the list of all simulated celestial bodies.
+ * @param body1 is a pointer towards the body to be removed.
+ */
 void ds_bodies_list_remove(generic_list_t* bodies_list, struct body* body1);
 
 

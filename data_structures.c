@@ -1,9 +1,9 @@
 #include "generic_list.h"
 #include "data_structures.h"
 
-// Fonction pour initialiser un body : on considère que le body a déjà été déclaré auparavant (mais il faut maintenant initialiser ses valeurs)
 
-void ds_body_init(struct body* body1, char* name, float* mass, float* x, float* y, float* vx, float*vy, float* radius) {
+// Initialisation of a body through pointers. It has already been declared.
+void ds_body_init(body_t* body1, char* name, float* mass, float* x, float* y, float* vx, float*vy, float* radius) {
     body1->name = name;
     body1->mass = *mass;
     body1->pos.x = *x; 
@@ -14,13 +14,11 @@ void ds_body_init(struct body* body1, char* name, float* mass, float* x, float* 
 }
 
 // Function to add a body to the bodies list
-
 void ds_bodies_list_append(generic_list_t* bodies_list, struct body* body1) {
     integer_list_ins_next (bodies_list, integer_list_tail(bodies_list), body1);
 }
 
 // Function to remove from body the bodies list
-
 void ds_bodies_list_remove(generic_list_t* bodies_list, struct body* body1) {
     generic_list_elmt_t* elem;
     for (elem = generic_list_head(bodies_list); elem != generic_list_tail(bodies_list); elem = generic_list_next (elem)) {
