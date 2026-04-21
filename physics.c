@@ -1,0 +1,25 @@
+#include "physics.h"
+
+//2-bodies acceleration calculation : we just want to check that the bodies are correctly displayed on the screen, and that the camera is correctly set up
+void ph_2bodies_acceleration(body_t* body1, body_t* body2, float dt) {
+    // formula : a = G * m / r^2, where G is the gravitational constant, m is the mass of the other body, and r is the distance between the two bodies.
+    // We will then update the velocity of each body using the formula : v = v + a * dt, where dt is the time step of the simulation.
+    // Finally, we will update the position of each body using the formula : x = x + v * dt.
+    const float G = 6.67430e-11; // gravitational constant in m^3 kg^-1 s^-2
+
+    float dx=body2->pos.x - body1->pos.x;
+    float dy=body2->pos.y - body1->pos.y;
+    float r = sqrt(dx*dx + dy*dy);
+    float ax1 = G * body2->mass / (r*r) * dx/r;
+    float ay1 = G * body2->mass / (r*r) * dy/r;
+    float ax2 = G * body1->mass / (r*r) * -dx/r;
+    float ay2 = G * body1->mass / (r*r) * -dy/r;
+    body1->vel.x += ax1 * dt;
+    body1->vel.y += ay1 * dt;
+    body2->vel.x += ax2 * dt;
+    body2->vel.y += ay2 * dt;
+    body1->pos.x += body1->vel.x * dt;
+    body1->pos.y += body1->vel.y * dt;
+    body2->pos.x += body2->vel.x * dt;
+    body2->pos.y += body2->vel.y * dt;
+}

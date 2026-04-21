@@ -6,6 +6,7 @@
 
 //Including the project files
 #include "data_structures.h"
+#include "physics.c"
 
 
 // #include "data_structures.c"
@@ -34,7 +35,10 @@ int main(void) {
     camera.zoom = 1e-9f; // conversion m -> pixels (1e11 -> 100 pixels) : links the physical space to the screen pixels !
     camera.rotation = 0.0f;
 
-    SetTargetFPS(60);               // Set our simulation to run at 60 frames-per-second
+    int fps = 60;
+    // float dt = 1.0f/fps;            // time step of the simulation, in seconds
+    float dt=86400.0f; 
+    SetTargetFPS(fps);               // Set our simulation to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
 
     // Main simulation loop
@@ -56,6 +60,7 @@ int main(void) {
             DrawText("First test : 2 bodies", 10, 10, 20, RAYWHITE);
             DrawCircleV((Vector2)body1.pos, 100*body1.radius, ORANGE);
             DrawCircleV((Vector2)body2.pos, 1000*body2.radius, BLUE);
+            ph_2bodies_acceleration(&body1, &body2, dt);
 
 
             // DrawCircleV(ballPosition, 50, ORANGE);
