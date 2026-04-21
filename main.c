@@ -53,12 +53,13 @@ int main(void) {
         // Draw
         //----------------------------------------------------------------------------------
         BeginDrawing();
-        BeginMode2D(camera);
 
 
             ClearBackground(BLACK);
 
-            DrawText("First test : 2 bodies (+ moon)", 10, 10, 20, RAYWHITE);
+            DrawText("First test : 2 bodies (+ Jupiter)", 10, 10, 20, RAYWHITE);
+            BeginMode2D(camera);
+
             DrawCircleV((Vector2)Sun.pos, 100*Sun.radius, ORANGE);
             DrawCircleV((Vector2)Earth.pos, 1000*Earth.radius, BLUE);
             DrawCircleV((Vector2)Jupiter.pos, 100*Jupiter.radius, BROWN);
