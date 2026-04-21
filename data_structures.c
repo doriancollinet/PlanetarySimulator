@@ -6,10 +6,10 @@
 void ds_body_init(struct body* body1, char* name, float* mass, float* x, float* y, float* vx, float*vy, float* radius) {
     body1->name = name;
     body1->mass = *mass;
-    body1->x = *x;   // peut-être devra-t-il être remplacé par un vecteur 2 de raylib
-    body1->y = *y;
-    body1->vx = *vx;
-    body1->vy = *vy;
+    body1->pos.x = *x; 
+    body1->pos.y = *y;
+    body1->vel.x = *vx;
+    body1->vel.y = *vy;
     body1->radius = *radius;
 }
 

@@ -1,16 +1,13 @@
-#include "data_structures.c"
 #include "generic_list.h"
-
+#include "raylib.h"
 
 // Définition d'un body
 
 struct body {
     char* name;
     float mass;      // en kg
-    float x;         // en m
-    float y;         // en m
-    float vx;        // en m/s
-    float vy;        // en m/s
+    Vector2 pos;     // en m
+    Vector2 vel;     // en m/s
     float radius;    // en m
 // pourquoi pas rajouter une couleur ? (après avoir vu comment marchait raylib)
 } ;
