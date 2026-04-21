@@ -1,6 +1,8 @@
-
 #include <stdio.h>
 #include "raylib.h"
+
+//Including the project files
+#include "data_structures.h"
 
 // #include "data_structures.c"
 
@@ -16,8 +18,10 @@ int main(void) {
     InitWindow(screenWidth, screenHeight, "PlanetarySimulator - Dorian & Séverin");
 
     //2 bodies
-    Vector2 pos1 = { (float)screenWidth/2, (float)screenHeight/2 };
-    // Vector2 pos2 = {}
+    body_t body1;
+    body_t body2;
+    ds_body_init(&body1,"Soleil",0,0,0,0,0,0);
+    Vector2 ballPosition = { (float)screenWidth/2, (float)screenHeight/2 };
 
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
