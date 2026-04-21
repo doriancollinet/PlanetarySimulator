@@ -7,14 +7,14 @@
 
 // Definition of a body
 
-struct body {
+typedef struct body {
     char* name;
     float mass;      // en kg
     Vector2 pos;     // en m
     Vector2 vel;     // en m/s
     float radius;    // en m
 // what about adding a color ? (after having checked how it works on raylib)
-} ;
+} body_t ;
 
 
 
