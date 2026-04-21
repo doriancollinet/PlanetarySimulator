@@ -33,5 +33,5 @@ Run the simulator :
 = MORE =
 To get the suggestions of the functions from the libraries used in the code, you need to :
 1. Open the Configurations JSON file with the search bar at the top of the VS Code window
-2. Add "~/Library/libin103-1.4.2/include" and "~/Library/raylib/src" (with the quotes) after the line "${workspaceFolder}/**" (do not forget comas between each line to separate the paths to the different libraries)
+2. Add "~/Library/libin103-1.4.2/include" and "~/Library/raylib/src" (with the quotes) after the line "${workspaceFolder}/**" (do not forget commas between each line to separate the paths to the different libraries)
 Now you are ready to code with us!
