@@ -6,7 +6,7 @@
 
 //Including the project files
 #include "data_structures.h"
-#include "physics.c"
+#include "physics.h"
 
 
 // #include "data_structures.c"
