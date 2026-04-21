@@ -5,7 +5,7 @@
 #include "raylib.h"
 
 
-// Définition d'un body
+// Definition of a body
 
 struct body {
     char* name;
