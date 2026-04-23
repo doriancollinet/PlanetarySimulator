@@ -7,6 +7,7 @@ void ph_2bodies_acceleration(body_t* body1, body_t* body2, float dt) {
     // Finally, we will update the position of each body using the formula : x = x + v * dt.
     const float G = 6.67430e-11; // gravitational constant in m^3 kg^-1 s^-2
 
+    /*Euler method
     float dx=body2->pos.x - body1->pos.x;
     float dy=body2->pos.y - body1->pos.y;
     float r = sqrt(dx*dx + dy*dy);
@@ -22,4 +23,37 @@ void ph_2bodies_acceleration(body_t* body1, body_t* body2, float dt) {
     body1->pos.y += body1->vel.y * dt;
     body2->pos.x += body2->vel.x * dt;
     body2->pos.y += body2->vel.y * dt;
+    */
+
+    // Verlet method
+    float dx=body2->pos.x - body1->pos.x;
+    float dy=body2->pos.y - body1->pos.y;
+    float r = sqrt(dx*dx + dy*dy);
+
+    float factor_2 = G *  body1->mass / (r*r*r);
+    float factor_1 = G *  body2->mass / (r*r*r);
+    float ax1 = factor_1 * dx;
+    float ay1 = factor_1 * dy;
+    float ax2 = factor_2 * -dx;
+    float ay2 = factor_2 * -dy;
+
+    body1->pos.x += body1->vel.x * dt + 0.5f * ax1 * dt*dt;
+    body1->pos.y += body1->vel.y * dt + 0.5f * ay1 * dt*dt;
+    body2->pos.x += body2->vel.x * dt + 0.5f * ax2 * dt*dt;
+    body2->pos.y += body2->vel.y * dt + 0.5f * ay2 * dt*dt;
+
+    dx=body2->pos.x - body1->pos.x;
+    dy=body2->pos.y - body1->pos.y;
+    r = sqrt(dx*dx + dy*dy);
+    factor_2 = G *  body1->mass / (r*r*r);
+    factor_1 = G *  body2->mass / (r*r*r);
+    float ax1_next = factor_1 * dx;
+    float ay1_next = factor_1 * dy;
+    float ax2_next = factor_2 * -dx;
+    float ay2_next = factor_2 * -dy;
+    body1->vel.x += 0.5f * (ax1 + ax1_next) * dt;
+    body1->vel.y += 0.5f * (ay1 + ay1_next) * dt;
+    body2->vel.x += 0.5f * (ax2 + ax2_next) * dt;
+    body2->vel.y += 0.5f * (ay2 + ay2_next) * dt;
 }
+

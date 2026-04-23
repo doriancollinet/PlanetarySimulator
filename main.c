@@ -17,15 +17,15 @@
 int main(void) {
     // Initialization
     //--------------------------------------------------------------------------------------
-    const int screenWidth = 1920;
-    const int screenHeight = 1080;
+    const int screenWidth = 1900;
+    const int screenHeight = 1000;
     InitWindow(screenWidth, screenHeight, "PlanetarySimulator - Dorian & Séverin");
 
     //2 bodies
     body_t Sun;
     body_t Earth;
     body_t Jupiter;
-    ds_body_init_from_raw(&Sun,"Sun",1.989e30,0,0,0,0,696.342e6);
+    ds_body_init_from_raw(&Sun,"Sun",1.989e30,0,0,0,-12.6,696.342e6);
     ds_body_init_from_raw(&Earth,"Earth",5.972e24,1.496e11,0,0,29780.0,6378e3);
     ds_body_init_from_raw(&Jupiter,"Jupiter",1.898e27,7.785e11,0,0,13070.0,69911e3);
 
@@ -57,7 +57,9 @@ int main(void) {
 
             ClearBackground(BLACK);
 
-            DrawText("First test : 2 bodies (+ Jupiter)", 10, 10, 20, RAYWHITE);
+            DrawText("First test : 2 bodies (+ Jupiter)", 10, 10, 20, LIGHTGRAY);
+            DrawText(TextFormat("FPS: %i", GetFPS()), 10, 40, 20, LIGHTGRAY);
+            DrawText(TextFormat("Time step : %.1f days", dt/86400.0f), 10, 70, 20, LIGHTGRAY);
             BeginMode2D(camera);
 
             DrawCircleV((Vector2)Sun.pos, 100*Sun.radius, ORANGE);
@@ -66,9 +68,9 @@ int main(void) {
             ph_2bodies_acceleration(&Sun, &Earth, dt);
             ph_2bodies_acceleration(&Sun, &Jupiter, dt);
             
+            
 
 
-            // DrawCircleV(ballPosition, 50, ORANGE);
 
         EndDrawing();
         //----------------------------------------------------------------------------------
