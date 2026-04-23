@@ -29,6 +29,14 @@ int main(void) {
     ds_body_init_from_raw(&Earth,"Earth",5.972e24,1.496e11,0,0,29780.0,6378e3);
     ds_body_init_from_raw(&Jupiter,"Jupiter",1.898e27,7.785e11,0,0,13070.0,69911e3);
 
+    //list of bodies
+    generic_list_t bodies;
+    generic_list_init(&bodies,NULL,NULL,NULL);
+    generic_list_ins_next(&bodies,NULL,(void*)&Sun);
+    generic_list_ins_next(&bodies,NULL,(void*)&Earth);
+    generic_list_ins_next(&bodies,NULL,(void*)&Jupiter);
+
+
     //Camera
     Camera2D camera = {0};
     camera.target = (Vector2)Sun.pos; // What we look at (meters)
@@ -59,7 +67,9 @@ int main(void) {
 
             DrawText("First test : 2 bodies (+ Jupiter)", 10, 10, 20, LIGHTGRAY);
             DrawText(TextFormat("FPS: %i", GetFPS()), 10, 40, 20, LIGHTGRAY);
-            DrawText(TextFormat("Time step : %.1f days", dt/86400.0f), 10, 70, 20, LIGHTGRAY);
+            DrawText(TextFormat("Time step : %g day(s)", dt/86400.0f), 10, 70, 20, LIGHTGRAY);
+            DrawText(TextFormat("Momentum : px=%.g kg*m/s",ph_momentum(&bodies).x),10,100,20,LIGHTGRAY);
+            DrawText(TextFormat("Momentum : py=%.g kg*m/s",ph_momentum(&bodies).y),10,130,20,LIGHTGRAY);
             BeginMode2D(camera);
 
             DrawCircleV((Vector2)Sun.pos, 100*Sun.radius, ORANGE);

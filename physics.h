@@ -22,7 +22,7 @@
 void ph_2bodies_acceleration(body_t* body1, body_t* body2, float dt);
 
 
-
+Vector2 ph_momentum(generic_list_t* pbodies);
 
 
 

@@ -57,3 +57,14 @@ void ph_2bodies_acceleration(body_t* body1, body_t* body2, float dt) {
     body2->vel.y += 0.5f * (ay2 + ay2_next) * dt;
 }
 
+Vector2 ph_momentum(generic_list_t* pbodies) {
+    double px = 0;
+    double py = 0;
+    generic_list_elmt_t* current = generic_list_head(pbodies);
+    for(;current!=NULL;current=generic_list_next(current)) {
+        body_t* bcurrent = (body_t*)generic_list_data(current);
+        px += bcurrent->mass*bcurrent->vel.x;
+        py += bcurrent->mass*bcurrent->vel.y;
+    }
+    return (Vector2){(float)px,(float)py};
+}
