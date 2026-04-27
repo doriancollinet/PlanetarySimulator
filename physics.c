@@ -94,7 +94,6 @@ double ph_energy(generic_list_t* pbodies) {
             double r = sqrt(dx*dx + dy*dy);
             
             Ep -= G * (double)bi->mass * (double)bj->mass / r;
-            printf("%.g\n",Ep);
         }
     }
 

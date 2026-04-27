@@ -44,11 +44,11 @@ int main(void) {
     camera.zoom = 1e-9f; // conversion m -> pixels (1e11 -> 100 pixels) : links the physical space to the screen pixels !
     camera.rotation = 0.0f;
 
-    int multiplier = 5; // multiplier for the time step (for faster or slower simulation) (temporary solution)
-    int fps = 60*multiplier;
+    float multiplier = 1.0f; // multiplier for the time step (for faster or slower simulation) (temporary solution)
+    int target_fps = 60;
     // float time_on_screen = 1.0f/fps;            // time between 2 frames in seconds 
-    float dt=86400.0f/multiplier;               // timestep of the simulation in seconds (1 day) 
-    SetTargetFPS(fps);               // Set our simulation to run at 60 frames-per-second
+    float dt=86400.0f/2;               // timestep of the simulation in seconds (1 day) 
+    SetTargetFPS(target_fps);               // Set our simulation to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
 
     // Main simulation loop
@@ -62,26 +62,38 @@ int main(void) {
         // Draw
         //----------------------------------------------------------------------------------
         BeginDrawing();
-
+            float timestep = dt*multiplier;
 
             ClearBackground(BLACK);
 
             DrawText("First test : 2 bodies", 10, 10, 20, LIGHTGRAY);
-            DrawText(TextFormat("FPS: %i", GetFPS()), 10, 40, 20, LIGHTGRAY);
-            DrawText(TextFormat("Time step : %g day(s)", dt/86400.0f), 10, 70, 20, LIGHTGRAY);
-            DrawText(TextFormat("Momentum : px=%.g kg*m/s",ph_momentum(&bodies).x),10,100,20,LIGHTGRAY);
-            DrawText(TextFormat("Momentum : py=%.g kg*m/s",ph_momentum(&bodies).y),10,130,20,LIGHTGRAY);
-            DrawText(TextFormat("Energy = %g J",ph_energy(&bodies)),10,160,20,LIGHTGRAY);
+            DrawText(TextFormat("Multiplier = %.2f", multiplier),10,40,20,LIGHTGRAY);
+            DrawText(TextFormat("FPS: %i", GetFPS()), 10, 70, 20, LIGHTGRAY);
+            DrawText(TextFormat("Simulation step : %.2f day(s)", timestep/86400.0f), 10, 100, 20, LIGHTGRAY);
+            DrawText(TextFormat("Time scale : %.2f day(s)/s", timestep/86400.0f*GetFPS()), 10, 130, 20, LIGHTGRAY);
+            DrawText(TextFormat("Momentum : px=%.g kg*m/s",ph_momentum(&bodies).x),10,160,20,LIGHTGRAY);
+            DrawText(TextFormat("Momentum : py=%.g kg*m/s",ph_momentum(&bodies).y),10,190,20,LIGHTGRAY);
+            DrawText(TextFormat("Energy = %g J",ph_energy(&bodies)),10,220,20,LIGHTGRAY);
             BeginMode2D(camera);
 
             DrawCircleV((Vector2)Sun.pos, 100*Sun.radius, ORANGE);
             DrawCircleV((Vector2)Earth.pos, 1000*Earth.radius, BLUE);
             // DrawCircleV((Vector2)Jupiter.pos, 100*Jupiter.radius, BROWN);
-            ph_2bodies_acceleration(&Sun, &Earth, dt);
+            
+            ph_2bodies_acceleration(&Sun, &Earth, timestep);
+            
             // ph_2bodies_acceleration(&Sun, &Jupiter, dt);
             
-            
-
+            if (IsKeyDown(KEY_UP)) multiplier += 0.05f;
+            if (multiplier > 10.00f) {
+                multiplier = 10.00f;
+            }
+            if (IsKeyDown(KEY_DOWN)) multiplier -= 0.05f;
+            if (multiplier < 0.0f) {
+                multiplier = 0.0f;
+            }
+            if (IsKeyDown(KEY_R)) multiplier = 1.0f; //reset the multiplier to 1
+            if (IsKeyDown(KEY_P)) multiplier = 0.0f; //pause the simulation
 
 
         EndDrawing();
