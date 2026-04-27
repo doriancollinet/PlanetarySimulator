@@ -17,9 +17,12 @@
 int main(void) {
     // Initialization
     //--------------------------------------------------------------------------------------
-    const int screenWidth = 1900;
-    const int screenHeight = 1000;
-    InitWindow(screenWidth, screenHeight, "PlanetarySimulator - Dorian & Séverin");
+    int screenWidth0 = 1800;
+    int screenHeight0 = 1000;
+    InitWindow(screenWidth0, screenHeight0, "PlanetarySimulator - Dorian & Séverin");
+    int screenWidth = GetMonitorWidth(GetCurrentMonitor());
+    int screenHeight = GetMonitorHeight(GetCurrentMonitor());
+    ToggleBorderlessWindowed();
 
     //2 bodies
     body_t Sun;
@@ -41,7 +44,9 @@ int main(void) {
     Camera2D camera = {0};
     camera.target = (Vector2)Sun.pos; // What we look at (meters)
     camera.offset = (Vector2){ screenWidth/2.0f, screenHeight/2.0f }; // centre of the screen
-    camera.zoom = 1e-9f; // conversion m -> pixels (1e11 -> 100 pixels) : links the physical space to the screen pixels !
+    float zoom = 1e-9f;
+    float zoomSpeed = 1.1f;
+    camera.zoom = zoom; // conversion m -> pixels (1e11 -> 100 pixels) : links the physical space to the screen pixels !
     camera.rotation = 0.0f;
 
     float multiplier = 1.0f; // multiplier for the time step (for faster or slower simulation) (temporary solution)
@@ -96,9 +101,36 @@ int main(void) {
             if (multiplier < 0.0f) {
                 multiplier = 0.0f;
             }
-            if (IsKeyDown(KEY_R)) multiplier = 1.0f; //reset the multiplier to 1
-            if (IsKeyDown(KEY_P)) multiplier = 0.0f; //pause the simulation
+            if (IsKeyPressed(KEY_R)) multiplier = 1.0f; //reset the multiplier to 1
+            if (IsKeyPressed(KEY_P)) multiplier = 0.0f; //pause the simulation
 
+
+
+        
+            float wheel = GetMouseWheelMove();
+            if (wheel != 0) {
+                Vector2 mouseWorldBefore = GetScreenToWorld2D(GetMousePosition(), camera);
+
+                if (wheel > 0) zoom *= zoomSpeed;
+                if (wheel < 0) zoom /= zoomSpeed;
+
+                camera.zoom = zoom;
+
+                Vector2 mouseWorldAfter = GetScreenToWorld2D(GetMousePosition(), camera);
+
+                camera.target.x += (mouseWorldBefore.x - mouseWorldAfter.x);
+                camera.target.y += (mouseWorldBefore.y - mouseWorldAfter.y);
+            }
+
+            if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
+                Vector2 delta = GetMouseDelta();
+                camera.target.x -= delta.x / camera.zoom;
+                camera.target.y -= delta.y / camera.zoom;
+            }
+
+            if (IsKeyPressed(KEY_F)) {
+                ToggleBorderlessWindowed();
+            }
 
         EndDrawing();
         //----------------------------------------------------------------------------------
