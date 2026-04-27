@@ -83,6 +83,14 @@ int main(void) {
             DrawText(TextFormat("Momentum (relative): py = %.2f",(ph_momentum(&bodies).y-p0.y)/p0.y),10,190,20,LIGHTGRAY);
             // DrawText(TextFormat("Momentum : py = %.3g",(ph_momentum(&bodies).y)),10,190,20,LIGHTGRAY);
             DrawText(TextFormat("Energy (relative): e = %.2f", (ph_energy(&bodies)-E0)/E0),10,220,20,LIGHTGRAY);
+            DrawText("Controls:", 10, 270, 20, LIGHTGRAY);
+            DrawText("- UP/DOWN : increase/decrease the time multiplier", 10, 300, 20, LIGHTGRAY);
+            DrawText("- R : reset the time multiplier to 1", 10, 330, 20, LIGHTGRAY);
+            DrawText("- P : pause the simulation", 10, 360, 20, LIGHTGRAY);
+            DrawText("- Mouse wheel : zoom in/out", 10, 390, 20, LIGHTGRAY);
+            DrawText("- Right click + drag : pan the camera", 10, 420, 20, LIGHTGRAY);
+            DrawText("- F : toggle fullscreen", 10, 450, 20, LIGHTGRAY);
+
             BeginMode2D(camera);
 
             DrawCircleV((Vector2)Sun.pos, 100*Sun.radius, ORANGE);
