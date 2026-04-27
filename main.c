@@ -24,17 +24,17 @@ int main(void) {
     //2 bodies
     body_t Sun;
     body_t Earth;
-    body_t Jupiter;
-    ds_body_init_from_raw(&Sun,"Sun",1.989e30,0,0,0,-12.6,696.342e6);
+    // body_t Jupiter;
+    ds_body_init_from_raw(&Sun,"Sun",1.989e30,0,0,0,-0.0894427,696.342e6);
     ds_body_init_from_raw(&Earth,"Earth",5.972e24,1.496e11,0,0,29780.0,6378e3);
-    ds_body_init_from_raw(&Jupiter,"Jupiter",1.898e27,7.785e11,0,0,13070.0,69911e3);
+    // ds_body_init_from_raw(&Jupiter,"Jupiter",1.898e27,7.785e11,0,0,13070.0,69911e3);
 
     //list of bodies
     generic_list_t bodies;
     generic_list_init(&bodies,NULL,NULL,NULL);
     generic_list_ins_next(&bodies,NULL,(void*)&Sun);
     generic_list_ins_next(&bodies,NULL,(void*)&Earth);
-    generic_list_ins_next(&bodies,NULL,(void*)&Jupiter);
+    // generic_list_ins_next(&bodies,NULL,(void*)&Jupiter);
 
 
     //Camera
@@ -44,9 +44,10 @@ int main(void) {
     camera.zoom = 1e-9f; // conversion m -> pixels (1e11 -> 100 pixels) : links the physical space to the screen pixels !
     camera.rotation = 0.0f;
 
-    int fps = 60;
+    int multiplier = 5; // multiplier for the time step (for faster or slower simulation) (temporary solution)
+    int fps = 60*multiplier;
     // float time_on_screen = 1.0f/fps;            // time between 2 frames in seconds 
-    float dt=86400.0f;               // timestep of the simulation in seconds (1 day) 
+    float dt=86400.0f/multiplier;               // timestep of the simulation in seconds (1 day) 
     SetTargetFPS(fps);               // Set our simulation to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
 
@@ -65,7 +66,7 @@ int main(void) {
 
             ClearBackground(BLACK);
 
-            DrawText("First test : 2 bodies (+ Jupiter)", 10, 10, 20, LIGHTGRAY);
+            DrawText("First test : 2 bodies", 10, 10, 20, LIGHTGRAY);
             DrawText(TextFormat("FPS: %i", GetFPS()), 10, 40, 20, LIGHTGRAY);
             DrawText(TextFormat("Time step : %g day(s)", dt/86400.0f), 10, 70, 20, LIGHTGRAY);
             DrawText(TextFormat("Momentum : px=%.g kg*m/s",ph_momentum(&bodies).x),10,100,20,LIGHTGRAY);
@@ -74,9 +75,9 @@ int main(void) {
 
             DrawCircleV((Vector2)Sun.pos, 100*Sun.radius, ORANGE);
             DrawCircleV((Vector2)Earth.pos, 1000*Earth.radius, BLUE);
-            DrawCircleV((Vector2)Jupiter.pos, 100*Jupiter.radius, BROWN);
+            // DrawCircleV((Vector2)Jupiter.pos, 100*Jupiter.radius, BROWN);
             ph_2bodies_acceleration(&Sun, &Earth, dt);
-            ph_2bodies_acceleration(&Sun, &Jupiter, dt);
+            // ph_2bodies_acceleration(&Sun, &Jupiter, dt);
             
             
 
