@@ -20,9 +20,6 @@ int main(void) {
     int screenWidth0 = 1800;
     int screenHeight0 = 1000;
     InitWindow(screenWidth0, screenHeight0, "PlanetarySimulator - Dorian & Séverin");
-    int screenWidth = GetMonitorWidth(GetCurrentMonitor());
-    int screenHeight = GetMonitorHeight(GetCurrentMonitor());
-    ToggleBorderlessWindowed();
 
     //2 bodies
     body_t Sun;
@@ -43,7 +40,7 @@ int main(void) {
     //Camera
     Camera2D camera = {0};
     camera.target = (Vector2)Sun.pos; // What we look at (meters)
-    camera.offset = (Vector2){ screenWidth/2.0f, screenHeight/2.0f }; // centre of the screen
+    camera.offset = (Vector2){ screenWidth0/2.0f, screenHeight0/2.0f }; // centre of the screen
     float zoom = 1e-9f;
     float zoomSpeed = 1.1f;
     camera.zoom = zoom; // conversion m -> pixels (1e11 -> 100 pixels) : links the physical space to the screen pixels !
@@ -85,8 +82,8 @@ int main(void) {
             // DrawText(TextFormat("Momentum : py = %.3g",(ph_momentum(&bodies).y)),10,190,20,LIGHTGRAY);
             DrawText(TextFormat("Energy (relative): e = %.2f", (ph_energy(&bodies)-E0)/E0),10,250,20,LIME);
             DrawText("Controls:", 10, 300, 20, GRAY);
-            DrawText("- UP/DOWN : increase/decrease the time multiplier", 10, 330, 20, GRAY);
-            DrawText("- R : reset the time multiplier to 1", 10, 360, 20, GRAY);
+            DrawText("- UP/DOWN : set the sim speed", 10, 330, 20, GRAY);
+            DrawText("- R : reset the sim speed", 10, 360, 20, GRAY);
             DrawText("- P : pause the simulation", 10, 390, 20, GRAY);
             DrawText("- Mouse wheel : zoom in/out", 10, 420, 20, GRAY);
             DrawText("- Right click + drag : pan the camera", 10, 450, 20, GRAY);
@@ -98,7 +95,7 @@ int main(void) {
             DrawCircleV((Vector2)Earth.pos, 1000*Earth.radius, BLUE);
             // DrawCircleV((Vector2)Jupiter.pos, 100*Jupiter.radius, BROWN);
             
-            ph_2bodies_acceleration(&Sun, &Earth, timestep);
+            ph_compute_physics(&bodies, timestep);
             total_time += timestep;
             
             // ph_2bodies_acceleration(&Sun, &Jupiter, dt);
@@ -139,7 +136,9 @@ int main(void) {
             }
 
             if (IsKeyPressed(KEY_F)) {
-                ToggleBorderlessWindowed();
+                ToggleFullscreen();
+                // Update camera offset to match new screen dimensions
+                camera.offset = (Vector2){ GetScreenWidth()/2.0f, GetScreenHeight()/2.0f };
             }
 
         EndDrawing();

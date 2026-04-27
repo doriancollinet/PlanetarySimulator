@@ -22,6 +22,7 @@ typedef struct body {
     Vector2 pos;     // en m
     Vector2 vel;     // en m/s
     float radius;    // en m
+    Vector2 acc;
 // what about adding a color ? (after having checked how it works on raylib)
 } body_t ;
 

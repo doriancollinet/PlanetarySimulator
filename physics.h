@@ -23,6 +23,21 @@
 void ph_2bodies_acceleration(body_t* body1, body_t* body2, float dt);
 
 /**
+ * @brief Calculate the acceleration of each body in a list of bodies due to gravity. It will update the acc field of each body in the list.
+ * 
+ * @param pbodies is a pointer towards the list of bodies.
+ */
+void ph_compute_accelerations(generic_list_t* pbodies);
+
+/**
+ * @brief Compute the physics of a list of bodies for a given time step. It will update the position and velocity of each body in the list.
+ * 
+ * @param pbodies is a pointer towards the list of bodies.
+ * @param dt is the time step of the simulation.
+ */
+void ph_compute_physics(generic_list_t* pbodies, float dt);
+
+/**
  * @brief Calculate the total momentum (quantité de mouvement) of a list of bodies.
  * 
  * @param pbodies is a pointer towards the list of bodies.

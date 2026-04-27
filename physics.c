@@ -1,29 +1,29 @@
 #include "physics.h"
+#define G 6.67430e-11 // gravitational constant in m^3 kg^-1 s^-2
 
 //2-bodies acceleration calculation : we just want to check that the bodies are correctly displayed on the screen, and that the camera is correctly set up
 void ph_2bodies_acceleration(body_t* body1, body_t* body2, float dt) {
     // formula : a = G * m / r^2, where G is the gravitational constant, m is the mass of the other body, and r is the distance between the two bodies.
     // We will then update the velocity of each body using the formula : v = v + a * dt, where dt is the time step of the simulation.
     // Finally, we will update the position of each body using the formula : x = x + v * dt.
-    const float G = 6.67430e-11; // gravitational constant in m^3 kg^-1 s^-2
 
-    /*Euler method
-    float dx=body2->pos.x - body1->pos.x;
-    float dy=body2->pos.y - body1->pos.y;
-    float r = sqrt(dx*dx + dy*dy);
-    float ax1 = G * body2->mass / (r*r) * dx/r;
-    float ay1 = G * body2->mass / (r*r) * dy/r;
-    float ax2 = G * body1->mass / (r*r) * -dx/r;
-    float ay2 = G * body1->mass / (r*r) * -dy/r;
-    body1->vel.x += ax1 * dt;
-    body1->vel.y += ay1 * dt;
-    body2->vel.x += ax2 * dt;
-    body2->vel.y += ay2 * dt;
-    body1->pos.x += body1->vel.x * dt;
-    body1->pos.y += body1->vel.y * dt;
-    body2->pos.x += body2->vel.x * dt;
-    body2->pos.y += body2->vel.y * dt;
-    */
+    //Euler method
+    // float dx=body2->pos.x - body1->pos.x;
+    // float dy=body2->pos.y - body1->pos.y;
+    // float r = sqrt(dx*dx + dy*dy);
+    // float ax1 = G * body2->mass / (r*r) * dx/r;
+    // float ay1 = G * body2->mass / (r*r) * dy/r;
+    // float ax2 = G * body1->mass / (r*r) * -dx/r;
+    // float ay2 = G * body1->mass / (r*r) * -dy/r;
+    // body1->vel.x += ax1 * dt;
+    // body1->vel.y += ay1 * dt;
+    // body2->vel.x += ax2 * dt;
+    // body2->vel.y += ay2 * dt;
+    // body1->pos.x += body1->vel.x * dt;
+    // body1->pos.y += body1->vel.y * dt;
+    // body2->pos.x += body2->vel.x * dt;
+    // body2->pos.y += body2->vel.y * dt;
+    
 
     // Verlet method
     float dx=body2->pos.x - body1->pos.x;
@@ -57,6 +57,65 @@ void ph_2bodies_acceleration(body_t* body1, body_t* body2, float dt) {
     body2->vel.y += 0.5f * (ay2 + ay2_next) * dt;
 }
 
+void ph_compute_accelerations(generic_list_t* pbodies) {
+    generic_list_elmt_t* i = generic_list_head(pbodies);
+    for(;i!=NULL;i=generic_list_next(i)) {
+        body_t* bi = (body_t*)generic_list_data(i);
+        bi->acc.x=0;
+        bi->acc.y=0;
+        generic_list_elmt_t* j = generic_list_head(pbodies);
+        for(;j!=NULL;j=generic_list_next(j)) {
+            if(i==j) continue;
+            body_t* bj = (body_t*)generic_list_data(j);
+            double dx = bj->pos.x - bi->pos.x;
+            double dy = bj->pos.y - bi->pos.y;
+            double r2 = dx * dx + dy * dy;
+            double r = sqrt(r2);
+            double r3 = r2 * r;
+
+            double factor = G * bj->mass / r3;
+
+            bi->acc.x += factor * dx;
+            bi->acc.y += factor * dy;
+        }
+    }
+}
+
+void ph_compute_physics(generic_list_t* pbodies, float dt) {
+    int n = generic_list_size(pbodies);
+    double ax[n], ay[n];
+
+    // acc(t)
+    ph_compute_accelerations(pbodies);
+
+    // Store acc
+    generic_list_elmt_t* current = generic_list_head(pbodies);
+    for (int i = 0; current != NULL; current = generic_list_next(current), i++) {
+        body_t* bcurrent = (body_t*)generic_list_data(current);
+        ax[i] = bcurrent->acc.x;
+        ay[i] = bcurrent->acc.y;
+    }
+
+    // pos(t+dt)
+    current = generic_list_head(pbodies);
+    for (; current!=NULL; current=generic_list_next(current)) {
+        body_t* bcurrent = (body_t*)generic_list_data(current);
+        bcurrent->pos.x += bcurrent->vel.x * dt + 0.5f * bcurrent->acc.x * dt*dt;
+        bcurrent->pos.y += bcurrent->vel.y * dt + 0.5f * bcurrent->acc.y * dt*dt;
+    }
+
+    // acc(t+dt)
+    ph_compute_accelerations(pbodies);
+
+    // vel(t+dt)
+    current = generic_list_head(pbodies);
+    for (int i = 0; current!=NULL; current=generic_list_next(current), i++) {
+        body_t* bcurrent = (body_t*)generic_list_data(current);
+        bcurrent->vel.x += 0.5f * (ax[i] + bcurrent->acc.x) * dt;
+        bcurrent->vel.y += 0.5f * (ay[i] + bcurrent->acc.y) * dt;
+    }
+}
+
 Vector2 ph_momentum(generic_list_t* pbodies) {
     double px = 0;
     double py = 0;
@@ -72,7 +131,6 @@ Vector2 ph_momentum(generic_list_t* pbodies) {
 double ph_energy(generic_list_t* pbodies) {
     double Ec = 0.0;
     double Ep = 0.0;
-    const float G = 6.67430e-11;
 
     // énergie cinétique
     generic_list_elmt_t* current = generic_list_head(pbodies);
