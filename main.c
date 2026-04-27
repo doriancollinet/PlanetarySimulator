@@ -149,5 +149,6 @@ int main(void) {
     CloseWindow();        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------
 
+    generic_list_destroy(&bodies);
     return 0;
 }
