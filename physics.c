@@ -57,28 +57,70 @@ void ph_2bodies_acceleration(body_t* body1, body_t* body2, float dt) {
     body2->vel.y += 0.5f * (ay2 + ay2_next) * dt;
 }
 
+// VERSION NON OPTIMISÉE
+// void ph_compute_accelerations(generic_list_t* pbodies) {
+//     generic_list_elmt_t* i = generic_list_head(pbodies);
+//     int cpt = 0;
+//     for(;i!=NULL;i=generic_list_next(i)) {
+//         body_t* bi = (body_t*)generic_list_data(i);
+//         bi->acc.x=0;
+//         bi->acc.y=0;
+//         generic_list_elmt_t* j = generic_list_head(pbodies);
+//         for(;j!=NULL;j=generic_list_next(j)) {
+//             if(i==j) continue;
+//             body_t* bj = (body_t*)generic_list_data(j);
+//             double dx = bj->pos.x - bi->pos.x;
+//             double dy = bj->pos.y - bi->pos.y;
+//             double r2 = dx * dx + dy * dy;
+//             double r = sqrt(r2);
+//             double r3 = r2 * r;
+
+//             double factor = G * bj->mass / r3;
+
+//             bi->acc.x += factor * dx;
+//             bi->acc.y += factor * dy;
+//             cpt++;
+//         }
+//     }
+//     printf("Number of interactions : %d\n", cpt);
+// }
+
 void ph_compute_accelerations(generic_list_t* pbodies) {
-    generic_list_elmt_t* i = generic_list_head(pbodies);
-    for(;i!=NULL;i=generic_list_next(i)) {
+    // int cpt = 0;
+    // reset acc
+    for (generic_list_elmt_t* e = generic_list_head(pbodies); e != NULL; e = generic_list_next(e)) {
+        body_t* be = (body_t*)generic_list_data(e);
+        be->acc.x = 0.0;
+        be->acc.y = 0.0;
+        // cpt++;
+    }
+
+    // double boucle optimisée
+    for (generic_list_elmt_t* i = generic_list_head(pbodies); i != NULL; i = generic_list_next(i)) {
         body_t* bi = (body_t*)generic_list_data(i);
-        bi->acc.x=0;
-        bi->acc.y=0;
-        generic_list_elmt_t* j = generic_list_head(pbodies);
-        for(;j!=NULL;j=generic_list_next(j)) {
-            if(i==j) continue;
+
+        for (generic_list_elmt_t* j = generic_list_next(i); j != NULL; j = generic_list_next(j)) {
             body_t* bj = (body_t*)generic_list_data(j);
+
             double dx = bj->pos.x - bi->pos.x;
             double dy = bj->pos.y - bi->pos.y;
-            double r2 = dx * dx + dy * dy;
+            double r2 = dx*dx + dy*dy;
             double r = sqrt(r2);
             double r3 = r2 * r;
+            double factor_i = G * bj->mass / r3;
+            double factor_j = G * bi->mass / r3;
 
-            double factor = G * bj->mass / r3;
+            // action sur i
+            bi->acc.x += factor_i * dx;
+            bi->acc.y += factor_i * dy;
 
-            bi->acc.x += factor * dx;
-            bi->acc.y += factor * dy;
+            // réaction sur j
+            bj->acc.x -= factor_j * dx;
+            bj->acc.y -= factor_j * dy;
+            // cpt++;
         }
     }
+    // printf("Number of interactions : %d\n", cpt);
 }
 
 void ph_compute_physics(generic_list_t* pbodies, float dt) {
