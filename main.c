@@ -54,9 +54,11 @@ int main(void) {
     // Main simulation loop
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {
-        // Update
+        // Constants
         //----------------------------------------------------------------------------------
-       
+        Vector2 p0 = ph_momentum(&bodies);
+        double E0 = ph_energy(&bodies);
+
         //----------------------------------------------------------------------------------
 
         // Draw
@@ -71,9 +73,11 @@ int main(void) {
             DrawText(TextFormat("FPS: %i", GetFPS()), 10, 70, 20, LIGHTGRAY);
             DrawText(TextFormat("Simulation step : %.2f day(s)", timestep/86400.0f), 10, 100, 20, LIGHTGRAY);
             DrawText(TextFormat("Time scale : %.2f day(s)/s", timestep/86400.0f*GetFPS()), 10, 130, 20, LIGHTGRAY);
-            DrawText(TextFormat("Momentum : px=%.g kg*m/s",ph_momentum(&bodies).x),10,160,20,LIGHTGRAY);
-            DrawText(TextFormat("Momentum : py=%.g kg*m/s",ph_momentum(&bodies).y),10,190,20,LIGHTGRAY);
-            DrawText(TextFormat("Energy = %g J",ph_energy(&bodies)),10,220,20,LIGHTGRAY);
+            DrawText(TextFormat("Momentum (relative): px = %.2f",(ph_momentum(&bodies).x-p0.x)/p0.x),10,160,20,LIGHTGRAY);       
+            // DrawText(TextFormat("Momentum : px = %.3g",(ph_momentum(&bodies).x)),10,160,20,LIGHTGRAY);                
+            DrawText(TextFormat("Momentum (relative): py = %.2f",(ph_momentum(&bodies).y-p0.y)/p0.y),10,190,20,LIGHTGRAY);
+            // DrawText(TextFormat("Momentum : py = %.3g",(ph_momentum(&bodies).y)),10,190,20,LIGHTGRAY);
+            DrawText(TextFormat("Energy (relative): e = %.2f", (ph_energy(&bodies)-E0)/E0),10,220,20,LIGHTGRAY);
             BeginMode2D(camera);
 
             DrawCircleV((Vector2)Sun.pos, 100*Sun.radius, ORANGE);
