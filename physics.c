@@ -68,3 +68,35 @@ Vector2 ph_momentum(generic_list_t* pbodies) {
     }
     return (Vector2){(float)px,(float)py};
 }
+
+double ph_energy(generic_list_t* pbodies) {
+    double Ec = 0.0;
+    double Ep = 0.0;
+    const float G = 6.67430e-11;
+
+    // énergie cinétique
+    generic_list_elmt_t* current = generic_list_head(pbodies);
+    for (;current != NULL; current=generic_list_next(current)) {
+        body_t* bcurrent = (body_t*)generic_list_data(current);
+        Ec += 0.5 * bcurrent->mass *(bcurrent->vel.x * bcurrent->vel.x + bcurrent->vel.y * bcurrent->vel.y);
+    }
+
+    // énergie potentielle
+    generic_list_elmt_t* i = generic_list_head(pbodies);
+    for (; i != NULL; i = generic_list_next(i)) {
+        body_t* bi = (body_t*)generic_list_data(i);
+        generic_list_elmt_t* j = generic_list_next(i);
+        for (; j != NULL; j = generic_list_next(j)) {
+            body_t* bj = (body_t*)generic_list_data(j);
+
+            double dx = bj->pos.x - bi->pos.x;
+            double dy = bj->pos.y - bi->pos.y;
+            double r = sqrt(dx*dx + dy*dy);
+            
+            Ep -= G * (double)bi->mass * (double)bj->mass / r;
+            printf("%.g\n",Ep);
+        }
+    }
+
+    return Ec + Ep ;
+}

@@ -71,6 +71,7 @@ int main(void) {
             DrawText(TextFormat("Time step : %g day(s)", dt/86400.0f), 10, 70, 20, LIGHTGRAY);
             DrawText(TextFormat("Momentum : px=%.g kg*m/s",ph_momentum(&bodies).x),10,100,20,LIGHTGRAY);
             DrawText(TextFormat("Momentum : py=%.g kg*m/s",ph_momentum(&bodies).y),10,130,20,LIGHTGRAY);
+            DrawText(TextFormat("Energy = %g J",ph_energy(&bodies)),10,160,20,LIGHTGRAY);
             BeginMode2D(camera);
 
             DrawCircleV((Vector2)Sun.pos, 100*Sun.radius, ORANGE);
