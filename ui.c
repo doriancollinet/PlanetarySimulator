@@ -145,11 +145,11 @@ static body_t* try_create_body(ui_panel_t* panel) {
         return NULL;
     }
 
-    Color color = WHITE;
+    Color color1 = WHITE;
     bool found = false;
     for (int i = 0; i < COLOR_TABLE_SIZE; i++) {
         if (strcmp(panel->inputs[FIELD_COLOR], COLOR_TABLE[i].name) == 0) {
-            color = COLOR_TABLE[i].color;
+            color1 = COLOR_TABLE[i].color;
             found = true;
             break;
         }
@@ -169,7 +169,7 @@ static body_t* try_create_body(ui_panel_t* panel) {
     }
     strcpy(name_copy, panel->inputs[FIELD_NAME]);
 
-    ds_body_init_from_raw(new_body, name_copy, mass, x, y, vx, vy, radius,color);
+    ds_body_init_from_raw(new_body, name_copy, mass, x, y, vx, vy, radius, color1);
     return new_body;
 }
 

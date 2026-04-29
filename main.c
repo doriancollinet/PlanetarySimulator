@@ -1,5 +1,6 @@
 //Including the standard libraries
 #include <stdio.h>
+#include <string.h>
 
 //Including our libraries
 #include "raylib.h"
@@ -24,7 +25,7 @@ int main(void) {
     ui_panel_t panel;
     ui_panel_init(&panel);
 
-    //2 bodies
+    //3 bodies
     body_t Sun;
     body_t Earth;
     body_t Jupiter;
@@ -105,11 +106,16 @@ int main(void) {
             generic_list_elmt_t* elem = generic_list_head(&bodies);
             for (; elem != NULL; elem = generic_list_next(elem)) {
                 body_t* b = (body_t*)generic_list_data(elem);
-                DrawCircleV(b->pos, 100 * b->radius, b->color);
-                DrawText(b->name,
+                if (strcmp(b->name,"Earth")==0) {
+                    DrawCircleV(b->pos, 1000*b->radius, b->color);
+                } else {
+                    DrawCircleV(b->pos, 100 * b->radius, b->color);
+                    DrawText(b->name,
                         (int)GetWorldToScreen2D(b->pos, camera).x,
                         (int)GetWorldToScreen2D(b->pos, camera).y - 15,
-                        14, WHITE);
+                        14,
+                        WHITE);
+                }
 }
             
             ph_compute_physics(&bodies, timestep);

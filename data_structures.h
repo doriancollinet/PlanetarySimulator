@@ -35,10 +35,10 @@ typedef struct body {
  * @param mass is a pointer towards a float : the body's mass.
  * @param x is a pointer towards a float : the body's x position.
  * @param y is a pointer towards a float : the body's y position.
- * @param vx is a pointer towards a float : the body's x velocity
- * @param vy is a pointer towards a float : the body's y velocity
- * @param radius is a pointer towards a float : the body's radius
- * @param color is a pointer towards a struct Color : the body's color in the simulation
+ * @param vx is a pointer towards a float : the body's x velocity.
+ * @param vy is a pointer towards a float : the body's y velocity.
+ * @param radius is a pointer towards a float : the body's radius.
+ * @param color is a pointer towards a struct Color : the body's color in the simulation.
  */
 void ds_body_init(struct body* body1, char* name, float* mass, float* x, float* y, float* vx, float*vy, float* radius, Color* color);
 
@@ -53,7 +53,7 @@ void ds_body_init(struct body* body1, char* name, float* mass, float* x, float* 
  * @param vx is a float : the body's x velocity.
  * @param vy is a float : the body's y velocity.
  * @param radius is a float : the body's radius.
- * @param color is a struct Color : the body's color
+ * @param color is a struct Color : the body's color.
  */
 void ds_body_init_from_raw(body_t* body1, char* name, float mass, float x, float y, float vx, float vy, float radius, Color color);
 
