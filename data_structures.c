@@ -25,10 +25,16 @@ void ds_body_init_from_raw(body_t* body1, char* name, float mass, float x, float
 
 // Function to add a body to the bodies list
 void ds_bodies_list_append(generic_list_t* bodies_list, struct body* body1) {
-    // integer_list_ins_next (bodies_list, integer_list_tail(bodies_list), body1);
+    generic_list_elmt_t* tail = generic_list_head(bodies_list);
+    if (tail != NULL) {
+        while (tail != NULL) {
+            tail = generic_list_next(tail);
+        }
+    }
+    generic_list_insert_next(bodies_list, tail, (void*)body1);
 }
 
-// Function to remove from body the bodies list
+// Function to remove a body from the bodies list
 void ds_bodies_list_remove(generic_list_t* bodies_list, struct body* body1) {
     // generic_list_elmt_t* elem;
     // for (elem = generic_list_head(bodies_list); elem != generic_list_tail(bodies_list); elem = generic_list_next (elem)) {
