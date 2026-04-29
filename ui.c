@@ -13,7 +13,8 @@ static const char* FIELD_LABELS[UI_FIELD_COUNT] = {
     "Position Y (m) [e.g. 0]",
     "Velocity X (m/s) [e.g. 0]",
     "Velocity Y (m/s) [e.g. 29780]",
-    "Radius (m)     [e.g. 6.378e6]"
+    "Radius (m)     [e.g. 6.378e6]",
+    "Color [red/blue/green/orange/yellow/purple/white/gray]"
 };
 
 static const struct { const char* name; Color color; } COLOR_TABLE[] = {
@@ -144,7 +145,7 @@ static body_t* try_create_body(ui_panel_t* panel) {
         return NULL;
     }
 
-    Color color = WHITE; // valeur par défaut
+    Color color = WHITE;
     bool found = false;
     for (int i = 0; i < COLOR_TABLE_SIZE; i++) {
         if (strcmp(panel->inputs[FIELD_COLOR], COLOR_TABLE[i].name) == 0) {
@@ -154,7 +155,7 @@ static body_t* try_create_body(ui_panel_t* panel) {
         }
     }
     if (!found) {
-        snprintf(panel->error_msg, ..., "Error: unknown color. Use red/blue/green/orange...");
+        snprintf(panel->error_msg, sizeof(panel->error_msg), "Error: unknown color. Use red/blue/green/orange...");
         return NULL;
     }
 
@@ -168,7 +169,7 @@ static body_t* try_create_body(ui_panel_t* panel) {
     }
     strcpy(name_copy, panel->inputs[FIELD_NAME]);
 
-    ds_body_init_from_raw(new_body, name_copy, mass, x, y, vx, vy, radius);
+    ds_body_init_from_raw(new_body, name_copy, mass, x, y, vx, vy, radius,color);
     return new_body;
 }
 
@@ -181,7 +182,7 @@ bool ui_panel_update_and_draw(ui_panel_t* panel, generic_list_t* bodies_list) {
     // Dimensions of the panel (centered on the screen)
     int sw = GetScreenWidth();
     int sh = GetScreenHeight();
-    int pw = 600, ph = 560;
+    int pw = 600, ph = 620;
     int px = (sw - pw) / 2;
     int py = (sh - ph) / 2;
 

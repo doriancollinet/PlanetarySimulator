@@ -28,9 +28,9 @@ int main(void) {
     body_t Sun;
     body_t Earth;
     body_t Jupiter;
-    ds_body_init_from_raw(&Sun,"Sun",1.989e30,0,0,0,0,696.342e6);
-    ds_body_init_from_raw(&Earth,"Earth",5.972e24,1.496e11,0,0,29780.0,6378e3);
-    ds_body_init_from_raw(&Jupiter,"Jupiter",1.898e27,7.785e11,0,0,13070.0,69911e3);
+    ds_body_init_from_raw(&Sun,"Sun",1.989e30,0,0,0,0,696.342e6,ORANGE);
+    ds_body_init_from_raw(&Earth,"Earth",5.972e24,1.496e11,0,0,29780.0,6378e3,BLUE);
+    ds_body_init_from_raw(&Jupiter,"Jupiter",1.898e27,7.785e11,0,0,13070.0,69911e3,BROWN);
 
     //list of bodies
     generic_list_t bodies;
@@ -102,13 +102,10 @@ int main(void) {
             }
             BeginMode2D(camera);
 
-            DrawCircleV((Vector2)Sun.pos, 100*Sun.radius, ORANGE);
-            DrawCircleV((Vector2)Earth.pos, 1000*Earth.radius, BLUE);
-            DrawCircleV((Vector2)Jupiter.pos, 100*Jupiter.radius, BROWN);
             generic_list_elmt_t* elem = generic_list_head(&bodies);
             for (; elem != NULL; elem = generic_list_next(elem)) {
                 body_t* b = (body_t*)generic_list_data(elem);
-                DrawCircleV(b->pos, 500 * b->radius, PURPLE);
+                DrawCircleV(b->pos, 100 * b->radius, b->color);
                 DrawText(b->name,
                         (int)GetWorldToScreen2D(b->pos, camera).x,
                         (int)GetWorldToScreen2D(b->pos, camera).y - 15,
