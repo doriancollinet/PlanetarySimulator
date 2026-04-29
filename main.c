@@ -71,6 +71,7 @@ int main(void) {
         DrawText("- Mouse wheel : zoom in/out", 10, 420, 20, GRAY);
         DrawText("- Right click + drag : pan the camera", 10, 450, 20, GRAY);
         DrawText("- F : toggle fullscreen", 10, 480, 20, GRAY);
+        DrawText("- N : add a celestial body to the simulation", 10, 510, 20, GRAY);
 
 
         //----------------------------------------------------------------------------------
@@ -107,7 +108,7 @@ int main(void) {
             generic_list_elmt_t* elem = generic_list_head(&bodies);
             for (; elem != NULL; elem = generic_list_next(elem)) {
                 body_t* b = (body_t*)generic_list_data(elem);
-                DrawCircleV(b->pos, 500 * b->radius, PURPLE); // couleur distincte
+                DrawCircleV(b->pos, 500 * b->radius, PURPLE);
                 DrawText(b->name,
                         (int)GetWorldToScreen2D(b->pos, camera).x,
                         (int)GetWorldToScreen2D(b->pos, camera).y - 15,

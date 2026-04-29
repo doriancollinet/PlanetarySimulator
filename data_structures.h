@@ -23,7 +23,7 @@ typedef struct body {
     Vector2 vel;     // en m/s
     float radius;    // en m
     Vector2 acc;
-// what about adding a color ? (after having checked how it works on raylib)
+    Color color;
 } body_t ;
 
 
@@ -37,9 +37,10 @@ typedef struct body {
  * @param y is a pointer towards a float : the body's y position.
  * @param vx is a pointer towards a float : the body's x velocity
  * @param vy is a pointer towards a float : the body's y velocity
- * @param radius is a pointer towards a float : the body's radius.
+ * @param radius is a pointer towards a float : the body's radius
+ * @param color is a pointer towards a struct Color : the body's color in the simulation
  */
-void ds_body_init(struct body* body1, char* name, float* mass, float* x, float* y, float* vx, float*vy, float* radius);
+void ds_body_init(struct body* body1, char* name, float* mass, float* x, float* y, float* vx, float*vy, float* radius, Color* color);
 
 /**
  * @brief Initialisation of a body without pointers. The body has already been declared.
@@ -52,8 +53,9 @@ void ds_body_init(struct body* body1, char* name, float* mass, float* x, float* 
  * @param vx is a float : the body's x velocity.
  * @param vy is a float : the body's y velocity.
  * @param radius is a float : the body's radius.
+ * @param color is a struct Color : the body's color
  */
-void ds_body_init_from_raw(body_t* body1, char* name, float mass, float x, float y, float vx, float vy, float radius);
+void ds_body_init_from_raw(body_t* body1, char* name, float mass, float x, float y, float vx, float vy, float radius, Color color);
 
 /**
  * @brief Inserting a body in the list of all simulated celestial bodies.
