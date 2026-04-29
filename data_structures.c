@@ -31,7 +31,7 @@ void ds_bodies_list_append(generic_list_t* bodies_list, struct body* body1) {
             tail = generic_list_next(tail);
         }
     }
-    generic_list_insert_next(bodies_list, tail, (void*)body1);
+    generic_list_ins_next(bodies_list, tail, (void*)body1);
 }
 
 // Function to remove a body from the bodies list

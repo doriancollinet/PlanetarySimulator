@@ -7,6 +7,7 @@
 //Including the project files
 #include "data_structures.h"
 #include "physics.h"
+#include "ui.h"
 
 
 // #include "data_structures.c"
@@ -20,6 +21,8 @@ int main(void) {
     int screenWidth0 = 1900;
     int screenHeight0 = 1000;
     InitWindow(screenWidth0, screenHeight0, "PlanetarySimulator - Dorian & Séverin");
+    ui_panel_t panel;
+    ui_panel_init(&panel);
 
     //2 bodies
     body_t Sun;
@@ -90,12 +93,26 @@ int main(void) {
             // DrawText(TextFormat("Momentum : py = %.3g",(ph_momentum(&bodies).y)),10,190,20,LIGHTGRAY);
             DrawText(TextFormat("Energy (%): E = %g", (ph_energy(&bodies)-E0)*100/E0),10,250,20,LIME);
 
-
+            if (IsKeyPressed(KEY_N)) ui_panel_open(&panel);
+            bool body_added = ui_panel_update_and_draw(&panel, &bodies);
+            if (panel.is_open) multiplier = 0.0f; // auto pause during user input
+            if (body_added) {
+                multiplier = 1.0f;
+            }
             BeginMode2D(camera);
 
             DrawCircleV((Vector2)Sun.pos, 100*Sun.radius, ORANGE);
             DrawCircleV((Vector2)Earth.pos, 1000*Earth.radius, BLUE);
             DrawCircleV((Vector2)Jupiter.pos, 100*Jupiter.radius, BROWN);
+            generic_list_elmt_t* elem = generic_list_head(&bodies);
+            for (; elem != NULL; elem = generic_list_next(elem)) {
+                body_t* b = (body_t*)generic_list_data(elem);
+                DrawCircleV(b->pos, 500 * b->radius, PURPLE); // couleur distincte
+                DrawText(b->name,
+                        (int)GetWorldToScreen2D(b->pos, camera).x,
+                        (int)GetWorldToScreen2D(b->pos, camera).y - 15,
+                        14, WHITE);
+}
             
             ph_compute_physics(&bodies, timestep);
             total_time += timestep;
