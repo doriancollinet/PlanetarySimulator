@@ -26,12 +26,16 @@ int main(void) {
     ui_panel_init(&panel);
 
     //3 bodies
-    body_t Sun;
-    body_t Earth;
-    body_t Jupiter;
+    body_t Sun, Mercury, Venus, Earth, Jupiter, Saturn, Uranus, Neptune;
     ds_body_init_from_raw(&Sun,"Sun",1.989e30,0,0,0,0,696.342e6,ORANGE);
     ds_body_init_from_raw(&Earth,"Earth",5.972e24,1.496e11,0,0,29780.0,6378e3,BLUE);
     ds_body_init_from_raw(&Jupiter,"Jupiter",1.898e27,7.785e11,0,0,13070.0,69911e3,BROWN);
+    ds_body_init_from_raw(&Mercury, "Mercury", 3.301e23, 5.791e10,  0, 0,  47870.0, 2.4397e6,  GRAY);
+    ds_body_init_from_raw(&Venus,   "Venus",   4.867e24, 1.082e11,  0, 0,  35020.0, 6.0518e6,  YELLOW);
+//    ds_body_init_from_raw(&Mars,    "Mars",    6.417e23, 2.279e11,  0, 0,  24130.0, 3.3895e6,  RED);
+    ds_body_init_from_raw(&Saturn,  "Saturn",  5.683e26, 1.432e12,  0, 0,   9680.0, 5.8232e7,  ORANGE);
+    ds_body_init_from_raw(&Uranus,  "Uranus",  8.681e25, 2.867e12,  0, 0,   6810.0, 2.5362e7,  SKYBLUE);
+    ds_body_init_from_raw(&Neptune, "Neptune", 1.024e26, 4.515e12,  0, 0,   5430.0, 2.4622e7,  DARKBLUE);
 
     //list of bodies
     generic_list_t bodies;
@@ -39,6 +43,12 @@ int main(void) {
     generic_list_ins_next(&bodies,NULL,(void*)&Sun);
     generic_list_ins_next(&bodies,NULL,(void*)&Earth);
     generic_list_ins_next(&bodies,NULL,(void*)&Jupiter);
+    generic_list_ins_next(&bodies, NULL, (void*)&Mercury);
+    generic_list_ins_next(&bodies, NULL, (void*)&Venus);
+//    generic_list_ins_next(&bodies, NULL, (void*)&Mars);
+    generic_list_ins_next(&bodies, NULL, (void*)&Saturn);
+    generic_list_ins_next(&bodies, NULL, (void*)&Uranus);
+    generic_list_ins_next(&bodies, NULL, (void*)&Neptune);
 
 
     //Camera
@@ -106,7 +116,7 @@ int main(void) {
             generic_list_elmt_t* elem = generic_list_head(&bodies);
             for (; elem != NULL; elem = generic_list_next(elem)) {
                 body_t* b = (body_t*)generic_list_data(elem);
-                if (strcmp(b->name,"Earth")==0) {
+                if (strcmp(b->name,"Earth")==0 || strcmp(b->name,"Mercury")==0 || strcmp(b->name,"Mars")==0 || strcmp(b->name,"Venus")==0) {
                     DrawCircleV(b->pos, 1000*b->radius, b->color);
                 } else {
                     DrawCircleV(b->pos, 100 * b->radius, b->color);
