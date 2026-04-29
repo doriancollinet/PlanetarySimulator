@@ -12,7 +12,7 @@
 #include "data_structures.h"
 
 #define UI_MAX_INPUT_LEN 32
-#define UI_FIELD_COUNT 7
+#define UI_FIELD_COUNT 8
 
 /**
  * @brief enum structure that represents all the fields of the following panel structure
@@ -27,6 +27,7 @@ typedef enum {
     FIELD_VX,
     FIELD_VY,
     FIELD_RADIUS,
+    FIELD_COLOR,
 } ui_field_e ;
 
 /**

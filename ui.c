@@ -16,6 +16,18 @@ static const char* FIELD_LABELS[UI_FIELD_COUNT] = {
     "Radius (m)     [e.g. 6.378e6]"
 };
 
+static const struct { const char* name; Color color; } COLOR_TABLE[] = {
+    {"red",     RED},
+    {"blue",    BLUE},
+    {"green",   GREEN},
+    {"orange",  ORANGE},
+    {"yellow",  YELLOW},
+    {"purple",  PURPLE},
+    {"white",   WHITE},
+    {"gray",    GRAY},
+};
+static const int COLOR_TABLE_SIZE = 8;
+
 void ui_panel_init(ui_panel_t* panel) {
     panel->is_open = false;
     panel->active_field = 0;
@@ -129,6 +141,20 @@ static body_t* try_create_body(ui_panel_t* panel) {
     if (mass <= 0 || radius <= 0) {
         snprintf(panel->error_msg, sizeof(panel->error_msg),
                  "Error: mass and radius must be > 0.");
+        return NULL;
+    }
+
+    Color color = WHITE; // valeur par défaut
+    bool found = false;
+    for (int i = 0; i < COLOR_TABLE_SIZE; i++) {
+        if (strcmp(panel->inputs[FIELD_COLOR], COLOR_TABLE[i].name) == 0) {
+            color = COLOR_TABLE[i].color;
+            found = true;
+            break;
+        }
+    }
+    if (!found) {
+        snprintf(panel->error_msg, ..., "Error: unknown color. Use red/blue/green/orange...");
         return NULL;
     }
 
