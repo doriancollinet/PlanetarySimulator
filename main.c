@@ -26,13 +26,13 @@ int main(void) {
     ui_panel_init(&panel);
 
     //3 bodies
-    body_t Sun, Mercury, Venus, Earth, Jupiter, Saturn, Uranus, Neptune;
+    body_t Sun, Mercury, Venus, Earth, Jupiter, Saturn, Uranus, Neptune, Mars;
     ds_body_init_from_raw(&Sun,"Sun",1.989e30,0,0,0,0,696.342e6,ORANGE);
     ds_body_init_from_raw(&Earth,"Earth",5.972e24,1.496e11,0,0,29780.0,6378e3,BLUE);
     ds_body_init_from_raw(&Jupiter,"Jupiter",1.898e27,7.785e11,0,0,13070.0,69911e3,BROWN);
     ds_body_init_from_raw(&Mercury, "Mercury", 3.301e23, 5.791e10,  0, 0,  47870.0, 2.4397e6,  GRAY);
     ds_body_init_from_raw(&Venus,   "Venus",   4.867e24, 1.082e11,  0, 0,  35020.0, 6.0518e6,  YELLOW);
-//    ds_body_init_from_raw(&Mars,    "Mars",    6.417e23, 2.279e11,  0, 0,  24130.0, 3.3895e6,  RED);
+    ds_body_init_from_raw(&Mars,    "Mars",    6.417e23, 2.279e11,  0, 0,  24130.0, 3.3895e6,  RED);
     ds_body_init_from_raw(&Saturn,  "Saturn",  5.683e26, 1.432e12,  0, 0,   9680.0, 5.8232e7,  ORANGE);
     ds_body_init_from_raw(&Uranus,  "Uranus",  8.681e25, 2.867e12,  0, 0,   6810.0, 2.5362e7,  SKYBLUE);
     ds_body_init_from_raw(&Neptune, "Neptune", 1.024e26, 4.515e12,  0, 0,   5430.0, 2.4622e7,  DARKBLUE);
@@ -45,7 +45,7 @@ int main(void) {
     generic_list_ins_next(&bodies,NULL,(void*)&Jupiter);
     generic_list_ins_next(&bodies, NULL, (void*)&Mercury);
     generic_list_ins_next(&bodies, NULL, (void*)&Venus);
-//    generic_list_ins_next(&bodies, NULL, (void*)&Mars);
+    generic_list_ins_next(&bodies, NULL, (void*)&Mars);
     generic_list_ins_next(&bodies, NULL, (void*)&Saturn);
     generic_list_ins_next(&bodies, NULL, (void*)&Uranus);
     generic_list_ins_next(&bodies, NULL, (void*)&Neptune);
@@ -61,6 +61,7 @@ int main(void) {
     camera.rotation = 0.0f;
 
     float multiplier = 1.0f; // multiplier for the time step (for faster or slower simulation) (temporary solution)
+    float saved_multiplier = 1.0f;
     // int target_fps = GetMonitorRefreshRate(GetCurrentMonitor()); // Get the monitor refresh rate to set the target FPS of the simulation
     int target_fps = 60; // Set the target FPS to 60 (temporary solution, because GetMonitorRefreshRate doesn't work on linux for some reason)
     // printf("Target FPS: %d\n", GetMonitorRefreshRate(GetCurrentMonitor()));
@@ -105,12 +106,15 @@ int main(void) {
             // DrawText(TextFormat("Momentum : py = %.3g",(ph_momentum(&bodies).y)),10,190,20,LIGHTGRAY);
             DrawText(TextFormat("Energy (%): E = %g", (ph_energy(&bodies)-E0)*100/E0),10,250,20,LIME);
 
-            if (IsKeyPressed(KEY_N)) ui_panel_open(&panel);
-            bool body_added = ui_panel_update_and_draw(&panel, &bodies);
-            if (panel.is_open) multiplier = 0.0f; // auto pause during user input
-            if (body_added) {
-                multiplier = 1.0f;
+            if (IsKeyPressed(KEY_N)) {
+                ui_panel_open(&panel);
+                saved_multiplier = multiplier;
             }
+            bool was_open = panel.is_open;
+            ui_panel_update_and_draw(&panel, &bodies);
+            if (panel.is_open) multiplier = 0.0f; // auto pause during user input
+            else if (was_open) multiplier = saved_multiplier;
+            
             BeginMode2D(camera);
 
             generic_list_elmt_t* elem = generic_list_head(&bodies);
