@@ -8,12 +8,12 @@
 
 static const char* FIELD_LABELS[UI_FIELD_COUNT] = {
     "Name",
-    "Mass (kg)      [e.g. 5.972e24]",
-    "Position X (m) [e.g. 1.496e11]",
-    "Position Y (m) [e.g. 0]",
-    "Velocity X (m/s) [e.g. 0]",
-    "Velocity Y (m/s) [e.g. 29780]",
-    "Radius (m)     [e.g. 6.378e6]",
+    "Mass (kg)      [ex. 5.972e24]",
+    "Position X (m) [ex. 1.496e11]",
+    "Position Y (m) [ex. 0]",
+    "Velocity X (m/s) [ex. 0]",
+    "Velocity Y (m/s) [ex. 29780]",
+    "Radius (m)     [ex. 6.378e6]",
     "Color [red/blue/green/orange/yellow/purple/white/gray]"
 };
 
@@ -182,7 +182,7 @@ bool ui_panel_update_and_draw(ui_panel_t* panel, generic_list_t* bodies_list) {
     // Dimensions of the panel (centered on the screen)
     int sw = GetScreenWidth();
     int sh = GetScreenHeight();
-    int pw = 600, ph = 620;
+    int pw = 600, ph = 650;
     int px = (sw - pw) / 2;
     int py = (sh - ph) / 2;
 
@@ -232,7 +232,7 @@ bool ui_panel_update_and_draw(ui_panel_t* panel, generic_list_t* bodies_list) {
 
     // Error message
     if (strlen(panel->error_msg) > 0)
-        DrawText(panel->error_msg, px + 20, btn_y - 25, 18, RED);
+        DrawText(panel->error_msg, px + 20, btn_y - 30, 18, RED);
 
     // Processing
     if (confirmed) {
