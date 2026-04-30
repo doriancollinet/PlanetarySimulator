@@ -105,15 +105,6 @@ int main(void) {
             DrawText(TextFormat("Momentum (%): py = %g",(ph_momentum(&bodies).y-p0.y)*100/p0.y),10,220,20,LIME);
             // DrawText(TextFormat("Momentum : py = %.3g",(ph_momentum(&bodies).y)),10,190,20,LIGHTGRAY);
             DrawText(TextFormat("Energy (%): E = %g", (ph_energy(&bodies)-E0)*100/E0),10,250,20,LIME);
-
-            if (IsKeyPressed(KEY_N)) {
-                ui_panel_open(&panel);
-                saved_multiplier = multiplier;
-            }
-            bool was_open = panel.is_open;
-            ui_panel_update_and_draw(&panel, &bodies);
-            if (panel.is_open) multiplier = 0.0f; // auto pause during user input
-            else if (was_open) multiplier = saved_multiplier;
             
             BeginMode2D(camera);
 
@@ -132,6 +123,17 @@ int main(void) {
                 }
 }
             
+            EndMode2D();
+
+            if (IsKeyPressed(KEY_N)) {
+                ui_panel_open(&panel);
+                saved_multiplier = multiplier;
+            }
+            bool was_open = panel.is_open;
+            ui_panel_update_and_draw(&panel, &bodies);
+            if (panel.is_open) multiplier = 0.0f; // auto pause during user input
+            else if (was_open) multiplier = saved_multiplier;
+
             ph_compute_physics(&bodies, timestep);
             total_time += timestep;
                         
