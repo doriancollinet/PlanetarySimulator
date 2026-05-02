@@ -29,7 +29,7 @@ static const struct { const char* name; Color color; } COLOR_TABLE[] = {
 };
 static const int COLOR_TABLE_SIZE = 8;
 
-void ui_panel_init(ui_panel_t* panel) {
+void ui_adding_panel_init(ui_adding_panel_t* panel) {
     panel->is_open = false;
     panel->active_field = 0;
     panel->error_msg[0] = '\0';
@@ -37,7 +37,7 @@ void ui_panel_init(ui_panel_t* panel) {
         panel->inputs[i][0] = '\0';
 }
 
-void ui_panel_open(ui_panel_t* panel) {
+void ui_adding_panel_open(ui_adding_panel_t* panel) {
     panel->is_open = true;
     panel->active_field = 0;
     panel->error_msg[0] = '\0';
@@ -49,7 +49,7 @@ void ui_panel_open(ui_panel_t* panel) {
 // Draws an input field and handles keyboard input if active
 // Returns true if the user has clicked on it
 // -----------------------------------------------------------------------
-static bool draw_input_field(ui_panel_t* panel, int field_index,
+static bool draw_input_field(ui_adding_panel_t* panel, int field_index,
                              int x, int y, int w, int h, bool is_active)
 {
     Rectangle rect = { (float)x, (float)y, (float)w, (float)h };
@@ -117,7 +117,7 @@ static bool draw_button(const char* label, int x, int y, int w, int h, Color col
 // -----------------------------------------------------------------------
 // Validate fields and create the body. Returns true if error.
 // -----------------------------------------------------------------------
-static body_t* try_create_body(ui_panel_t* panel) {
+static body_t* try_create_body(ui_adding_panel_t* panel) {
     // Check that fields are not empty
     for (int i = 0; i < UI_FIELD_COUNT; i++) {
         if (strlen(panel->inputs[i]) == 0) {
@@ -176,7 +176,7 @@ static body_t* try_create_body(ui_panel_t* panel) {
 // -----------------------------------------------------------------------
 // Main function : update + draw of the panel
 // -----------------------------------------------------------------------
-bool ui_panel_update_and_draw(ui_panel_t* panel, generic_list_t* bodies_list) {
+bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* bodies_list) {
     if (!panel->is_open) return false;
 
     // Dimensions of the panel (centered on the screen)

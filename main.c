@@ -22,8 +22,8 @@ int main(void) {
     int screenWidth0 = 1900;
     int screenHeight0 = 1000;
     InitWindow(screenWidth0, screenHeight0, "PlanetarySimulator - Dorian & Séverin");
-    ui_panel_t panel;
-    ui_panel_init(&panel);
+    ui_adding_panel_t panel;
+    ui_adding_panel_init(&panel);
 
     //3 bodies
     body_t Sun, Mercury, Venus, Earth, Jupiter, Saturn, Uranus, Neptune, Mars;
@@ -126,11 +126,11 @@ int main(void) {
             EndMode2D();
 
             if (IsKeyPressed(KEY_N)) {
-                ui_panel_open(&panel);
+                ui_adding_panel_open(&panel);
                 saved_multiplier = multiplier;
             }
             bool was_open = panel.is_open;
-            ui_panel_update_and_draw(&panel, &bodies);
+            ui_adding_panel_update_and_draw(&panel, &bodies);
             if (panel.is_open) multiplier = 0.0f; // auto pause during user input
             else if (was_open) multiplier = saved_multiplier;
 

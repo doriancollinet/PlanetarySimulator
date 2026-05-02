@@ -40,32 +40,69 @@ typedef struct {
     int active_field;   // which field is currently active (0...6)
     char inputs[UI_FIELD_COUNT][UI_MAX_INPUT_LEN]; // text written in each field
     char error_msg[64];   // error message to display
-} ui_panel_t ;
+} ui_adding_panel_t ;
 
 /**
- * @brief Initialize the panel (to be called once at the start)
+ * @brief Data structure to represent a panel which the user can interact with to get and modifiy information about the selected body or to delete it
+ */
+
+typedef struct {
+    bool     is_open;
+    body_t*  selected;      /**< Corps actuellement sélectionné (NULL = aucun). */
+    bool     edit_mode;     /**< true = affiche les champs éditables.           */
+    int      active_field;
+    char     inputs[UI_FIELD_COUNT][UI_MAX_INPUT_LEN];
+    char     error_msg[64];
+} ui_info_panel_t;
+
+/**
+ * @brief Initialize the adding panel (to be called once at the start)
  * 
  * @param panel is a pointer towards a struct panel where the user will be able to type some text
  */
 
-void ui_panel_init(ui_panel_t* panel);
+void ui_adding_panel_init(ui_adding_panel_t* panel);
 
 /**
  * @brief Open the panel and empty fields
  * 
- * @param panel is a pointer towards a struct panel where the user will be able to enter some text
+ * @param panel is a pointer towards a struct ui_adding_panel where the user will be able to enter some text
  */
 
-void ui_panel_open(ui_panel_t* panel);
+void ui_adding_panel_open(ui_adding_panel_t* panel);
 
 /**
- * @brief Draw and interactions with the panel
+ * @brief Draw the adding panel and manages interactions with it
  * 
  * @param panel is a pointer towards a struct panel where the user will be able to type some text
  * @param bodies_list is a pointer towards the list of bodies
  * @return is a boolean that returns true if the user added a new body
  */
 
-bool ui_panel_update_and_draw(ui_panel_t* panel, generic_list_t* bodies_list);
+bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* bodies_list);
+
+/**
+ * @brief Initialize the info panel (to be called once at the start)
+ * 
+ * @param panel is a pointer towards a struct ui_info_panel where the user will be able to see information of modify, modify them or delete it
+ */
+
+void ui_info_panel_init(ui_info_panel_t* panel);
+
+/**
+ * @brief Displays the tooltip while the mouse is hover a body and opens the info panel when clicked
+ *        Does nothing if the adding panel or the info panel is open
+ *        Must be called at each frame
+ */
+void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
+                        ui_info_panel_t* info_panel, bool adding_panel_open);
+
+/**
+ * @brief Draw the info panel and manages interactions with it
+ * @param panel is a pointer towards a struct ui_info_panel
+ * @param bodies_list is a pointer towards the list of bodies
+ * @return true si le corps sélectionné vient d'être supprimé.
+ */
+bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodies_list);
 
 #endif
