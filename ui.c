@@ -1,8 +1,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <math.h>
 #include "ui.h"
 #include "data_structures.h"
+
+
 
 // Labels for each field
 
@@ -29,26 +32,21 @@ static const struct { const char* name; Color color; } COLOR_TABLE[] = {
 };
 static const int COLOR_TABLE_SIZE = 8;
 
-void ui_adding_panel_init(ui_adding_panel_t* panel) {
-    panel->is_open = false;
-    panel->active_field = 0;
-    panel->error_msg[0] = '\0';
-    for (int i = 0; i < UI_FIELD_COUNT; i++)
-        panel->inputs[i][0] = '\0';
+
+/* ======================================================================
+   HELP FUNCTIONS
+   ====================================================================== */
+
+   static float get_render_radius(const body_t* b)
+{
+    if (strcmp(b->name, "Earth")   == 0 ||
+        strcmp(b->name, "Mercury") == 0 ||
+        strcmp(b->name, "Mars")    == 0 ||
+        strcmp(b->name, "Venus")   == 0)
+        return 1000.0f * b->radius;
+    return 100.0f * b->radius;
 }
 
-void ui_adding_panel_open(ui_adding_panel_t* panel) {
-    panel->is_open = true;
-    panel->active_field = 0;
-    panel->error_msg[0] = '\0';
-    for (int i = 0; i < UI_FIELD_COUNT; i++)
-        panel->inputs[i][0] = '\0';
-}
-
-// -----------------------------------------------------------------------
-// Draws an input field and handles keyboard input if active
-// Returns true if the user has clicked on it
-// -----------------------------------------------------------------------
 static bool draw_input_field(ui_adding_panel_t* panel, int field_index,
                              int x, int y, int w, int h, bool is_active)
 {
@@ -95,9 +93,19 @@ static bool draw_input_field(ui_adding_panel_t* panel, int field_index,
            CheckCollisionPointRec(mouse, rect);
 }
 
+// -----------------------------------------------------------------------
+// Draws an input field and handles keyboard input if active
+// Returns true if the user has clicked on it
+// -----------------------------------------------------------------------
+static bool draw_input_field(ui_adding_panel_t* panel, int field_index,
+                              int x, int y, int w, int h, bool is_active)
+{
+    return draw_input_field(panel->inputs[field_index], UI_MAX_INPUT_LEN,
+                                x, y, w, h, is_active);
+}
 
 // -----------------------------------------------------------------------
-// Draw a button, returns true if clicked
+// Draws a button, returns true if clicked
 // -----------------------------------------------------------------------
 static bool draw_button(const char* label, int x, int y, int w, int h, Color col) {
     Rectangle rect = { (float)x, (float)y, (float)w, (float)h };
@@ -114,8 +122,29 @@ static bool draw_button(const char* label, int x, int y, int w, int h, Color col
     return hovered && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 }
 
+
+/* ======================================================================
+   THE ADDING BODY PANEL
+   ====================================================================== */
+
+void ui_adding_panel_init(ui_adding_panel_t* panel) {
+    panel->is_open = false;
+    panel->active_field = 0;
+    panel->error_msg[0] = '\0';
+    for (int i = 0; i < UI_FIELD_COUNT; i++)
+        panel->inputs[i][0] = '\0';
+}
+
+void ui_adding_panel_open(ui_adding_panel_t* panel) {
+    panel->is_open = true;
+    panel->active_field = 0;
+    panel->error_msg[0] = '\0';
+    for (int i = 0; i < UI_FIELD_COUNT; i++)
+        panel->inputs[i][0] = '\0';
+}
+
 // -----------------------------------------------------------------------
-// Validate fields and create the body. Returns true if error.
+// Validates fields and creates the body. Returns NULL if error.
 // -----------------------------------------------------------------------
 static body_t* try_create_body(ui_adding_panel_t* panel) {
     // Check that fields are not empty
@@ -174,7 +203,7 @@ static body_t* try_create_body(ui_adding_panel_t* panel) {
 }
 
 // -----------------------------------------------------------------------
-// Main function : update + draw of the panel
+// Main function : update + draw of the adding panel
 // -----------------------------------------------------------------------
 bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* bodies_list) {
     if (!panel->is_open) return false;
@@ -246,6 +275,307 @@ bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* b
     }
     if (cancelled) {
         panel->is_open = false;
+    }
+
+    return false;
+}
+
+
+/* ======================================================================
+   THE INFO BODY PANEL
+   ====================================================================== */
+
+   void ui_info_panel_init(ui_info_panel_t* panel)
+{
+    panel->is_open      = false;
+    panel->selected     = NULL;
+    panel->edit_mode    = false;
+    panel->active_field = 0;
+    panel->error_msg[0] = '\0';
+    for (int i = 0; i < UI_FIELD_COUNT; i++) panel->inputs[i][0] = '\0';
+}
+
+// Fill the fields of the info panel with the current characteristics of the body
+static void fill_inputs_from_body(ui_info_panel_t* panel, const body_t* b)
+{
+    snprintf(panel->inputs[FIELD_NAME],   UI_MAX_INPUT_LEN, "%s", b->name);
+    snprintf(panel->inputs[FIELD_MASS],   UI_MAX_INPUT_LEN, "%g", b->mass);
+    snprintf(panel->inputs[FIELD_X],      UI_MAX_INPUT_LEN, "%g", b->pos.x);
+    snprintf(panel->inputs[FIELD_Y],      UI_MAX_INPUT_LEN, "%g", b->pos.y);
+    snprintf(panel->inputs[FIELD_VX],     UI_MAX_INPUT_LEN, "%g", b->vel.x);
+    snprintf(panel->inputs[FIELD_VY],     UI_MAX_INPUT_LEN, "%g", b->vel.y);
+    snprintf(panel->inputs[FIELD_RADIUS], UI_MAX_INPUT_LEN, "%g", b->radius);
+
+    panel->inputs[FIELD_COLOR][0] = '\0';
+    for (int i = 0; i < COLOR_TABLE_SIZE; i++) {
+        Color c = COLOR_TABLE[i].color, bc = b->color;
+        if (c.r == bc.r && c.g == bc.g && c.b == bc.b) {
+            snprintf(panel->inputs[FIELD_COLOR], UI_MAX_INPUT_LEN,
+                     "%s", COLOR_TABLE[i].name);
+            break;
+        }
+    }
+    // Unknown color → "white" by default */
+    if (panel->inputs[FIELD_COLOR][0] == '\0')
+        snprintf(panel->inputs[FIELD_COLOR], UI_MAX_INPUT_LEN, "white");
+}
+
+// Applies modifications to the body. Returns false if error.
+static bool try_apply_edit(ui_info_panel_t* panel)
+{
+    for (int i = 0; i < UI_FIELD_COUNT; i++) {
+        if (strlen(panel->inputs[i]) == 0) {
+            snprintf(panel->error_msg, sizeof(panel->error_msg),
+                     "Field '%s' is empty.", FIELD_LABELS[i]);
+            return false;
+        }
+    }
+
+    float mass, x, y, vx, vy, radius;
+    if (sscanf(panel->inputs[FIELD_MASS],   "%f", &mass)   != 1 ||
+        sscanf(panel->inputs[FIELD_X],      "%f", &x)      != 1 ||
+        sscanf(panel->inputs[FIELD_Y],      "%f", &y)      != 1 ||
+        sscanf(panel->inputs[FIELD_VX],     "%f", &vx)     != 1 ||
+        sscanf(panel->inputs[FIELD_VY],     "%f", &vy)     != 1 ||
+        sscanf(panel->inputs[FIELD_RADIUS], "%f", &radius) != 1 ||
+        mass <= 0 || radius <= 0) {
+        snprintf(panel->error_msg, sizeof(panel->error_msg),
+                 "Invalid number (mass and radius must be > 0).");
+        return false;
+    }
+
+    Color color1 = WHITE;
+    bool  found  = false;
+    for (int i = 0; i < COLOR_TABLE_SIZE; i++) {
+        if (strcmp(panel->inputs[FIELD_COLOR], COLOR_TABLE[i].name) == 0) {
+            color1 = COLOR_TABLE[i].color;
+            found  = true;
+            break;
+        }
+    }
+    if (!found) {
+        snprintf(panel->error_msg, sizeof(panel->error_msg),
+                 "Unknown color. Use red/blue/green/orange/yellow/purple/white/gray.");
+        return false;
+    }
+
+    body_t* b = panel->selected;
+
+    // New name : allocation of a copy on the heap
+    if (strcmp(b->name, panel->inputs[FIELD_NAME]) != 0) {
+        char* new_name = (char*)malloc(strlen(panel->inputs[FIELD_NAME]) + 1);
+        if (new_name) { strcpy(new_name, panel->inputs[FIELD_NAME]); b->name = new_name; }
+    }
+    b->mass    = mass;
+    b->pos.x   = x;       b->pos.y  = y;
+    b->vel.x   = vx;      b->vel.y  = vy;
+    b->radius  = radius;
+    b->color   = color1;
+    return true;
+}
+
+// Manages interactions between the user mouse and the bodies
+
+void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
+                        ui_info_panel_t* info_panel, bool add_panel_open)
+{
+    // Do not interfere when another panel is already in editon mode
+    if (add_panel_open) return;
+    if (info_panel->is_open && info_panel->edit_mode) return;
+
+    Vector2 mouse = GetMousePosition();
+
+    // Ignores the clicks in the area of the info panel
+    int sw        = GetScreenWidth();
+    int panel_x   = sw - UI_INFO_PANEL_W - 10;
+    bool on_panel = info_panel->is_open && (mouse.x >= panel_x);
+    if (on_panel) return;
+
+    generic_list_elmt_t* elem = generic_list_head(bodies_list);
+    for (; elem != NULL; elem = generic_list_next(elem)) {
+        body_t* b = (body_t*)generic_list_data(elem);
+
+        /* Position écran du centre de la planète */
+        Vector2 screen_pos  = GetWorldToScreen2D(b->pos, camera);
+        /* Rayon de rendu converti en pixels, avec un minimum cliquable */
+        float   screen_r    = get_render_radius(b) * camera.zoom;
+        float   hit_r       = fmaxf(screen_r, 10.0f);
+
+        if (!CheckCollisionPointCircle(mouse, screen_pos, hit_r)) continue;
+
+        // Hovering : displaying of the tooltip
+        const char* label = b->name;
+        int tw   = MeasureText(label, 18);
+        int tx   = (int)screen_pos.x + (int)hit_r + 6;
+        int ty   = (int)screen_pos.y - 14;
+        // Shifts the tooltip if it exits the screen
+        if (tx + tw + 12 > panel_x) tx = (int)screen_pos.x - tw - 18;
+
+        DrawRectangle(tx - 5, ty - 4, tw + 10, 26, (Color){0, 0, 0, 180});
+        DrawRectangleLinesEx((Rectangle){tx-5, ty-4, tw+10, 26}, 1.0f, b->color);
+        DrawText(label, tx, ty, 18, WHITE);
+
+        // Left click : opens the info panel
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            info_panel->is_open      = true;
+            info_panel->selected     = b;
+            info_panel->edit_mode    = false;
+            info_panel->error_msg[0] = '\0';
+        }
+        break; // One body at once
+    }
+}
+
+
+// -----------------------------------------------------------------------
+// Main function : update + draw of the info panel
+// -----------------------------------------------------------------------
+bool ui_info_panel_update_and_draw(ui_info_panel_t* panel,
+                                   generic_list_t*  bodies_list)
+{
+    if (!panel->is_open || panel->selected == NULL) return false;
+
+    body_t* b  = panel->selected;
+    int sw     = GetScreenWidth();
+    int sh     = GetScreenHeight();
+    int pw     = UI_INFO_PANEL_W;
+    int px     = sw - pw - 10;
+    int py     = 10;
+    int ph     = sh - 20;
+
+    // Background of the panel
+    DrawRectangle(px, py, pw, ph, (Color){18, 18, 38, 235});
+    DrawRectangleLinesEx((Rectangle){px, py, pw, ph}, 2.0f, b->color);
+
+    // Header
+    DrawCircle(px + 26, py + 30, 11, b->color);
+    DrawText(b->name, px + 46, py + 19, 22, WHITE);
+    DrawLine(px + 10, py + 52, px + pw - 10, py + 52, GRAY);
+
+    // Display mode
+
+    if (!panel->edit_mode) {
+        int tx = px + 14;
+        int ty = py + 64;
+        int ls = 48; // vertical spacing between fields
+
+        // scalar speed of the body
+        float speed = sqrtf(b->vel.x * b->vel.x + b->vel.y * b->vel.y);
+
+        const struct { const char* label; char value[32]; } rows[] = {
+            {"Mass (kg)",       {0}},
+            {"Pos X (m)",       {0}},
+            {"Pos Y (m)",       {0}},
+            {"Vel X (m/s)",     {0}},
+            {"Vel Y (m/s)",     {0}},
+            {"Speed (m/s)",     {0}},
+            {"Radius (m)",      {0}},
+        };
+        
+        // all characteristics of the body
+        char vals[7][32];
+        snprintf(vals[0], 32, "%g",   b->mass);
+        snprintf(vals[1], 32, "%g",   b->pos.x);
+        snprintf(vals[2], 32, "%g",   b->pos.y);
+        snprintf(vals[3], 32, "%g",   b->vel.x);
+        snprintf(vals[4], 32, "%g",   b->vel.y);
+        snprintf(vals[5], 32, "%.1f", speed);
+        snprintf(vals[6], 32, "%g",   b->radius);
+
+        const char* labels[7] = {
+            "Mass (kg)", "Pos X (m)", "Pos Y (m)",
+            "Vel X (m/s)", "Vel Y (m/s)", "Speed (m/s)", "Radius (m)"
+        };
+
+        for (int i = 0; i < 7; i++) {
+            DrawText(labels[i], tx, ty + i*ls,      16, LIGHTGRAY);
+            DrawText(vals[i],   tx, ty + i*ls + 20, 19, WHITE);
+        }
+
+        // buttons
+        int btn_y = py + ph - 160;
+
+        if (draw_button("Edit", px + 14, btn_y, pw - 28, 40,
+                        (Color){0, 100, 160, 255})) {
+            panel->edit_mode    = true;
+            panel->active_field = 0;
+            panel->error_msg[0] = '\0';
+            fill_inputs_from_body(panel, b);
+        }
+
+        if (draw_button("Delete", px + 14, btn_y + 50, pw - 28, 40,
+                        (Color){160, 30, 30, 255})) {
+            // looks for the previous element in the bodies list
+            generic_list_elmt_t* prev = NULL;
+            generic_list_elmt_t* elem = generic_list_head(bodies_list);
+            while (elem != NULL) {
+                if ((body_t*)generic_list_data(elem) == b) {
+                    generic_list_rem_next(bodies_list, prev, NULL);
+                       /* Bodies dynamically allocated (added thanks to the adding panel)
+                       have their lifetime ruled by the system.
+                       Here one choices not to free them to avoid double free on stacked bodies. */
+                    panel->is_open  = false;
+                    panel->selected = NULL;
+                    return true;
+                }
+                prev = elem;
+                elem = generic_list_next(elem);
+            }
+        }
+
+        if (draw_button("Close", px + 14, btn_y + 100, pw - 28, 40,
+                        (Color){55, 55, 55, 255})) {
+            panel->is_open = false;
+        }
+
+        if (IsKeyPressed(KEY_ESCAPE)) panel->is_open = false;
+
+    // Edition mode
+    
+    } else {
+        int field_x = px + 14;
+        int field_w = pw - 28;
+        int field_h = 28;
+        int start_y = py + 62;
+        int spacing = 50;
+
+        for (int i = 0; i < UI_FIELD_COUNT; i++) {
+            int fy = start_y + i * spacing;
+            DrawText(FIELD_LABELS[i], field_x, fy, 13, LIGHTGRAY);
+            bool clicked = draw_input_field_buf(
+                panel->inputs[i], UI_MAX_INPUT_LEN,
+                field_x, fy + 16, field_w, field_h,
+                panel->active_field == i);
+            if (clicked) panel->active_field = i;
+        }
+
+        if (IsKeyPressed(KEY_TAB))
+            panel->active_field = (panel->active_field + 1) % UI_FIELD_COUNT;
+
+        int btn_y = py + ph - 100;
+
+        if (strlen(panel->error_msg) > 0)
+            DrawText(panel->error_msg, px + 14, btn_y - 26, 13, RED);
+
+        int half = (pw - 36) / 2;
+        bool confirm = draw_button("Apply",  px + 14,        btn_y, half, 38,
+                                   (Color){0, 120, 60, 255});
+        bool cancel  = draw_button("Cancel", px + 22 + half, btn_y, half, 38,
+                                   (Color){100, 50,  0, 255});
+
+        if (IsKeyPressed(KEY_ENTER))  confirm = true;
+        if (IsKeyPressed(KEY_ESCAPE)) cancel  = true;
+
+        if (confirm) {
+            if (try_apply_edit(panel)) {
+                panel->edit_mode    = false;
+                panel->error_msg[0] = '\0';
+            }
+        }
+        if (cancel) {
+            panel->edit_mode    = false;
+            panel->error_msg[0] = '\0';
+        }
     }
 
     return false;

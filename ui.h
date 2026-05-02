@@ -48,8 +48,8 @@ typedef struct {
 
 typedef struct {
     bool     is_open;
-    body_t*  selected;      /**< Corps actuellement sélectionné (NULL = aucun). */
-    bool     edit_mode;     /**< true = affiche les champs éditables.           */
+    body_t*  selected;      // Currently selected body (NULL = none)
+    bool     edit_mode;     // true = displays editable fields
     int      active_field;
     char     inputs[UI_FIELD_COUNT][UI_MAX_INPUT_LEN];
     char     error_msg[64];
