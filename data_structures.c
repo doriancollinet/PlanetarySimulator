@@ -39,10 +39,15 @@ void ds_bodies_list_append(generic_list_t* bodies_list, struct body* body1) {
 
 // Function to remove a body from the bodies list
 void ds_bodies_list_remove(generic_list_t* bodies_list, struct body* body1) {
-    // generic_list_elmt_t* elem;
-    // for (elem = generic_list_head(bodies_list); elem != generic_list_tail(bodies_list); elem = generic_list_next (elem)) {
-    //     if (generic_list_next(elem) == body1) {
-    //         generic_list_rem_next(bodies_list, elem, NULL); // attention au dernier élément de la liste, il n'a pas de suivant
-    //     }
-    // }
+    generic_list_elmt_t* prev = NULL;
+    generic_list_elmt_t* elem = generic_list_head(bodies_list);
+    while (elem != NULL) {
+        body_t* b = (body_t*)generic_list_data(elem);
+        if (b == body1) {
+            generic_list_rem_next(bodies_list, prev, NULL);
+            return;
+        }
+        prev = elem;
+        elem = generic_list_next(elem);
+    }
 }

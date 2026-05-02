@@ -11,8 +11,9 @@
 #include "raylib.h"
 #include "data_structures.h"
 
-#define UI_MAX_INPUT_LEN 32
-#define UI_FIELD_COUNT 8
+#define UI_MAX_INPUT_LEN 32          // max number of characters in the adding panel
+#define UI_FIELD_COUNT 8             // amount of fields in the adding panel
+#define UI_INFO_PANEL_W  320         // width of the info panel
 
 /**
  * @brief enum structure that represents all the fields of the following panel structure
