@@ -11,8 +11,6 @@
 #include "ui.h"
 
 
-// #include "data_structures.c"
-
 //------------------------------------------------------------------------------------
 // Program main entry point
 //------------------------------------------------------------------------------------
@@ -22,8 +20,13 @@ int main(void) {
     int screenWidth0 = 1900;
     int screenHeight0 = 1000;
     InitWindow(screenWidth0, screenHeight0, "PlanetarySimulator - Dorian & Séverin");
-    ui_adding_panel_t panel;
-    ui_adding_panel_init(&panel);
+
+    ui_adding_panel_t adding_panel;
+    ui_adding_panel_init(&adding_panel);
+
+    ui_info_panel_t info_panel;
+    ui_info_panel_init(&info_panel);
+
 
     //3 bodies
     body_t Sun, Mercury, Venus, Earth, Jupiter, Saturn, Uranus, Neptune, Mars;
@@ -84,6 +87,7 @@ int main(void) {
         DrawText("- Right click + drag : pan the camera", 10, 450, 20, GRAY);
         DrawText("- F : toggle fullscreen", 10, 480, 20, GRAY);
         DrawText("- N : add a celestial body to the simulation", 10, 510, 20, GRAY);
+        DrawText("- Click a body : show info panel", 10, 540, 20, GRAY);
 
 
         //----------------------------------------------------------------------------------
@@ -125,13 +129,19 @@ int main(void) {
             
             EndMode2D();
 
+            // Info panel
+            ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open);
+            ui_info_panel_update_and_draw(&info_panel, &bodies);
+            if (info_panel.is_open && info_panel.edit_mode) multiplier = 0.0f;
+
+            // Adding panel
             if (IsKeyPressed(KEY_N)) {
-                ui_adding_panel_open(&panel);
+                ui_adding_panel_open(&adding_panel);
                 saved_multiplier = multiplier;
             }
-            bool was_open = panel.is_open;
-            ui_adding_panel_update_and_draw(&panel, &bodies);
-            if (panel.is_open) multiplier = 0.0f; // auto pause during user input
+            bool was_open = adding_panel.is_open;
+            ui_adding_panel_update_and_draw(&adding_panel, &bodies);
+            if (adding_panel.is_open) multiplier = 0.0f; // auto pause during user input
             else if (was_open) multiplier = saved_multiplier;
 
             ph_compute_physics(&bodies, timestep);

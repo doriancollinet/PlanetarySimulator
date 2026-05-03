@@ -47,52 +47,44 @@ static const int COLOR_TABLE_SIZE = 8;
     return 100.0f * b->radius;
 }
 
-static bool draw_input_field(ui_adding_panel_t* panel, int field_index,
-                             int x, int y, int w, int h, bool is_active)
+static bool draw_input_field(char* buf, int x, int y, int w, int h, bool is_active)
 {
     Rectangle rect = { (float)x, (float)y, (float)w, (float)h };
     Vector2 mouse = GetMousePosition();
 
-    // Field background
-    Color bg    = is_active ? (Color){40, 40, 80, 255} : (Color){30, 30, 30, 255};
-    Color border= is_active ? SKYBLUE : GRAY;
+    Color bg     = is_active ? (Color){40, 40, 80, 255} : (Color){30, 30, 30, 255};
+    Color border = is_active ? SKYBLUE : GRAY;
     DrawRectangleRec(rect, bg);
     DrawRectangleLinesEx(rect, 2.0f, border);
 
-    // Text + blinking cursor
     char display[UI_MAX_INPUT_LEN + 2];
     if (is_active && ((int)(GetTime() * 2) % 2 == 0))
-        snprintf(display, sizeof(display), "%s|", panel->inputs[field_index]);
+        snprintf(display, sizeof(display), "%s|", buf);
     else
-        snprintf(display, sizeof(display), "%s", panel->inputs[field_index]);
+        snprintf(display, sizeof(display), "%s",  buf);
 
     DrawText(display, x + 8, y + h/2 - 10, 20, WHITE);
 
-    // Keyboard input if active field
     if (is_active) {
-        // Printable characters
         int c;
         while ((c = GetCharPressed()) != 0) {
-            int len = strlen(panel->inputs[field_index]);
-            // Are accepted numbers, '.', '-', 'e', 'E', '+'
-            if (len < UI_MAX_INPUT_LEN - 1 &&
-                (c >= 32 && c <= 126)) {
-                panel->inputs[field_index][len]     = (char)c;
-                panel->inputs[field_index][len + 1] = '\0';
+            int len = strlen(buf);
+            if (len < UI_MAX_INPUT_LEN - 1 && c >= 32 && c <= 126) {
+                buf[len]     = (char)c;
+                buf[len + 1] = '\0';
             }
         }
-        // Backspace
         if (IsKeyPressed(KEY_BACKSPACE)) {
-            int len = strlen(panel->inputs[field_index]);
-            if (len > 0) panel->inputs[field_index][len - 1] = '\0';
+            int len = strlen(buf);
+            if (len > 0) buf[len - 1] = '\0';
         }
     }
 
-    // Click on this field ?
     return IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
            CheckCollisionPointRec(mouse, rect);
 }
 
+/*
 // -----------------------------------------------------------------------
 // Draws an input field and handles keyboard input if active
 // Returns true if the user has clicked on it
@@ -103,6 +95,7 @@ static bool draw_input_field(ui_adding_panel_t* panel, int field_index,
     return draw_input_field(panel->inputs[field_index], UI_MAX_INPUT_LEN,
                                 x, y, w, h, is_active);
 }
+*/
 
 // -----------------------------------------------------------------------
 // Draws a button, returns true if clicked
@@ -236,10 +229,10 @@ bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* b
     for (int i = 0; i < UI_FIELD_COUNT; i++) {
         int fy = start_y + i * spacing;
         DrawText(FIELD_LABELS[i], field_x, fy, 18, LIGHTGRAY);
-        bool clicked = draw_input_field(panel, i,
-                                        field_x, fy + 20,
-                                        field_w, field_h,
-                                        panel->active_field == i);
+        bool clicked = draw_input_field(panel->inputs[i],
+                                field_x, fy + 20,
+                                field_w, field_h,
+                                panel->active_field == i);
         if (clicked) panel->active_field = i;
     }
 
@@ -355,7 +348,7 @@ static bool try_apply_edit(ui_info_panel_t* panel)
     }
     if (!found) {
         snprintf(panel->error_msg, sizeof(panel->error_msg),
-                 "Unknown color. Use red/blue/green/orange/yellow/purple/white/gray.");
+                 "Unknown color -> red/blue/green/orange/yellow/purple/white/gray");
         return false;
     }
 
@@ -461,16 +454,6 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel,
 
         // scalar speed of the body
         float speed = sqrtf(b->vel.x * b->vel.x + b->vel.y * b->vel.y);
-
-        const struct { const char* label; char value[32]; } rows[] = {
-            {"Mass (kg)",       {0}},
-            {"Pos X (m)",       {0}},
-            {"Pos Y (m)",       {0}},
-            {"Vel X (m/s)",     {0}},
-            {"Vel Y (m/s)",     {0}},
-            {"Speed (m/s)",     {0}},
-            {"Radius (m)",      {0}},
-        };
         
         // all characteristics of the body
         char vals[7][32];
@@ -531,7 +514,7 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel,
         if (IsKeyPressed(KEY_ESCAPE)) panel->is_open = false;
 
     // Edition mode
-    
+
     } else {
         int field_x = px + 14;
         int field_w = pw - 28;
@@ -542,10 +525,10 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel,
         for (int i = 0; i < UI_FIELD_COUNT; i++) {
             int fy = start_y + i * spacing;
             DrawText(FIELD_LABELS[i], field_x, fy, 13, LIGHTGRAY);
-            bool clicked = draw_input_field_buf(
-                panel->inputs[i], UI_MAX_INPUT_LEN,
-                field_x, fy + 16, field_w, field_h,
-                panel->active_field == i);
+            bool clicked = draw_input_field(panel->inputs[i],
+                                field_x, fy + 16,
+                                field_w, field_h,
+                                panel->active_field == i);
             if (clicked) panel->active_field = i;
         }
 
