@@ -131,8 +131,15 @@ int main(void) {
 
             // Info panel
             ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open);
+            bool was_editing = info_panel.is_open && info_panel.edit_mode;
             ui_info_panel_update_and_draw(&info_panel, &bodies);
-            if (info_panel.is_open && info_panel.edit_mode) multiplier = 0.0f;
+            bool still_editing = info_panel.is_open && info_panel.edit_mode;
+            if (still_editing) {
+                if (!was_editing) saved_multiplier = multiplier; // multiplier saved when entering edition mode
+                multiplier = 0.0f;
+            } else if (was_editing) {
+                multiplier = saved_multiplier;
+            }
 
             // Adding panel
             if (IsKeyPressed(KEY_N)) {
