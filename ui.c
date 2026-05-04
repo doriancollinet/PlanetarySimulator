@@ -37,7 +37,7 @@ static const int COLOR_TABLE_SIZE = 8;
    HELP FUNCTIONS
    ====================================================================== */
 
-   static float get_render_radius(const body_t* b)
+static float get_render_radius(const body_t* b)
 {
     if (strcmp(b->name, "Earth")   == 0 ||
         strcmp(b->name, "Mercury") == 0 ||
@@ -47,6 +47,15 @@ static const int COLOR_TABLE_SIZE = 8;
     return 100.0f * b->radius;
 }
 
+    static bool colors_equals(Color c1, Color c2) {
+        if (c1.r==c2.r && c1.g==c2.g && c1.b == c2.b) {
+            return true;
+        } else { return false; }
+    }
+
+// -----------------------------------------------------------------------
+// Draws an input field, returns true if clicked
+// -----------------------------------------------------------------------
 static bool draw_input_field(char* buf, int x, int y, int w, int h, bool is_active)
 {
     Rectangle rect = { (float)x, (float)y, (float)w, (float)h };
@@ -83,19 +92,6 @@ static bool draw_input_field(char* buf, int x, int y, int w, int h, bool is_acti
     return IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
            CheckCollisionPointRec(mouse, rect);
 }
-
-/*
-// -----------------------------------------------------------------------
-// Draws an input field and handles keyboard input if active
-// Returns true if the user has clicked on it
-// -----------------------------------------------------------------------
-static bool draw_input_field(ui_adding_panel_t* panel, int field_index,
-                              int x, int y, int w, int h, bool is_active)
-{
-    return draw_input_field(panel->inputs[field_index], UI_MAX_INPUT_LEN,
-                                x, y, w, h, is_active);
-}
-*/
 
 // -----------------------------------------------------------------------
 // Draws a button, returns true if clicked
@@ -150,7 +146,7 @@ static body_t* try_create_body(ui_adding_panel_t* panel) {
     }
 
     float mass, x, y, vx, vy, radius;
-    // sscanf manages "1.5e24", "-3.2", etc.
+    // sscanf manages "1.5e24", "-3.2", etc. without any problem
     if (sscanf(panel->inputs[FIELD_MASS],   "%f", &mass)   != 1 ||
         sscanf(panel->inputs[FIELD_X],      "%f", &x)      != 1 ||
         sscanf(panel->inputs[FIELD_Y],      "%f", &y)      != 1 ||
@@ -181,7 +177,7 @@ static body_t* try_create_body(ui_adding_panel_t* panel) {
         return NULL;
     }
 
-    // Allocate the body and its name on the heap (lifetime = the entire simulation)
+    // Allocates the body and its name on the heap (lifetime = the entire simulation)
     body_t* new_body = (body_t*)malloc(sizeof(body_t));
     char*   name_copy = (char*)malloc(strlen(panel->inputs[FIELD_NAME]) + 1);
     if (!new_body || !name_copy) {
@@ -299,18 +295,14 @@ static void fill_inputs_from_body(ui_info_panel_t* panel, const body_t* b)
     snprintf(panel->inputs[FIELD_VY],     UI_MAX_INPUT_LEN, "%g", b->vel.y);
     snprintf(panel->inputs[FIELD_RADIUS], UI_MAX_INPUT_LEN, "%g", b->radius);
 
-    panel->inputs[FIELD_COLOR][0] = '\0';
-    for (int i = 0; i < COLOR_TABLE_SIZE; i++) {
-        Color c = COLOR_TABLE[i].color, bc = b->color;
-        if (c.r == bc.r && c.g == bc.g && c.b == bc.b) {
+    for (int i=0; i < COLOR_TABLE_SIZE; i++) {
+        if (colors_equals(COLOR_TABLE[i].color,b->color)) {
             snprintf(panel->inputs[FIELD_COLOR], UI_MAX_INPUT_LEN,
                      "%s", COLOR_TABLE[i].name);
             break;
         }
     }
-    // Unknown color → "white" by default */
-    if (panel->inputs[FIELD_COLOR][0] == '\0')
-        snprintf(panel->inputs[FIELD_COLOR], UI_MAX_INPUT_LEN, "white");
+
 }
 
 // Applies modifications to the body. Returns false if error.
@@ -319,7 +311,7 @@ static bool try_apply_edit(ui_info_panel_t* panel)
     for (int i = 0; i < UI_FIELD_COUNT; i++) {
         if (strlen(panel->inputs[i]) == 0) {
             snprintf(panel->error_msg, sizeof(panel->error_msg),
-                     "Field '%s' is empty.", FIELD_LABELS[i]);
+                     "Error: field '%s' is empty.", FIELD_LABELS[i]);
             return false;
         }
     }
@@ -330,10 +322,9 @@ static bool try_apply_edit(ui_info_panel_t* panel)
         sscanf(panel->inputs[FIELD_Y],      "%f", &y)      != 1 ||
         sscanf(panel->inputs[FIELD_VX],     "%f", &vx)     != 1 ||
         sscanf(panel->inputs[FIELD_VY],     "%f", &vy)     != 1 ||
-        sscanf(panel->inputs[FIELD_RADIUS], "%f", &radius) != 1 ||
-        mass <= 0 || radius <= 0) {
+        sscanf(panel->inputs[FIELD_RADIUS], "%f", &radius) != 1) {
         snprintf(panel->error_msg, sizeof(panel->error_msg),
-                 "Invalid number (mass and radius must be > 0).");
+                 "Error: invalid number in a field.");
         return false;
     }
 
@@ -370,10 +361,10 @@ static bool try_apply_edit(ui_info_panel_t* panel)
 // Manages interactions between the user mouse and the bodies
 
 void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
-                        ui_info_panel_t* info_panel, bool add_panel_open)
+                        ui_info_panel_t* info_panel, bool adding_panel_open)
 {
     // Do not interfere when another panel is already in editon mode
-    if (add_panel_open) return;
+    if (adding_panel_open) return;
     if (info_panel->is_open && info_panel->edit_mode) return;
 
     Vector2 mouse = GetMousePosition();
@@ -388,9 +379,9 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
     for (; elem != NULL; elem = generic_list_next(elem)) {
         body_t* b = (body_t*)generic_list_data(elem);
 
-        /* Position écran du centre de la planète */
+        /* Position on the screen of the center of the body */
         Vector2 screen_pos  = GetWorldToScreen2D(b->pos, camera);
-        /* Rayon de rendu converti en pixels, avec un minimum cliquable */
+        /* Render radius converted in pixels */
         float   screen_r    = get_render_radius(b) * camera.zoom;
         float   hit_r       = fmaxf(screen_r, 10.0f);
 
@@ -496,7 +487,7 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel,
                     generic_list_rem_next(bodies_list, prev, NULL);
                        /* Bodies dynamically allocated (added thanks to the adding panel)
                        have their lifetime ruled by the system.
-                       Here one choices not to free them to avoid double free on stacked bodies. */
+                       Here it is chosen not to free them to avoid double free on stacked bodies. */
                     panel->is_open  = false;
                     panel->selected = NULL;
                     return true;
