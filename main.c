@@ -71,7 +71,7 @@ int main(void) {
     // printf("Target FPS: %d\n", GetMonitorRefreshRate(GetCurrentMonitor()));
     float dt=86400.0f;               // timestep of the simulation in seconds (1 day) 
     SetTargetFPS(target_fps);               // Set our simulation to run at 60 frames-per-second4
-    float total_time = 0.0f;                   // variable to keep track of the simulation total time in seconds
+    float total_time = 0.0f;                // variable to keep track of the simulation total time in seconds
     //--------------------------------------------------------------------------------------
 
     // Main simulation loop
@@ -127,6 +127,11 @@ int main(void) {
                 }
             } 
             EndMode2D();
+
+
+            if((int)total_time/86400%60==0) {
+                printf("test %d\n",(int)total_time/86400);
+            }
 
             // Info panel
             ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open);

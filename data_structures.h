@@ -10,6 +10,7 @@
 
 #include "list.h"
 #include "raylib.h"
+#include "generic_queue.h"
 
 
 /**
@@ -24,6 +25,7 @@ typedef struct body {
     float radius;    // en m
     Vector2 acc;
     Color color;
+    generic_queue_t trail;
 } body_t ;
 
 
