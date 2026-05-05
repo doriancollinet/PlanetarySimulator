@@ -9,6 +9,7 @@
 #include "data_structures.h"
 #include "physics.h"
 #include "ui.h"
+#include "rendering.h"
 
 
 //------------------------------------------------------------------------------------
@@ -214,6 +215,11 @@ int main(void) {
     // De-Initialization
     //--------------------------------------------------------------------------------------
     CloseWindow();        // Close window and OpenGL context
+    
+    for(generic_list_elmt_t* current = generic_list_head(&bodies); current!=NULL; current=generic_list_next(current)) {
+        body_t* bcurrent = (body_t*)generic_list_data(current);
+        generic_queue_destroy(&bcurrent->trail);
+    }
     generic_list_destroy(&bodies);
     //--------------------------------------------------------------------------------------
 

@@ -95,9 +95,20 @@ void ph_compute_accelerations(generic_list_t* pbodies) {
         // cpt++;
     }
 
+    //update trail : SEG FAULT
+    // for (generic_list_elmt_t* i = generic_list_head(pbodies); i != NULL; i = generic_list_next(i)) {
+    //     body_t* bi = (body_t*)generic_list_data(i);
+    //     if (generic_queue_size(&bi->trail)<30) {
+    //         generic_queue_enqueue(&bi->trail,&bi->pos);
+    //     } else {
+    //         generic_queue_dequeue(&bi->trail,NULL);
+    //     }
+    // }
+
     // double boucle optimisée
     for (generic_list_elmt_t* i = generic_list_head(pbodies); i != NULL; i = generic_list_next(i)) {
         body_t* bi = (body_t*)generic_list_data(i);
+
 
         for (generic_list_elmt_t* j = generic_list_next(i); j != NULL; j = generic_list_next(j)) {
             body_t* bj = (body_t*)generic_list_data(j);
