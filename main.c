@@ -63,6 +63,7 @@ int main(void) {
     camera.zoom = zoom; // conversion m -> pixels (1e11 -> 100 pixels) : links the physical space to the screen pixels !
     camera.rotation = 0.0f;
 
+    bool paused = false;
     float multiplier = 1.0f; // multiplier for the time step (for faster or slower simulation) (temporary solution)
     float saved_multiplier = 1.0f;
     // int target_fps = GetMonitorRefreshRate(GetCurrentMonitor()); // Get the monitor refresh rate to set the target FPS of the simulation
@@ -80,9 +81,9 @@ int main(void) {
         Vector2 p0 = ph_momentum(&bodies);
         double E0 = ph_energy(&bodies);
         DrawText("Controls:", 10, 300, 20, GRAY);
-        DrawText("- UP/DOWN : set the sim speed", 10, 330, 20, GRAY);
-        DrawText("- R : reset the sim speed", 10, 360, 20, GRAY);
-        DrawText("- P : pause the simulation", 10, 390, 20, GRAY);
+        DrawText("- UP/DOWN : set the speed", 10, 330, 20, GRAY);
+        DrawText("- R : reset the speed", 10, 360, 20, GRAY);
+        DrawText("- P : pause/resume", 10, 390, 20, GRAY);
         DrawText("- Mouse wheel : zoom in/out", 10, 420, 20, GRAY);
         DrawText("- Right click + drag : pan the camera", 10, 450, 20, GRAY);
         DrawText("- F : toggle fullscreen", 10, 480, 20, GRAY);
@@ -111,7 +112,6 @@ int main(void) {
             DrawText(TextFormat("Energy (%): E = %g", (ph_energy(&bodies)-E0)*100/E0),10,250,20,LIME);
             
             BeginMode2D(camera);
-
             generic_list_elmt_t* elem = generic_list_head(&bodies);
             for (; elem != NULL; elem = generic_list_next(elem)) {
                 body_t* b = (body_t*)generic_list_data(elem);
@@ -125,8 +125,7 @@ int main(void) {
                         14,
                         WHITE);
                 }
-}
-            
+            } 
             EndMode2D();
 
             // Info panel
@@ -163,8 +162,16 @@ int main(void) {
                 multiplier = 0.0f;
             }
             if (IsKeyPressed(KEY_R)) multiplier = 1.0f; //reset the multiplier to 1
-            if (IsKeyPressed(KEY_P)) multiplier = 0.0f; //pause the simulation
-
+            if (!adding_panel.is_open && IsKeyPressed(KEY_P)) {
+                if (!paused) {
+                    saved_multiplier = multiplier;
+                    multiplier=0;
+                } else {
+                    multiplier = saved_multiplier;
+                }
+                paused = !paused;
+            }
+            
 
 
         
