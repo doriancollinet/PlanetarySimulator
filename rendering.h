@@ -9,11 +9,17 @@
 #ifndef RE_H
 #define RE_H
 
+#include <stdio.h>
+
 #include "raylib.h"
 #include "generic_queue.h"
 #include "list.h"
 #include "data_structures.h"
 
+void re_draw_trail_body(body_t* pbody);
 
+void re_draw_trail(generic_list_t* pbodies);
+
+void print_trail(body_t* pbody);
 
 #endif

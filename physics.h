@@ -34,8 +34,9 @@ void ph_compute_accelerations(generic_list_t* pbodies);
  * 
  * @param pbodies is a pointer towards the list of bodies.
  * @param dt is the time step of the simulation.
+ * @param total_time is the total elapsed time.
  */
-void ph_compute_physics(generic_list_t* pbodies, float dt);
+void ph_compute_physics(generic_list_t* pbodies, float dt, float total_time, int trail_length);
 
 /**
  * @brief Calculate the total momentum (quantité de mouvement) of a list of bodies.

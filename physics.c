@@ -95,16 +95,6 @@ void ph_compute_accelerations(generic_list_t* pbodies) {
         // cpt++;
     }
 
-    //update trail : SEG FAULT
-    // for (generic_list_elmt_t* i = generic_list_head(pbodies); i != NULL; i = generic_list_next(i)) {
-    //     body_t* bi = (body_t*)generic_list_data(i);
-    //     if (generic_queue_size(&bi->trail)<30) {
-    //         generic_queue_enqueue(&bi->trail,&bi->pos);
-    //     } else {
-    //         generic_queue_dequeue(&bi->trail,NULL);
-    //     }
-    // }
-
     // double boucle optimisée
     for (generic_list_elmt_t* i = generic_list_head(pbodies); i != NULL; i = generic_list_next(i)) {
         body_t* bi = (body_t*)generic_list_data(i);
@@ -134,7 +124,7 @@ void ph_compute_accelerations(generic_list_t* pbodies) {
     // printf("Number of interactions : %d\n", cpt);
 }
 
-void ph_compute_physics(generic_list_t* pbodies, float dt) {
+void ph_compute_physics(generic_list_t* pbodies, float dt, float total_time, int trail_length) {
     int n = generic_list_size(pbodies);
     double ax[n], ay[n];
 
@@ -155,7 +145,39 @@ void ph_compute_physics(generic_list_t* pbodies, float dt) {
         body_t* bcurrent = (body_t*)generic_list_data(current);
         bcurrent->pos.x += bcurrent->vel.x * dt + 0.5f * bcurrent->acc.x * dt*dt;
         bcurrent->pos.y += bcurrent->vel.y * dt + 0.5f * bcurrent->acc.y * dt*dt;
+
+        // Update trail
+        if((generic_queue_size(&(bcurrent->trail)) >= trail_length)) {
+            while (trail_length >0 && generic_queue_size(&(bcurrent->trail)) >= trail_length) {
+                void* old_pos;
+                generic_queue_dequeue(&(bcurrent->trail), &old_pos);
+                free(old_pos);  // Free the old allocated position
+            }
+        // } else if ((int)total_time/86400%5==0) {
+        } 
+        if (generic_queue_size(&(bcurrent->trail)) <= trail_length) {
+            Vector2* trail_pos = malloc(sizeof(Vector2));
+            *trail_pos = bcurrent->pos;
+            generic_queue_enqueue(&(bcurrent->trail), trail_pos);
+        }
     }
+
+    // // Update trail
+    // if((int)total_time/86400%5==0) {
+    //     for (generic_list_elmt_t* i = generic_list_head(pbodies); i != NULL; i = generic_list_next(i)) {
+    //         body_t* bi = (body_t*)generic_list_data(i);
+    //         if (generic_queue_size(&(bi->trail)) >= trail_length) {
+    //             void* old_pos;
+    //             generic_queue_dequeue(&(bi->trail), &old_pos);
+    //             free(old_pos);  // Free the old allocated position
+    //         } else {
+    //             // Allocate and copy the current position
+    //             Vector2* trail_pos = malloc(sizeof(Vector2));
+    //             *trail_pos = bi->pos;
+    //             generic_queue_enqueue(&(bi->trail), trail_pos);
+    //         }
+    //     }
+    // }
 
     // acc(t+dt)
     ph_compute_accelerations(pbodies);

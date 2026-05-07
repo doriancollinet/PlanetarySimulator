@@ -12,7 +12,7 @@ void ds_body_init(body_t* body1, char* name, float* mass, float* x, float* y, fl
     body1->vel.y = *vy;
     body1->radius = *radius;
     body1->color = *color;
-    generic_queue_init(&body1->trail,NULL,NULL,NULL);
+    generic_queue_init(&(body1->trail),NULL,NULL,NULL);
 }
 
 // Initialisation of a body through pointers. It has already been declared.
@@ -25,7 +25,7 @@ void ds_body_init_from_raw(body_t* body1, char* name, float mass, float x, float
     body1->vel.y = vy;
     body1->radius = radius;
     body1->color = color;
-    generic_queue_init(&body1->trail,NULL,NULL,NULL); 
+    generic_queue_init(&(body1->trail),NULL,NULL,NULL); 
 }
 
 // Function to add a body to the bodies list
