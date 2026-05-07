@@ -28,6 +28,15 @@ typedef struct body {
     generic_queue_t trail;
 } body_t ;
 
+/**
+ * @brief Will be used to separate parts of the main that should only concern a specific state of our app.
+ * 
+ */
+typedef enum {
+    APP_SIMULATION, // simulation is running, no panel is open
+    APP_STH_OPEN, //something open : ESCAPE key should not close the app but close the open panel instead
+    APP_PAUSED, // simulation is paused, no panel is open
+} AppState;
 
 /**
  * @brief Initialisation of a body through pointers. It has already been declared.

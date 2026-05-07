@@ -64,6 +64,7 @@ int main(void) {
     camera.zoom = zoom; // conversion m -> pixels (1e11 -> 100 pixels) : links the physical space to the screen pixels !
     camera.rotation = 0.0f;
 
+    AppState state = APP_SIMULATION;
     int trail_length = 300;
     bool paused = false;
     float multiplier = 1.0f; // multiplier for the time step (for faster or slower simulation) (temporary solution)
@@ -76,16 +77,19 @@ int main(void) {
     float total_time = 0.0f;                // variable to keep track of the simulation total time in seconds
     //--------------------------------------------------------------------------------------
 
-    SetExitKey(KEY_GRAVE);
+    SetExitKey(0);
+    bool running = true;
     // Main simulation loop
-    while (!WindowShouldClose()) {   // Detect window close button or ESC key
+    while (running && !WindowShouldClose()) {   // Detect window close button or ESC key
+        // Exit check
+        if (state == APP_SIMULATION && !info_panel.is_open && IsKeyPressed(KEY_ESCAPE)) running = false;
+
         // Constants
         Vector2 p0 = ph_momentum(&bodies);
         double E0 = ph_energy(&bodies);
         float timestep = dt*multiplier;
         //----------------------------------------------------------------------------------
         re_draw_text(&bodies,p0,E0,total_time,multiplier,timestep,trail_length);
-
 
         // Draw
         //----------------------------------------------------------------------------------
@@ -112,86 +116,105 @@ int main(void) {
             }
             EndMode2D();
 
+            //paused
+            if (state == APP_PAUSED) {
+                if (IsKeyPressed(KEY_P)) state = APP_SIMULATION;
+            }
 
             // Info panel
-            ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open);
-            bool was_editing = info_panel.is_open && info_panel.edit_mode;
-            ui_info_panel_update_and_draw(&info_panel, &bodies);
-            bool still_editing = info_panel.is_open && info_panel.edit_mode;
-            if (still_editing) {
-                if (!was_editing) saved_multiplier = multiplier; // multiplier saved when entering edition mode
-                multiplier = 0.0f;
-            } else if (was_editing) {
-                multiplier = saved_multiplier;
+            if (state == APP_SIMULATION || state == APP_STH_OPEN) {
+                if (info_panel.edit_mode) state = APP_STH_OPEN;
+                ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open);
+                bool was_editing = info_panel.is_open && info_panel.edit_mode;
+                ui_info_panel_update_and_draw(&info_panel, &bodies);
+                bool still_editing = info_panel.is_open && info_panel.edit_mode;
+                if (still_editing) {
+                    if (!was_editing) saved_multiplier = multiplier; // multiplier saved when entering edition mode
+                    multiplier = 0.0f;
+                } else if (was_editing) {
+                    multiplier = saved_multiplier;
+                }
+                if (!info_panel.is_open || !info_panel.edit_mode) state = APP_SIMULATION;
             }
 
             // Adding panel
-            if (IsKeyPressed(KEY_N)) {
-                ui_adding_panel_open(&adding_panel);
-                saved_multiplier = multiplier;
+            if (state == APP_SIMULATION || state == APP_STH_OPEN) {
+                bool was_open = adding_panel.is_open;
+                if (was_open) state = APP_STH_OPEN;
+                ui_adding_panel_update_and_draw(&adding_panel, &bodies);
+                if (adding_panel.is_open) multiplier = 0.0f; // auto pause during user input
+                else if (was_open) {
+                    multiplier = saved_multiplier;
+                    state = APP_SIMULATION;
+                }
             }
-            bool was_open = adding_panel.is_open;
-            ui_adding_panel_update_and_draw(&adding_panel, &bodies);
-            if (adding_panel.is_open) multiplier = 0.0f; // auto pause during user input
-            else if (was_open) multiplier = saved_multiplier;
 
             //physics & trails
-            ph_compute_physics(&bodies, timestep,total_time,trail_length);
-            total_time += timestep;
+            if (state == APP_SIMULATION) {
 
-            
-            if (IsKeyDown(KEY_RIGHT)) trail_length += 1;
-            if (trail_length < 1) {
-                trail_length = 1;
-            }
-            if (IsKeyDown(KEY_LEFT)) trail_length -= 1;
-            if (IsKeyDown(KEY_UP)) multiplier += 0.05f;
-            if (multiplier > 10.00f) {
-                multiplier = 10.00f;
-            }
-            if (IsKeyDown(KEY_DOWN)) multiplier -= 0.05f;
-            if (multiplier < 0.0f) {
-                multiplier = 0.0f;
-            }
-            if (IsKeyPressed(KEY_R)) multiplier = 1.0f; //reset the multiplier to 1
-            if (!adding_panel.is_open && IsKeyPressed(KEY_P)) {
-                if (!paused) {
+                ph_compute_physics(&bodies, timestep,total_time,trail_length);
+                total_time += timestep;
+
+                if (IsKeyPressed(KEY_N)) {
+                    ui_adding_panel_open(&adding_panel);
+                    state = APP_STH_OPEN;
                     saved_multiplier = multiplier;
-                    multiplier=0;
-                } else {
-                    multiplier = saved_multiplier;
                 }
-                paused = !paused;
-            }
             
-
-
-        
-            float wheel = GetMouseWheelMove();
-            if (wheel != 0) {
-                Vector2 mouseWorldBefore = GetScreenToWorld2D(GetMousePosition(), camera);
-
-                if (wheel > 0) zoom *= zoomSpeed;
-                if (wheel < 0) zoom /= zoomSpeed;
-
-                camera.zoom = zoom;
-
-                Vector2 mouseWorldAfter = GetScreenToWorld2D(GetMousePosition(), camera);
-
-                camera.target.x += (mouseWorldBefore.x - mouseWorldAfter.x);
-                camera.target.y += (mouseWorldBefore.y - mouseWorldAfter.y);
+                if (IsKeyDown(KEY_RIGHT)) trail_length += 1;
+                if (trail_length < 1) {
+                    trail_length = 1;
+                }
+                if (IsKeyDown(KEY_LEFT)) trail_length -= 1;
+                if (IsKeyDown(KEY_UP)) multiplier += 0.05f;
+                if (multiplier > 10.00f) {
+                    multiplier = 10.00f;
+                }
+                if (IsKeyDown(KEY_DOWN)) multiplier -= 0.05f;
+                if (multiplier < 0.0f) {
+                    multiplier = 0.0f;
+                }
+                if (IsKeyPressed(KEY_R)) multiplier = 1.0f; //reset the multiplier to 1
+                if (!adding_panel.is_open && IsKeyPressed(KEY_P)) {
+                    state = APP_PAUSED;
+                    if (!paused) {
+                        saved_multiplier = multiplier;
+                        multiplier=0;
+                    } else {
+                        state = APP_SIMULATION;
+                        multiplier = saved_multiplier;
+                    }
+                    paused = !paused;
+                }
             }
 
-            if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
-                Vector2 delta = GetMouseDelta();
-                camera.target.x -= delta.x / camera.zoom;
-                camera.target.y -= delta.y / camera.zoom;
-            }
-
-            if (IsKeyPressed(KEY_F)) {
-                ToggleBorderlessWindowed();
-                // Update camera offset to match new screen dimensions
-                camera.offset = (Vector2){ GetScreenWidth()/2.0f, GetScreenHeight()/2.0f };
+            if (state == APP_SIMULATION || state == APP_PAUSED) {             
+                float wheel = GetMouseWheelMove();
+                if (wheel != 0) {
+                    Vector2 mouseWorldBefore = GetScreenToWorld2D(GetMousePosition(), camera);
+                
+                    if (wheel > 0) zoom *= zoomSpeed;
+                    if (wheel < 0) zoom /= zoomSpeed;
+                
+                    camera.zoom = zoom;
+                
+                    Vector2 mouseWorldAfter = GetScreenToWorld2D(GetMousePosition(), camera);
+                
+                    camera.target.x += (mouseWorldBefore.x - mouseWorldAfter.x);
+                    camera.target.y += (mouseWorldBefore.y - mouseWorldAfter.y);
+                }
+            
+                if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
+                    Vector2 delta = GetMouseDelta();
+                    camera.target.x -= delta.x / camera.zoom;
+                    camera.target.y -= delta.y / camera.zoom;
+                }
+            
+                if (IsKeyPressed(KEY_F)) {
+                    ToggleBorderlessWindowed();
+                    // Update camera offset to match new screen dimensions
+                    camera.offset = (Vector2){ GetScreenWidth()/2.0f, GetScreenHeight()/2.0f };
+                }
             }
 
         EndDrawing();
