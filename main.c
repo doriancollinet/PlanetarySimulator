@@ -76,44 +76,23 @@ int main(void) {
     float total_time = 0.0f;                // variable to keep track of the simulation total time in seconds
     //--------------------------------------------------------------------------------------
 
+    SetExitKey(KEY_GRAVE);
     // Main simulation loop
     while (!WindowShouldClose()) {   // Detect window close button or ESC key
         // Constants
-        //----------------------------------------------------------------------------------
         Vector2 p0 = ph_momentum(&bodies);
         double E0 = ph_energy(&bodies);
-        DrawText("Controls:", 10, 330, 20, GRAY);
-        DrawText("- UP/DOWN : set the speed", 10, 360, 20, GRAY);
-        DrawText("- R : reset the speed", 10, 390, 20, GRAY);
-        DrawText("- P : pause/resume", 10, 420, 20, GRAY);
-        DrawText("- Mouse wheel : zoom in/out", 10, 450, 20, GRAY);
-        DrawText("- Right click + drag : pan the camera", 10, 480, 20, GRAY);
-        DrawText("- F : toggle fullscreen", 10, 510, 20, GRAY);
-        DrawText("- N : add a celestial body to the simulation", 10, 540, 20, GRAY);
-        DrawText("- Click a body : show info panel", 10, 570, 20, GRAY);
-        DrawText("- ->/<- change trail length", 10, 600, 20, GRAY);
-
-
+        float timestep = dt*multiplier;
         //----------------------------------------------------------------------------------
+        re_draw_text(&bodies,p0,E0,total_time,multiplier,timestep,trail_length);
+
 
         // Draw
         //----------------------------------------------------------------------------------
         BeginDrawing();
-            float timestep = dt*multiplier;
 
             ClearBackground(BLACK);
-
-            DrawText(TextFormat("Total time: %.0f days", total_time/86400.0f), 10, 10, 20, LIGHTGRAY);
-            DrawText(TextFormat("Multiplier = %.2f", multiplier),10,40,20,LIGHTGRAY);
-            DrawText(TextFormat("FPS: %i", GetFPS()), 10, 70, 20, LIGHTGRAY);
-            DrawText(TextFormat("Simulation step : %.2f day(s)", timestep/86400.0f), 10, 100, 20, LIGHTGRAY);
-            DrawText(TextFormat("Time scale : %.2f day(s)/s", timestep/86400.0f*GetFPS()), 10, 130, 20, LIGHTGRAY);
-            DrawText(TextFormat("Trail length : %d", trail_length), 10, 160, 20, LIGHTGRAY);
-            DrawText(TextFormat("Momentum (%): px = %g",(ph_momentum(&bodies).x-p0.x)*100/p0.x),10,220,20,LIME);
-            // DrawText(TextFormat("Momentum : px = %.3g",(ph_momentum(&bodies).x)),10,160,20,LIGHTGRAY);                
-            DrawText(TextFormat("Momentum (%): py = %g",(ph_momentum(&bodies).y-p0.y)*100/p0.y),10,250,20,LIME);
-            // DrawText(TextFormat("Momentum : py = %.3g",(ph_momentum(&bodies).y)),10,190,20,LIGHTGRAY);
-            DrawText(TextFormat("Energy (%): E = %g", (ph_energy(&bodies)-E0)*100/E0),10,280,20,LIME);
+     
             
             BeginMode2D(camera);
             generic_list_elmt_t* elem = generic_list_head(&bodies);
@@ -156,14 +135,9 @@ int main(void) {
             if (adding_panel.is_open) multiplier = 0.0f; // auto pause during user input
             else if (was_open) multiplier = saved_multiplier;
 
+            //physics & trails
             ph_compute_physics(&bodies, timestep,total_time,trail_length);
-            // re_draw_trail(&bodies);
             total_time += timestep;
-
-            // if((int)total_time/86400%60==0) {
-            //     printf("test %d\n",(int)total_time/86400);
-            //     // print_trail(&Earth);
-            // }
 
             
             if (IsKeyDown(KEY_RIGHT)) trail_length += 1;
@@ -171,17 +145,11 @@ int main(void) {
                 trail_length = 1;
             }
             if (IsKeyDown(KEY_LEFT)) trail_length -= 1;
-            if (IsKeyDown(KEY_UP)) {
-                multiplier += 0.05f;
-                // trail_length -=1;
-            }
+            if (IsKeyDown(KEY_UP)) multiplier += 0.05f;
             if (multiplier > 10.00f) {
                 multiplier = 10.00f;
             }
-            if (IsKeyDown(KEY_DOWN)) {
-                multiplier -= 0.05f;
-                // trail_length +=1;
-            }
+            if (IsKeyDown(KEY_DOWN)) multiplier -= 0.05f;
             if (multiplier < 0.0f) {
                 multiplier = 0.0f;
             }
@@ -227,19 +195,13 @@ int main(void) {
             }
 
         EndDrawing();
-        //----------------------------------------------------------------------------------
     }
 
     // De-Initialization
     //--------------------------------------------------------------------------------------
-    CloseWindow();        // Close window and OpenGL context
+    CloseWindow(); // Close window and OpenGL context
+    ds_bodies_list_destroy(bodies);
     
-    for(generic_list_elmt_t* current = generic_list_head(&bodies); current!=NULL; current=generic_list_next(current)) {
-        body_t* bcurrent = (body_t*)generic_list_data(current);
-        generic_queue_destroy(&bcurrent->trail);
-    }
-    generic_list_destroy(&bodies);
     //--------------------------------------------------------------------------------------
-
     return 0;
 }

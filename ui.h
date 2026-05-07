@@ -19,7 +19,6 @@
  * @brief enum structure that represents all the fields of the following panel structure
  * 
  */
-
 typedef enum {
     FIELD_NAME = 0,
     FIELD_MASS,
@@ -35,7 +34,6 @@ typedef enum {
  * @brief Data structure to represent a panel which the user can interact with to add a body to the list of bodies
  * 
  */
-
 typedef struct {
     bool is_open;       // is the panel displayed ?
     int active_field;   // which field is currently active (0...6)
@@ -46,7 +44,6 @@ typedef struct {
 /**
  * @brief Data structure to represent a panel which the user can interact with to get and modifiy information about the selected body or to delete it
  */
-
 typedef struct {
     bool     is_open;
     body_t*  selected;      // Currently selected body (NULL = none)
@@ -61,7 +58,6 @@ typedef struct {
  * 
  * @param panel is a pointer towards a struct panel where the user will be able to type some text
  */
-
 void ui_adding_panel_init(ui_adding_panel_t* panel);
 
 /**
@@ -69,7 +65,6 @@ void ui_adding_panel_init(ui_adding_panel_t* panel);
  * 
  * @param panel is a pointer towards a struct ui_adding_panel where the user will be able to enter some text
  */
-
 void ui_adding_panel_open(ui_adding_panel_t* panel);
 
 /**
@@ -79,7 +74,6 @@ void ui_adding_panel_open(ui_adding_panel_t* panel);
  * @param bodies_list is a pointer towards the list of bodies
  * @return is a boolean that returns true if the user added a new body
  */
-
 bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* bodies_list);
 
 /**
@@ -87,7 +81,6 @@ bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* b
  * 
  * @param panel is a pointer towards a struct ui_info_panel where the user will be able to see information of modify, modify them or delete it
  */
-
 void ui_info_panel_init(ui_info_panel_t* panel);
 
 /**

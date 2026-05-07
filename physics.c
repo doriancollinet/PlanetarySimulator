@@ -162,23 +162,6 @@ void ph_compute_physics(generic_list_t* pbodies, float dt, float total_time, int
         }
     }
 
-    // // Update trail
-    // if((int)total_time/86400%5==0) {
-    //     for (generic_list_elmt_t* i = generic_list_head(pbodies); i != NULL; i = generic_list_next(i)) {
-    //         body_t* bi = (body_t*)generic_list_data(i);
-    //         if (generic_queue_size(&(bi->trail)) >= trail_length) {
-    //             void* old_pos;
-    //             generic_queue_dequeue(&(bi->trail), &old_pos);
-    //             free(old_pos);  // Free the old allocated position
-    //         } else {
-    //             // Allocate and copy the current position
-    //             Vector2* trail_pos = malloc(sizeof(Vector2));
-    //             *trail_pos = bi->pos;
-    //             generic_queue_enqueue(&(bi->trail), trail_pos);
-    //         }
-    //     }
-    // }
-
     // acc(t+dt)
     ph_compute_accelerations(pbodies);
 

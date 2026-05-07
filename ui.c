@@ -47,12 +47,11 @@ static float get_render_radius(const body_t* b)
     return 100.0f * b->radius;
 }
 
-    static bool colors_equals(Color c1, Color c2) {
-        if (c1.r==c2.r && c1.g==c2.g && c1.b == c2.b) {
-            return true;
-        } else { return false; }
-    }
-
+static bool colors_equals(Color c1, Color c2) {
+    if (c1.r==c2.r && c1.g==c2.g && c1.b == c2.b) {
+        return true;
+    } else { return false; }
+}
 // -----------------------------------------------------------------------
 // Draws an input field, returns true if clicked
 // -----------------------------------------------------------------------
@@ -233,8 +232,12 @@ bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* b
     }
 
     // Tab navigation between fields
-    if (IsKeyPressed(KEY_TAB)) {
+    if (!IsKeyDown(KEY_LEFT_SHIFT) && IsKeyPressed(KEY_TAB)) {
         panel->active_field = (panel->active_field + 1) % UI_FIELD_COUNT;
+    }
+
+    if (IsKeyDown(KEY_LEFT_SHIFT) && IsKeyPressed(KEY_TAB)) {
+        panel->active_field = (panel->active_field - 1) % UI_FIELD_COUNT;
     }
 
     // Buttons

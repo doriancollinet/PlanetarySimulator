@@ -75,5 +75,6 @@ void ds_bodies_list_append(generic_list_t* bodies_list, struct body* body1);
  */
 void ds_bodies_list_remove(generic_list_t* bodies_list, struct body* body1);
 
+void ds_bodies_list_destroy(generic_list_t bodies) ;
 
 #endif

@@ -15,11 +15,14 @@
 #include "generic_queue.h"
 #include "list.h"
 #include "data_structures.h"
+#include "physics.h"
 
 void re_draw_trail_body(body_t* pbody);
 
 void re_draw_trail(generic_list_t* pbodies);
 
 void print_trail(body_t* pbody);
+
+void re_draw_text(generic_list_t* bodies, Vector2 p0, double E0, float total_time, float multiplier, float timestep, int trail_length);
 
 #endif
