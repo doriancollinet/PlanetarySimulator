@@ -33,31 +33,42 @@ void print_trail(body_t* pbody) {
     }
 }
 
-void re_draw_text_state(AppState state) {
-    DrawText(TextFormat(state==APP_SIMULATION ? "Simulation" : state==APP_PAUSED ? "Paused" : state == APP_STH_OPEN ? "Open" : "Unknown"),10,700,20,LIGHTGRAY);
+const char* re_text_state(AppState state) {
+    return TextFormat(state==APP_SIMULATION ? "state : Simulation" : state==APP_PAUSED ? "state : Paused" : state == APP_STH_OPEN ? "state : Open" : "Unknown");
+}
+
+void re_draw_line(const char* text, TextCursor* cursor, Color color) {
+    DrawText(text,cursor->x,cursor->y,cursor->fontSize,color);
+    cursor->y+=cursor->fontSize*3/2;
 }
 
 void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, float multiplier, float timestep, int trail_length, AppState state) {
-    DrawText(TextFormat("Total time: %.0f days", total_time/86400.0f), 10, 10, 20, LIGHTGRAY);
-    DrawText(TextFormat("Multiplier = %.2f", multiplier),10,40,20,LIGHTGRAY);
-    DrawText(TextFormat("FPS: %i", GetFPS()), 10, 70, 20, LIGHTGRAY);
-    DrawText(TextFormat("Simulation step : %.2f day(s)", timestep/86400.0f), 10, 100, 20, LIGHTGRAY);
-    DrawText(TextFormat("Time scale : %.2f day(s)/s", timestep/86400.0f*GetFPS()), 10, 130, 20, LIGHTGRAY);
-    DrawText(TextFormat("Trail length : %d", trail_length), 10, 160, 20, LIGHTGRAY);
-    DrawText(TextFormat("Momentum (%): px = %g",(ph_momentum(pbodies).x-p0.x)*100/p0.x),10,220,20,LIME);
-    // DrawText(TextFormat("Momentum : px = %.3g",(ph_momentum(&bodies).x)),10,160,20,LIGHTGRAY);           
-    DrawText(TextFormat("Momentum (%): py = %g",(ph_momentum(pbodies).y-p0.y)*100/p0.y),10,250,20,LIME);
-    // DrawText(TextFormat("Momentum : py = %.3g",(ph_momentum(&bodies).y)),10,190,20,LIGHTGRAY);
-    DrawText(TextFormat("Energy (%): E = %g", (ph_energy(pbodies)-E0)*100/E0),10,280,20,LIME);
-    DrawText("Controls:", 10, 330, 20, GRAY);
-    DrawText("- UP/DOWN : set the speed", 10, 360, 20, GRAY);
-    DrawText("- R : reset the speed", 10, 390, 20, GRAY);
-    DrawText("- P : pause/resume", 10, 420, 20, GRAY);
-    DrawText("- Mouse wheel : zoom in/out", 10, 450, 20, GRAY);
-    DrawText("- Right click + drag : pan the camera", 10, 480, 20, GRAY);
-    DrawText("- F : toggle fullscreen", 10, 510, 20, GRAY);
-    DrawText("- N : add a celestial body to the simulation", 10, 540, 20, GRAY);
-    DrawText("- Click a body : show info panel", 10, 570, 20, GRAY);
-    DrawText("- ->/<- change trail length", 10, 600, 20, GRAY);
-    re_draw_text_state(state);
+    TextCursor cursor = {10,10,20};
+    Color col = LIGHTGRAY;
+    re_draw_line(re_text_state(state),&cursor,col);
+    re_draw_line(TextFormat("Total time: %.0f days", total_time/86400.0f),&cursor,col);
+    re_draw_line(TextFormat("Multiplier = %.2f", multiplier),&cursor,col);
+    re_draw_line(TextFormat("FPS: %i", GetFPS()),&cursor,col);
+    re_draw_line(TextFormat("Simulation step : %.2f day(s)", timestep/86400.0f),&cursor,col);
+    re_draw_line(TextFormat("Time scale : %.2f day(s)/s", timestep/86400.0f*GetFPS()),&cursor,col);
+    re_draw_line(TextFormat("Trail length : %d", trail_length),&cursor,col);
+
+    col = LIME;
+    cursor.y+=cursor.fontSize*3/2;
+    re_draw_line(TextFormat("Momentum (%): px = %g",(ph_momentum(pbodies).x-p0.x)*100/p0.x),&cursor,col);
+    re_draw_line(TextFormat("Momentum (%): py = %g",(ph_momentum(pbodies).y-p0.y)*100/p0.y),&cursor,col);
+    re_draw_line(TextFormat("Energy (%): E = %g", (ph_energy(pbodies)-E0)*100/E0),&cursor,col);
+
+    col = GRAY;
+    cursor.y+=cursor.fontSize*3/2;
+    re_draw_line("Controls:",&cursor,col);
+    re_draw_line("- UP/DOWN : set the speed",&cursor,col);
+    re_draw_line("- R : reset the speed",&cursor,col);
+    re_draw_line("- P : pause/resume",&cursor,col);
+    re_draw_line("- Mouse wheel : zoom in/out",&cursor,col);
+    re_draw_line("- Right click + drag : pan the camera",&cursor,col);
+    re_draw_line("- F : toggle fullscreen",&cursor,col);
+    re_draw_line("- N : add a celestial body to the simulation",&cursor,col);
+    re_draw_line("- Click a body : show info panel",&cursor,col);
+    re_draw_line("- ->/<- change trail length",&cursor,col);
 }
