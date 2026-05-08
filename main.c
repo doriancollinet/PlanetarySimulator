@@ -57,7 +57,8 @@ int main(void) {
 
     //Camera
     Camera2D camera = {0};
-    camera.target = (Vector2)Sun.pos; // What we look at (meters)
+    body_t* target = NULL;
+    camera.target = (Vector2){0, 0}; // What we look at (meters)
     camera.offset = (Vector2){ screenWidth0/2.0f, screenHeight0/2.0f }; // centre of the screen
     float zoom = 1e-9f;
     float zoomSpeed = 1.1f;
@@ -73,6 +74,7 @@ int main(void) {
     SetTargetFPS(target_fps); // Set our simulation to run at 60 frames-per-second4
     float total_time = 0.0f; // variable to keep track of the simulation total time in seconds
     int iteration = 0;
+    bool text_hidden = false; // Used to hide/show the text with H key
 
     //Other simulation parameters
     Vector2 p0 = ph_momentum(&bodies);
@@ -94,15 +96,19 @@ int main(void) {
         //Exit check
         if (state == APP_SIMULATION && !info_panel.is_open && IsKeyPressed(KEY_ESCAPE)) ShouldClose = true;
         if (state == APP_PAUSED && IsKeyPressed(KEY_ESCAPE)) state = APP_SIMULATION;
+        if (IsKeyPressed(KEY_T)) target = NULL; // Stop targetting when T is pressed, the camera will stay at the last targetted position
 
         //This line keeps the window centerd on one choosen body
         // camera.target = (Vector2)Sun.pos;
+        if (target != NULL) camera.target = target->pos;        
+        // if (targetted) DrawText("Targetted", 10, GetScreenHeight() -50, 20, RED);
 
         // Constants
         float timestep = dt*multiplier/target_fps*100; //the effective time step of the simulation ; independent of the targetted frame rate
 
         //Text
-        re_draw_text(&bodies,p0,E0,total_time,multiplier,timestep,trail_length,state);
+        if (IsKeyPressed(KEY_H)) text_hidden = !text_hidden;
+        if (!text_hidden) re_draw_text(&bodies,p0,E0,total_time,multiplier,timestep,trail_length,state);           
 
         //----------------------------------------------------------------------------------
         // Draw
@@ -161,7 +167,7 @@ int main(void) {
             // Info panel
             bool info_was_editing = info_panel_prev_edit_mode;
             ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open);
-            ui_info_panel_update_and_draw(&info_panel, &bodies);
+            ui_info_panel_update_and_draw(&info_panel, &bodies, &target);
             if (info_panel.edit_mode && !info_was_editing) {
                 prev_state = state;
                 state = APP_STH_OPEN;

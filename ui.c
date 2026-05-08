@@ -420,7 +420,8 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
 // Main function : update + draw of the info panel
 // -----------------------------------------------------------------------
 bool ui_info_panel_update_and_draw(ui_info_panel_t* panel,
-                                   generic_list_t*  bodies_list)
+                                   generic_list_t*  bodies_list,
+                                   body_t** target)
 {
     if (!panel->is_open || panel->selected == NULL) return false;
 
@@ -505,6 +506,11 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel,
         if (draw_button("Close", px + 14, btn_y + 100, pw - 28, 40,
                         (Color){55, 55, 55, 255})) {
             panel->is_open = false;
+        }
+
+        if (draw_button("Target", px + 14, btn_y + -80, pw - 28, 40,
+                        BLUE)) {
+            *target = panel->selected;
         }
 
         if (IsKeyPressed(KEY_ESCAPE)) panel->is_open = false;

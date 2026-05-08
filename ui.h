@@ -95,8 +95,10 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
  * @brief Draw the info panel and manages interactions with it
  * @param panel is a pointer towards a struct ui_info_panel
  * @param bodies_list is a pointer towards the list of bodies
+ * @param targetted is a pointer towards a boolean indicating whether a body is being targeted
+ * @param target is a pointer to pointer towards the body that is currently being targeted
  * @return true si le corps sélectionné vient d'être supprimé.
  */
-bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodies_list);
+bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodies_list, body_t** target);
 
 #endif

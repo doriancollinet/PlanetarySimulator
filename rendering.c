@@ -84,6 +84,8 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     re_draw_line("- N : add a celestial body to the simulation",&cursor,col);
     re_draw_line("- Click a body : show info panel",&cursor,col);
     re_draw_line("- ->/<- change trail length",&cursor,col);
+    re_draw_line("- T : stop targetting a body",&cursor,col);
+    re_draw_line("- H : hide/show text",&cursor,col);
 }
 
 void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera) {
