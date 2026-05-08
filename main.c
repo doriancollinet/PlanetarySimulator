@@ -64,9 +64,7 @@ int main(void) {
     camera.zoom = zoom; // conversion m -> pixels (1e11 -> 100 pixels) : links the physical space to the screen pixels !
     camera.rotation = 0.0f;
 
-    AppState state = APP_SIMULATION;
     int trail_length = 300;
-    bool paused = false;
     float multiplier = 1.0f; // multiplier for the time step (for faster or slower simulation) (temporary solution)
     float saved_multiplier = 1.0f;
     // int target_fps = GetMonitorRefreshRate(GetCurrentMonitor()); // Get the monitor refresh rate to set the target FPS of the simulation
@@ -77,27 +75,33 @@ int main(void) {
     float total_time = 0.0f;                // variable to keep track of the simulation total time in seconds
     //--------------------------------------------------------------------------------------
 
+    AppState state = APP_SIMULATION;
+    AppState prev_state = state;
+    bool info_panel_prev_open = false;
+    bool info_panel_prev_edit_mode = false;
+    bool adding_panel_prev_open = false;
     SetExitKey(0);
-    bool running = true;
+    bool ShouldClose = true;
     // Main simulation loop
-    while (running && !WindowShouldClose()) {   // Detect window close button or ESC key
+    while (ShouldClose && !WindowShouldClose()) {   // Detect window close button or ESC key
         // Exit check
-        if (state == APP_SIMULATION && !info_panel.is_open && IsKeyPressed(KEY_ESCAPE)) running = false;
+        if (state!=APP_STH_OPEN && !info_panel.is_open && IsKeyPressed(KEY_ESCAPE)) ShouldClose = false;
 
         // Constants
         Vector2 p0 = ph_momentum(&bodies);
         double E0 = ph_energy(&bodies);
         float timestep = dt*multiplier;
-        //----------------------------------------------------------------------------------
+
+        //Text
         re_draw_text(&bodies,p0,E0,total_time,multiplier,timestep,trail_length);
+        DrawText(TextFormat(state==APP_SIMULATION ? "Simulation" : state==APP_PAUSED ? "Paused" : state == APP_STH_OPEN ? "Open" : "Unknown"),10,700,20,LIGHTGRAY);
 
         // Draw
         //----------------------------------------------------------------------------------
         BeginDrawing();
-
             ClearBackground(BLACK);
-     
             
+            //ALL 2D ELEMENTS ARE DRAWN HERE
             BeginMode2D(camera);
             generic_list_elmt_t* elem = generic_list_head(&bodies);
             for (; elem != NULL; elem = generic_list_next(elem)) {
@@ -116,46 +120,30 @@ int main(void) {
             }
             EndMode2D();
 
-            //paused
-            if (state == APP_PAUSED) {
-                if (IsKeyPressed(KEY_P)) state = APP_SIMULATION;
-            }
-
-            // Info panel
-            if (state == APP_SIMULATION || state == APP_STH_OPEN) {
-                if (info_panel.edit_mode) state = APP_STH_OPEN;
-                ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open);
-                bool was_editing = info_panel.is_open && info_panel.edit_mode;
-                ui_info_panel_update_and_draw(&info_panel, &bodies);
-                bool still_editing = info_panel.is_open && info_panel.edit_mode;
-                if (still_editing) {
-                    if (!was_editing) saved_multiplier = multiplier; // multiplier saved when entering edition mode
+            // Handle pause/unpause with P key
+            if (IsKeyPressed(KEY_P)) {
+                if (state == APP_SIMULATION) {
+                    state = APP_PAUSED;
+                    saved_multiplier = multiplier;
                     multiplier = 0.0f;
-                } else if (was_editing) {
+                } else if (state == APP_PAUSED) {
+                    state = APP_SIMULATION;
                     multiplier = saved_multiplier;
                 }
-                if (!info_panel.is_open || !info_panel.edit_mode) state = APP_SIMULATION;
             }
 
-            // Adding panel
-            if (state == APP_SIMULATION || state == APP_STH_OPEN) {
-                bool was_open = adding_panel.is_open;
-                if (was_open) state = APP_STH_OPEN;
-                ui_adding_panel_update_and_draw(&adding_panel, &bodies);
-                if (adding_panel.is_open) multiplier = 0.0f; // auto pause during user input
-                else if (was_open) {
-                    multiplier = saved_multiplier;
-                    state = APP_SIMULATION;
-                }
+            if (state == APP_PAUSED) {
+                multiplier = 0.0f;
             }
 
             //physics & trails
             if (state == APP_SIMULATION) {
 
-                ph_compute_physics(&bodies, timestep,total_time,trail_length);
+                if (timestep>0) ph_compute_physics(&bodies, timestep,total_time,trail_length);
                 total_time += timestep;
 
                 if (IsKeyPressed(KEY_N)) {
+                    prev_state = state;
                     ui_adding_panel_open(&adding_panel);
                     state = APP_STH_OPEN;
                     saved_multiplier = multiplier;
@@ -175,20 +163,10 @@ int main(void) {
                     multiplier = 0.0f;
                 }
                 if (IsKeyPressed(KEY_R)) multiplier = 1.0f; //reset the multiplier to 1
-                if (!adding_panel.is_open && IsKeyPressed(KEY_P)) {
-                    state = APP_PAUSED;
-                    if (!paused) {
-                        saved_multiplier = multiplier;
-                        multiplier=0;
-                    } else {
-                        state = APP_SIMULATION;
-                        multiplier = saved_multiplier;
-                    }
-                    paused = !paused;
-                }
+                
             }
 
-            if (state == APP_SIMULATION || state == APP_PAUSED) {             
+            if (state!=APP_STH_OPEN) {             
                 float wheel = GetMouseWheelMove();
                 if (wheel != 0) {
                     Vector2 mouseWorldBefore = GetScreenToWorld2D(GetMousePosition(), camera);
@@ -217,6 +195,34 @@ int main(void) {
                 }
             }
 
+            // Info panel
+            bool info_was_editing = info_panel_prev_open && info_panel_prev_edit_mode;
+            if (info_panel.edit_mode && !info_panel_prev_edit_mode) {
+                prev_state = state;
+                state = APP_STH_OPEN;
+                saved_multiplier = multiplier;
+            }
+            ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open);
+            ui_info_panel_update_and_draw(&info_panel, &bodies);
+            if (info_panel.edit_mode) {
+                multiplier = 0.0f;
+            } else if (info_was_editing) {
+                multiplier = saved_multiplier;
+                state = APP_SIMULATION;
+            }
+            info_panel_prev_open = info_panel.is_open;
+            info_panel_prev_edit_mode = info_panel.edit_mode;
+
+            // Adding panel
+            ui_adding_panel_update_and_draw(&adding_panel, &bodies);
+            if (adding_panel.is_open) {
+                multiplier = 0.0f; // auto pause during user input
+            } else if (adding_panel_prev_open) {
+                multiplier = saved_multiplier;
+                state = prev_state;
+            }
+            adding_panel_prev_open = adding_panel.is_open;
+
         EndDrawing();
     }
 
@@ -224,7 +230,5 @@ int main(void) {
     //--------------------------------------------------------------------------------------
     CloseWindow(); // Close window and OpenGL context
     ds_bodies_list_destroy(bodies);
-    
-    //--------------------------------------------------------------------------------------
     return 0;
 }
