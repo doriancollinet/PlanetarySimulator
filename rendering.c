@@ -93,9 +93,9 @@ void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera) {
         re_draw_trail_body(b);
         // if (strcmp(b->name,"Earth")==0 || strcmp(b->name,"Mercury")==0 || strcmp(b->name,"Mars")==0 || strcmp(b->name,"Venus")==0) {
         if (b->radius<1e7) {
-            DrawCircleV(b->pos, 1000*b->radius, b->color);
+            DrawCircleV(b->pos, 1100*b->radius, b->color);
         } else {
-            DrawCircleV(b->pos, 100 * b->radius, b->color);
+            DrawCircleV(b->pos, 55 * b->radius, b->color);
             DrawText(b->name,
                 (int)GetWorldToScreen2D(b->pos, camera).x,
                 (int)GetWorldToScreen2D(b->pos, camera).y - 15,

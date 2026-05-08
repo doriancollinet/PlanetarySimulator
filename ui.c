@@ -39,12 +39,13 @@ static const int COLOR_TABLE_SIZE = 8;
 
 static float get_render_radius(const body_t* b)
 {
-    if (strcmp(b->name, "Earth")   == 0 ||
-        strcmp(b->name, "Mercury") == 0 ||
-        strcmp(b->name, "Mars")    == 0 ||
-        strcmp(b->name, "Venus")   == 0)
-        return 1000.0f * b->radius;
-    return 100.0f * b->radius;
+    // if (strcmp(b->name, "Earth")   == 0 ||
+    //     strcmp(b->name, "Mercury") == 0 ||
+    //     strcmp(b->name, "Mars")    == 0 ||
+    //     strcmp(b->name, "Venus")   == 0)
+    if (b->radius < 1e7)
+        return 1100.0f * b->radius;
+    return 55.0f * b->radius;
 }
 
 static bool colors_equals(Color c1, Color c2) {
@@ -52,6 +53,7 @@ static bool colors_equals(Color c1, Color c2) {
         return true;
     } else { return false; }
 }
+
 // -----------------------------------------------------------------------
 // Draws an input field, returns true if clicked
 // -----------------------------------------------------------------------
@@ -237,7 +239,7 @@ bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* b
     }
 
     if (IsKeyDown(KEY_LEFT_SHIFT) && IsKeyPressed(KEY_TAB)) {
-        panel->active_field = (panel->active_field - 1) % UI_FIELD_COUNT;
+        panel->active_field = (panel->active_field - 1 + UI_FIELD_COUNT) % UI_FIELD_COUNT;
     }
 
     // Buttons
@@ -440,7 +442,6 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel,
     DrawLine(px + 10, py + 52, px + pw - 10, py + 52, GRAY);
 
     // Display mode
-
     if (!panel->edit_mode) {
         int tx = px + 14;
         int ty = py + 64;
@@ -485,9 +486,10 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel,
             // looks for the previous element in the bodies list
             generic_list_elmt_t* prev = NULL;
             generic_list_elmt_t* elem = generic_list_head(bodies_list);
+            void* data;
             while (elem != NULL) {
                 if ((body_t*)generic_list_data(elem) == b) {
-                    generic_list_rem_next(bodies_list, prev, NULL);
+                    generic_list_rem_next(bodies_list, prev, &data);
                        /* Bodies dynamically allocated (added thanks to the adding panel)
                        have their lifetime ruled by the system.
                        Here it is chosen not to free them to avoid double free on stacked bodies. */
@@ -508,7 +510,6 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel,
         if (IsKeyPressed(KEY_ESCAPE)) panel->is_open = false;
 
     // Edition mode
-
     } else {
         int field_x = px + 14;
         int field_w = pw - 28;
@@ -529,7 +530,7 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel,
         if (!IsKeyDown(KEY_LEFT_SHIFT) && IsKeyPressed(KEY_TAB))
             panel->active_field = (panel->active_field + 1) % UI_FIELD_COUNT;
         if (IsKeyDown(KEY_LEFT_SHIFT) && IsKeyPressed(KEY_TAB))
-            panel->active_field = (panel->active_field - 1) % UI_FIELD_COUNT;
+            panel->active_field = (panel->active_field - 1 + UI_FIELD_COUNT) % UI_FIELD_COUNT;
 
         int btn_y = py + ph - 100;
 

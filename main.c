@@ -66,7 +66,6 @@ int main(void) {
 
     //Time parameters
     float multiplier = 1.0f; // multiplier for the time step (for faster or slower simulation) (temporary solution)
-    // float saved_multiplier = 1.0f;
     // int target_fps = GetMonitorRefreshRate(GetCurrentMonitor()); // Get the monitor refresh rate to set the target FPS of the simulation
     int target_fps = 144; // Set the target FPS to 60 (temporary solution, because GetMonitorRefreshRate doesn't work on linux for some reason)
     // printf("Target FPS: %d\n", GetMonitorRefreshRate(GetCurrentMonitor()));
@@ -86,14 +85,15 @@ int main(void) {
     bool info_panel_prev_edit_mode = false;
     bool adding_panel_prev_open = false;
     SetExitKey(0); //Disable the default exit key (ESC) so that it can be used to close a panel
-    bool ShouldClose = true; //Used to close the window when ESC is pressed and no panel is open
+    bool ShouldClose = false; //Used to close the window when ESC is pressed and no panel is open
     //--------------------------------------------------------------------------------------
 
     //Main simulation loop
-    while (ShouldClose && !WindowShouldClose()) { // Detect window close button or ESC key (if no panel is open)
+    while (!ShouldClose && !WindowShouldClose()) { // Detect window close button or ESC key (if no panel is open)
         iteration++;
         //Exit check
-        if (state!=APP_STH_OPEN && !info_panel.is_open && IsKeyPressed(KEY_ESCAPE)) ShouldClose = false;
+        if (state == APP_SIMULATION && !info_panel.is_open && IsKeyPressed(KEY_ESCAPE)) ShouldClose = true;
+        if (state == APP_PAUSED && IsKeyPressed(KEY_ESCAPE)) state = APP_SIMULATION;
 
         //This line keeps the window centerd on one choosen body
         // camera.target = (Vector2)Sun.pos;
@@ -132,7 +132,6 @@ int main(void) {
                     prev_state = state;
                     ui_adding_panel_open(&adding_panel);
                     state = APP_STH_OPEN;
-                    // saved_multiplier = multiplier;
                 }
                 if (IsKeyDown(KEY_RIGHT)) trail_length += 1;
                 if (trail_length < 1) {
@@ -166,10 +165,7 @@ int main(void) {
             if (info_panel.edit_mode && !info_was_editing) {
                 prev_state = state;
                 state = APP_STH_OPEN;
-                // saved_multiplier = multiplier;
-                // multiplier = 0.0f;
             } else if (!info_panel.edit_mode && info_was_editing) {
-                // multiplier = saved_multiplier;
                 state = APP_SIMULATION;
             }
             info_panel_prev_edit_mode = info_panel.edit_mode;
@@ -177,11 +173,9 @@ int main(void) {
             // Adding panel
             ui_adding_panel_update_and_draw(&adding_panel, &bodies);
             if (adding_panel.is_open) {
-                // multiplier = 0.0f; // auto pause during user input
                 state = prev_state;
                 state = APP_STH_OPEN;
             } else if (adding_panel_prev_open) {
-                // multiplier = saved_multiplier;
                 state = prev_state;
             }
             adding_panel_prev_open = adding_panel.is_open;

@@ -1,6 +1,6 @@
 /**
  * @file ui.h
- * @brief Here we implement the user interface so he can interact with the simulator and add or remove bodies in the simulation
+ * @brief Here we implement the user interface so we can interact with the simulator and add or remove bodies in the simulation
  * @date 2026-04-29
  *  
  */
