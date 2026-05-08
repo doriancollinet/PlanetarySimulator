@@ -17,22 +17,66 @@
 #include "data_structures.h"
 #include "physics.h"
 
+/**
+ * @brief Structure representing a text cursor to render text easily on the screen.
+ * 
+ */
 typedef struct {
     int x;
     int y;
     int fontSize;
 } TextCursor;
 
+/**
+ * @brief Draws the trail of a celestial body.
+ * 
+ * @param pbody Pointer to the body for which to draw the trail.
+ */
 void re_draw_trail_body(body_t* pbody);
 
+/**
+ * @brief Draws the trails of all celestial bodies.
+ * 
+ * @param pbodies Pointer to the list of bodies for which to draw trails.
+ */
 void re_draw_trail(generic_list_t* pbodies);
 
+/**
+ * @brief Prints the trail of a celestial body to the console (for debugging purposes).
+ * 
+ * @param pbody Pointer to the body for which to print the trail.
+ */
 void print_trail(body_t* pbody);
 
+/**
+ * @brief Returns the text representation of the application state.
+ * 
+ * @param state The application state.
+ * @return <const char*> The text representation of the application state.
+ */
 const char* re_text_state(AppState state);
 
+/**
+ * @brief Draws a line of text on the screen.
+ * 
+ * @param text The text to draw.
+ * @param cursor The text cursor.
+ * @param color The color of the text.
+ */
 void re_draw_line(const char* text, TextCursor* cursor, Color color);
 
+/**
+ * @brief Draws all the text on the screen.
+ * 
+ * @param pbodies Pointer to the list of bodies.
+ * @param p0 Initial momentum vector.
+ * @param E0 Initial energy.
+ * @param total_time Total simulation elapsed time.
+ * @param multiplier Time multiplier for the simulation.
+ * @param timestep Current timestep of the simulation.
+ * @param trail_length Current length of the trails.
+ * @param state Current state of the application.
+ */
 void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, float multiplier, float timestep, int trail_length, AppState state);
 
 #endif

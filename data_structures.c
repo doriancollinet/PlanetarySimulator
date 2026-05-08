@@ -54,6 +54,7 @@ void ds_bodies_list_remove(generic_list_t* bodies_list, struct body* body1) {
     }
 }
 
+//Destroys the list of all simulated celestial bodies (+each trail element and the trail itself).
 void ds_bodies_list_destroy(generic_list_t bodies) {
     for(generic_list_elmt_t* current = generic_list_head(&bodies); current!=NULL; current=generic_list_next(current)) {
         body_t* bcurrent = (body_t*)generic_list_data(current);

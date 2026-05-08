@@ -34,7 +34,7 @@ typedef struct body {
  */
 typedef enum {
     APP_SIMULATION, // simulation is running, no panel is open
-    APP_STH_OPEN, //something open : ESCAPE key should not close the app but close the open panel instead
+    APP_STH_OPEN, // currently a panel is open, simulation is paused
     APP_PAUSED, // simulation is paused, no panel is open
 } AppState;
 
@@ -84,6 +84,11 @@ void ds_bodies_list_append(generic_list_t* bodies_list, struct body* body1);
  */
 void ds_bodies_list_remove(generic_list_t* bodies_list, struct body* body1);
 
+/**
+ * @brief Destroys the list of all simulated celestial bodies (+each trail element and the trail itself).
+ * 
+ * @param bodies_list is a pointer towards the list of all simulated celestial bodies.
+ */
 void ds_bodies_list_destroy(generic_list_t bodies) ;
 
 #endif
