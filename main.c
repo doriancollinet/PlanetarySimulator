@@ -66,7 +66,7 @@ int main(void) {
 
     //Time parameters
     float multiplier = 1.0f; // multiplier for the time step (for faster or slower simulation) (temporary solution)
-    float saved_multiplier = 1.0f;
+    // float saved_multiplier = 1.0f;
     // int target_fps = GetMonitorRefreshRate(GetCurrentMonitor()); // Get the monitor refresh rate to set the target FPS of the simulation
     int target_fps = 144; // Set the target FPS to 60 (temporary solution, because GetMonitorRefreshRate doesn't work on linux for some reason)
     // printf("Target FPS: %d\n", GetMonitorRefreshRate(GetCurrentMonitor()));
@@ -99,7 +99,7 @@ int main(void) {
         // camera.target = (Vector2)Sun.pos;
 
         // Constants
-        float timestep = dt*multiplier/target_fps*100; //dt*multiplier, the effective time step of the simulation 
+        float timestep = dt*multiplier/target_fps*100; //the effective time step of the simulation ; independent of the targetted frame rate
 
         //Text
         re_draw_text(&bodies,p0,E0,total_time,multiplier,timestep,trail_length,state);
@@ -132,7 +132,7 @@ int main(void) {
                     prev_state = state;
                     ui_adding_panel_open(&adding_panel);
                     state = APP_STH_OPEN;
-                    saved_multiplier = multiplier;
+                    // saved_multiplier = multiplier;
                 }
                 if (IsKeyDown(KEY_RIGHT)) trail_length += 1;
                 if (trail_length < 1) {
@@ -166,10 +166,10 @@ int main(void) {
             if (info_panel.edit_mode && !info_was_editing) {
                 prev_state = state;
                 state = APP_STH_OPEN;
-                saved_multiplier = multiplier;
-                multiplier = 0.0f;
+                // saved_multiplier = multiplier;
+                // multiplier = 0.0f;
             } else if (!info_panel.edit_mode && info_was_editing) {
-                multiplier = saved_multiplier;
+                // multiplier = saved_multiplier;
                 state = APP_SIMULATION;
             }
             info_panel_prev_edit_mode = info_panel.edit_mode;
@@ -177,9 +177,11 @@ int main(void) {
             // Adding panel
             ui_adding_panel_update_and_draw(&adding_panel, &bodies);
             if (adding_panel.is_open) {
-                multiplier = 0.0f; // auto pause during user input
+                // multiplier = 0.0f; // auto pause during user input
+                state = prev_state;
+                state = APP_STH_OPEN;
             } else if (adding_panel_prev_open) {
-                multiplier = saved_multiplier;
+                // multiplier = saved_multiplier;
                 state = prev_state;
             }
             adding_panel_prev_open = adding_panel.is_open;
