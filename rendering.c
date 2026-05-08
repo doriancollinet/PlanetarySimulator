@@ -49,7 +49,7 @@ void re_draw_line(const char* text, TextCursor* cursor, Color color) {
 //Draws all the text on the screen.
 void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, float multiplier, float timestep, int trail_length, AppState state) {
     //Initialisation
-    TextCursor cursor = {10,10,20};
+    TextCursor cursor = {10,10,22};
     
     //Bloc 1 : state of the simulation
     Color col = SKYBLUE;
@@ -67,9 +67,9 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     //Bloc 3 : Dynamic debugging info
     col = LIME;
     cursor.y+=cursor.fontSize*3/2;
-    re_draw_line(TextFormat("Momentum (%): px = %g",(ph_momentum(pbodies).x-p0.x)*100/p0.x),&cursor,col);
-    re_draw_line(TextFormat("Momentum (%): py = %g",(ph_momentum(pbodies).y-p0.y)*100/p0.y),&cursor,col);
-    re_draw_line(TextFormat("Energy (%): E = %g", (ph_energy(pbodies)-E0)*100/E0),&cursor,col);
+    re_draw_line(TextFormat("Momentum : px = %.1f %%",(ph_momentum(pbodies).x-p0.x)*100/p0.x),&cursor,col);
+    re_draw_line(TextFormat("Momentum : py = %.1f %%",(ph_momentum(pbodies).y-p0.y)*100/p0.y),&cursor,col);
+    re_draw_line(TextFormat("Energy : E = %.1f %%", (ph_energy(pbodies)-E0)*100/E0),&cursor,col);
 
     //Bloc 4 : Controls display
     col = GRAY;
@@ -84,4 +84,23 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     re_draw_line("- N : add a celestial body to the simulation",&cursor,col);
     re_draw_line("- Click a body : show info panel",&cursor,col);
     re_draw_line("- ->/<- change trail length",&cursor,col);
+}
+
+void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera) {
+    generic_list_elmt_t* elem = generic_list_head(pbodies);
+    for (; elem != NULL; elem = generic_list_next(elem)) {
+        body_t* b = (body_t*)generic_list_data(elem);
+        re_draw_trail_body(b);
+        // if (strcmp(b->name,"Earth")==0 || strcmp(b->name,"Mercury")==0 || strcmp(b->name,"Mars")==0 || strcmp(b->name,"Venus")==0) {
+        if (b->radius<1e7) {
+            DrawCircleV(b->pos, 1000*b->radius, b->color);
+        } else {
+            DrawCircleV(b->pos, 100 * b->radius, b->color);
+            DrawText(b->name,
+                (int)GetWorldToScreen2D(b->pos, camera).x,
+                (int)GetWorldToScreen2D(b->pos, camera).y - 15,
+                14,
+                WHITE);
+        }
+    }
 }

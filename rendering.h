@@ -79,4 +79,12 @@ void re_draw_line(const char* text, TextCursor* cursor, Color color);
  */
 void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, float multiplier, float timestep, int trail_length, AppState state);
 
+/**
+ * @brief Draws all 2D elements of the simulation (bodies and trails).
+ * 
+ * @param pbodies Pointer to the list of bodies.
+ * @param camera The camera (from raylib) used for drawing.
+ */
+void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera);
+
 #endif

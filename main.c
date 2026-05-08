@@ -16,7 +16,7 @@
 // Program main entry point
 //------------------------------------------------------------------------------------
 int main(void) {
-    // Initialization
+    //Initialization
     //--------------------------------------------------------------------------------------
     int screenWidth0 = 1900;
     int screenHeight0 = 1000;
@@ -29,7 +29,7 @@ int main(void) {
     ui_info_panel_init(&info_panel);
 
 
-    //3 bodies
+    //Bodies
     body_t Sun, Mercury, Venus, Earth, Jupiter, Saturn, Uranus, Neptune, Mars;
     ds_body_init_from_raw(&Sun,"Sun",1.989e30,0,0,0,0,696.342e6,ORANGE);
     ds_body_init_from_raw(&Earth,"Earth",5.972e24,1.496e11,0,0,29780.0,6378e3,BLUE);
@@ -39,7 +39,7 @@ int main(void) {
     ds_body_init_from_raw(&Mars,    "Mars",    6.417e23, 2.279e11,  0, 0,  24130.0, 3.3895e6,  RED);
     ds_body_init_from_raw(&Saturn,  "Saturn",  5.683e26, 1.432e12,  0, 0,   9680.0, 5.8232e7,  ORANGE);
     ds_body_init_from_raw(&Uranus,  "Uranus",  8.681e25, 2.867e12,  0, 0,   6810.0, 2.5362e7,  SKYBLUE);
-    ds_body_init_from_raw(&Neptune, "Neptune", 1.024e26, 4.515e12,  0, 0,   5430.0, 2.4622e7,  DARKBLUE);
+    ds_body_init_from_raw(&Neptune, "Neptune", 1.024e26, 4.515e12,  0, 100,   5430.0, 2.4622e7,  DARKBLUE);
 
     //list of bodies
     generic_list_t bodies;
@@ -64,79 +64,65 @@ int main(void) {
     camera.zoom = zoom; // conversion m -> pixels (1e11 -> 100 pixels) : links the physical space to the screen pixels !
     camera.rotation = 0.0f;
 
-    int trail_length = 300;
+    //Time parameters
     float multiplier = 1.0f; // multiplier for the time step (for faster or slower simulation) (temporary solution)
     float saved_multiplier = 1.0f;
     // int target_fps = GetMonitorRefreshRate(GetCurrentMonitor()); // Get the monitor refresh rate to set the target FPS of the simulation
     int target_fps = 144; // Set the target FPS to 60 (temporary solution, because GetMonitorRefreshRate doesn't work on linux for some reason)
     // printf("Target FPS: %d\n", GetMonitorRefreshRate(GetCurrentMonitor()));
-    float dt=86400.0f;               // timestep of the simulation in seconds (1 day) 
-    SetTargetFPS(target_fps);               // Set our simulation to run at 60 frames-per-second4
-    float total_time = 0.0f;                // variable to keep track of the simulation total time in seconds
-    //--------------------------------------------------------------------------------------
+    float dt=86400.0f; // timestep of the simulation in seconds (1 day) 
+    SetTargetFPS(target_fps); // Set our simulation to run at 60 frames-per-second4
+    float total_time = 0.0f; // variable to keep track of the simulation total time in seconds
 
-    AppState state = APP_SIMULATION;
-    AppState prev_state = state;
+    //Other simulation parameters
+    Vector2 p0 = ph_momentum(&bodies);
+    printf("Initial momentum : px = %g, py = %g\n", p0.x, p0.y);
+    double E0 = ph_energy(&bodies);
+    printf("Initial energy : E = %g\n", E0);
+    int trail_length = 300;
+    AppState state = APP_SIMULATION; //designates the current state of the application (simulation running, paused, or a editing/adding a body)
+    AppState prev_state = state; //used to store the previous state  
     bool info_panel_prev_edit_mode = false;
     bool adding_panel_prev_open = false;
-    SetExitKey(0);
-    bool ShouldClose = true;
-    // Main simulation loop
-    while (ShouldClose && !WindowShouldClose()) {   // Detect window close button or ESC key
-        // Exit check
+    SetExitKey(0); //Disable the default exit key (ESC) so that it can be used to close a panel
+    bool ShouldClose = true; //Used to close the window when ESC is pressed and no panel is open
+    //--------------------------------------------------------------------------------------
+
+    //Main simulation loop
+    while (ShouldClose && !WindowShouldClose()) { // Detect window close button or ESC key (if no panel is open)
+        //Exit check
         if (state!=APP_STH_OPEN && !info_panel.is_open && IsKeyPressed(KEY_ESCAPE)) ShouldClose = false;
 
+        // //This line keeps the window centerd on one choosen body
+        // camera.target = (Vector2)Sun.pos;
+
         // Constants
-        Vector2 p0 = ph_momentum(&bodies);
-        double E0 = ph_energy(&bodies);
-        float timestep = dt*multiplier;
+        float timestep = dt*multiplier; //dt*multiplier, the effective time step of the simulation 
 
         //Text
         re_draw_text(&bodies,p0,E0,total_time,multiplier,timestep,trail_length,state);
 
-        // Draw
         //----------------------------------------------------------------------------------
+        // Draw
         BeginDrawing();
             ClearBackground(BLACK);
             
             //ALL 2D ELEMENTS ARE DRAWN HERE
             BeginMode2D(camera);
-            generic_list_elmt_t* elem = generic_list_head(&bodies);
-            for (; elem != NULL; elem = generic_list_next(elem)) {
-                body_t* b = (body_t*)generic_list_data(elem);
-                re_draw_trail_body(b);
-                if (strcmp(b->name,"Earth")==0 || strcmp(b->name,"Mercury")==0 || strcmp(b->name,"Mars")==0 || strcmp(b->name,"Venus")==0) {
-                    DrawCircleV(b->pos, 1000*b->radius, b->color);
-                } else {
-                    DrawCircleV(b->pos, 100 * b->radius, b->color);
-                    DrawText(b->name,
-                        (int)GetWorldToScreen2D(b->pos, camera).x,
-                        (int)GetWorldToScreen2D(b->pos, camera).y - 15,
-                        14,
-                        WHITE);
-                }
-            }
+            re_draw2D_elts(&bodies, camera);
             EndMode2D();
 
             // Handle pause/unpause with P key
             if (IsKeyPressed(KEY_P)) {
                 if (state == APP_SIMULATION) {
                     state = APP_PAUSED;
-                    saved_multiplier = multiplier;
-                    multiplier = 0.0f;
                 } else if (state == APP_PAUSED) {
                     state = APP_SIMULATION;
-                    multiplier = saved_multiplier;
                 }
-            }
-
-            if (state == APP_PAUSED) {
-                multiplier = 0.0f;
             }
 
             //physics & trails
             if (state == APP_SIMULATION) {
-
                 if (timestep>0) ph_compute_physics(&bodies, timestep,total_time,trail_length);
                 total_time += timestep;
 
@@ -146,7 +132,6 @@ int main(void) {
                     state = APP_STH_OPEN;
                     saved_multiplier = multiplier;
                 }
-            
                 if (IsKeyDown(KEY_RIGHT)) trail_length += 1;
                 if (trail_length < 1) {
                     trail_length = 1;
@@ -161,7 +146,6 @@ int main(void) {
                     multiplier = 0.0f;
                 }
                 if (IsKeyPressed(KEY_R)) multiplier = 1.0f; //reset the multiplier to 1
-                
             }
 
             if (state!=APP_STH_OPEN) {             
@@ -222,7 +206,6 @@ int main(void) {
     }
 
     // De-Initialization
-    //--------------------------------------------------------------------------------------
     CloseWindow(); // Close window and OpenGL context
     ds_bodies_list_destroy(bodies);
     return 0;
