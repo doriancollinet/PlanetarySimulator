@@ -87,4 +87,6 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
  */
 void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera);
 
+void re_zoom_pan_fullscreen(Camera2D* camera, float* zoom, float zoomSpeed);
+
 #endif

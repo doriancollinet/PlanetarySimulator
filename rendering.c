@@ -104,3 +104,32 @@ void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera) {
         }
     }
 }
+
+void re_zoom_pan_fullscreen(Camera2D* camera, float *zoom, float zoomSpeed) {
+    float wheel = GetMouseWheelMove();
+    if (wheel != 0) {
+        Vector2 mouseWorldBefore = GetScreenToWorld2D(GetMousePosition(), *camera);
+    
+        if (wheel > 0) *zoom *= zoomSpeed;
+        if (wheel < 0) *zoom /= zoomSpeed;
+    
+        camera->zoom = *zoom;
+    
+        Vector2 mouseWorldAfter = GetScreenToWorld2D(GetMousePosition(), *camera);
+    
+        camera->target.x += (mouseWorldBefore.x - mouseWorldAfter.x);
+        camera->target.y += (mouseWorldBefore.y - mouseWorldAfter.y);
+    }
+            
+    if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
+        Vector2 delta = GetMouseDelta();
+        camera->target.x -= delta.x / camera->zoom;
+        camera->target.y -= delta.y / camera->zoom;
+    }
+            
+    if (IsKeyPressed(KEY_F)) {
+        ToggleBorderlessWindowed();
+        // Update camera offset to match new screen dimensions
+        camera->offset = (Vector2){ GetScreenWidth()/2.0f, GetScreenHeight()/2.0f };
+    }
+}

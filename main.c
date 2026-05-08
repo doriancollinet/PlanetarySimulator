@@ -73,6 +73,7 @@ int main(void) {
     float dt=86400.0f; // timestep of the simulation in seconds (1 day) 
     SetTargetFPS(target_fps); // Set our simulation to run at 60 frames-per-second4
     float total_time = 0.0f; // variable to keep track of the simulation total time in seconds
+    int iteration = 0;
 
     //Other simulation parameters
     Vector2 p0 = ph_momentum(&bodies);
@@ -90,14 +91,15 @@ int main(void) {
 
     //Main simulation loop
     while (ShouldClose && !WindowShouldClose()) { // Detect window close button or ESC key (if no panel is open)
+        iteration++;
         //Exit check
         if (state!=APP_STH_OPEN && !info_panel.is_open && IsKeyPressed(KEY_ESCAPE)) ShouldClose = false;
 
-        // //This line keeps the window centerd on one choosen body
+        //This line keeps the window centerd on one choosen body
         // camera.target = (Vector2)Sun.pos;
 
         // Constants
-        float timestep = dt*multiplier; //dt*multiplier, the effective time step of the simulation 
+        float timestep = dt*multiplier/target_fps*100; //dt*multiplier, the effective time step of the simulation 
 
         //Text
         re_draw_text(&bodies,p0,E0,total_time,multiplier,timestep,trail_length,state);
@@ -137,45 +139,25 @@ int main(void) {
                     trail_length = 1;
                 }
                 if (IsKeyDown(KEY_LEFT)) trail_length -= 1;
-                if (IsKeyDown(KEY_UP)) multiplier += 0.05f;
+                if (IsKeyDown(KEY_UP)) {
+                    multiplier += 0.05f/target_fps*60;
+                    if (multiplier<10 && iteration%2==0) trail_length-=1;
+                }
                 if (multiplier > 10.00f) {
                     multiplier = 10.00f;
                 }
-                if (IsKeyDown(KEY_DOWN)) multiplier -= 0.05f;
+                if (IsKeyDown(KEY_DOWN)) {
+                    multiplier -= 0.05f/target_fps*60;
+                    if (multiplier>0 && iteration%2==0) trail_length+=1;
+                }
                 if (multiplier < 0.0f) {
                     multiplier = 0.0f;
                 }
                 if (IsKeyPressed(KEY_R)) multiplier = 1.0f; //reset the multiplier to 1
             }
 
-            if (state!=APP_STH_OPEN) {             
-                float wheel = GetMouseWheelMove();
-                if (wheel != 0) {
-                    Vector2 mouseWorldBefore = GetScreenToWorld2D(GetMousePosition(), camera);
-                
-                    if (wheel > 0) zoom *= zoomSpeed;
-                    if (wheel < 0) zoom /= zoomSpeed;
-                
-                    camera.zoom = zoom;
-                
-                    Vector2 mouseWorldAfter = GetScreenToWorld2D(GetMousePosition(), camera);
-                
-                    camera.target.x += (mouseWorldBefore.x - mouseWorldAfter.x);
-                    camera.target.y += (mouseWorldBefore.y - mouseWorldAfter.y);
-                }
-            
-                if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
-                    Vector2 delta = GetMouseDelta();
-                    camera.target.x -= delta.x / camera.zoom;
-                    camera.target.y -= delta.y / camera.zoom;
-                }
-            
-                if (IsKeyPressed(KEY_F)) {
-                    ToggleBorderlessWindowed();
-                    // Update camera offset to match new screen dimensions
-                    camera.offset = (Vector2){ GetScreenWidth()/2.0f, GetScreenHeight()/2.0f };
-                }
-            }
+            //Zoom, camera pan & fullscreen managment
+            if (state!=APP_STH_OPEN) re_zoom_pan_fullscreen(&camera, &zoom, zoomSpeed); 
 
             // Info panel
             bool info_was_editing = info_panel_prev_edit_mode;

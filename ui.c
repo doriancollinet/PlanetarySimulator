@@ -248,7 +248,7 @@ bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* b
                                  (Color){120, 30, 30, 255});
 
     // Keyboard shortcuts
-    if (IsKeyPressed(KEY_ENTER))  confirmed = true;
+    if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))  confirmed = true;
     if (IsKeyPressed(KEY_ESCAPE)) cancelled = true;
 
     // Error message
@@ -526,8 +526,10 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel,
             if (clicked) panel->active_field = i;
         }
 
-        if (IsKeyPressed(KEY_TAB))
+        if (!IsKeyDown(KEY_LEFT_SHIFT) && IsKeyPressed(KEY_TAB))
             panel->active_field = (panel->active_field + 1) % UI_FIELD_COUNT;
+        if (IsKeyDown(KEY_LEFT_SHIFT) && IsKeyPressed(KEY_TAB))
+            panel->active_field = (panel->active_field - 1) % UI_FIELD_COUNT;
 
         int btn_y = py + ph - 100;
 
@@ -540,7 +542,7 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel,
         bool cancel  = draw_button("Cancel", px + 22 + half, btn_y, half, 38,
                                    (Color){100, 50,  0, 255});
 
-        if (IsKeyPressed(KEY_ENTER))  confirm = true;
+        if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))  confirm = true;
         if (IsKeyPressed(KEY_ESCAPE)) cancel  = true;
 
         if (confirm) {
