@@ -33,7 +33,11 @@ void print_trail(body_t* pbody) {
     }
 }
 
-void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, float multiplier, float timestep, int trail_length) {
+void re_draw_text_state(AppState state) {
+    DrawText(TextFormat(state==APP_SIMULATION ? "Simulation" : state==APP_PAUSED ? "Paused" : state == APP_STH_OPEN ? "Open" : "Unknown"),10,700,20,LIGHTGRAY);
+}
+
+void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, float multiplier, float timestep, int trail_length, AppState state) {
     DrawText(TextFormat("Total time: %.0f days", total_time/86400.0f), 10, 10, 20, LIGHTGRAY);
     DrawText(TextFormat("Multiplier = %.2f", multiplier),10,40,20,LIGHTGRAY);
     DrawText(TextFormat("FPS: %i", GetFPS()), 10, 70, 20, LIGHTGRAY);
@@ -55,4 +59,5 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     DrawText("- N : add a celestial body to the simulation", 10, 540, 20, GRAY);
     DrawText("- Click a body : show info panel", 10, 570, 20, GRAY);
     DrawText("- ->/<- change trail length", 10, 600, 20, GRAY);
+    re_draw_text_state(state);
 }

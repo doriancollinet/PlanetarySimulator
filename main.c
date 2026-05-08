@@ -77,7 +77,6 @@ int main(void) {
 
     AppState state = APP_SIMULATION;
     AppState prev_state = state;
-    bool info_panel_prev_open = false;
     bool info_panel_prev_edit_mode = false;
     bool adding_panel_prev_open = false;
     SetExitKey(0);
@@ -93,8 +92,7 @@ int main(void) {
         float timestep = dt*multiplier;
 
         //Text
-        re_draw_text(&bodies,p0,E0,total_time,multiplier,timestep,trail_length);
-        DrawText(TextFormat(state==APP_SIMULATION ? "Simulation" : state==APP_PAUSED ? "Paused" : state == APP_STH_OPEN ? "Open" : "Unknown"),10,700,20,LIGHTGRAY);
+        re_draw_text(&bodies,p0,E0,total_time,multiplier,timestep,trail_length,state);
 
         // Draw
         //----------------------------------------------------------------------------------
@@ -196,21 +194,18 @@ int main(void) {
             }
 
             // Info panel
-            bool info_was_editing = info_panel_prev_open && info_panel_prev_edit_mode;
-            if (info_panel.edit_mode && !info_panel_prev_edit_mode) {
+            bool info_was_editing = info_panel_prev_edit_mode;
+            ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open);
+            ui_info_panel_update_and_draw(&info_panel, &bodies);
+            if (info_panel.edit_mode && !info_was_editing) {
                 prev_state = state;
                 state = APP_STH_OPEN;
                 saved_multiplier = multiplier;
-            }
-            ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open);
-            ui_info_panel_update_and_draw(&info_panel, &bodies);
-            if (info_panel.edit_mode) {
                 multiplier = 0.0f;
-            } else if (info_was_editing) {
+            } else if (!info_panel.edit_mode && info_was_editing) {
                 multiplier = saved_multiplier;
                 state = APP_SIMULATION;
             }
-            info_panel_prev_open = info_panel.is_open;
             info_panel_prev_edit_mode = info_panel.edit_mode;
 
             // Adding panel
