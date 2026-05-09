@@ -538,7 +538,7 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodi
         }
 
         if (draw_button("Delete", px + 14, btn_y + 50, pw - 28, 40,
-                        (Color){160, 30, 30, 255})) {
+                        (Color){160, 30, 30, 255}) || (IsKeyPressed(KEY_DELETE))) {
             // looks for the previous element in the bodies list
             generic_list_elmt_t* prev = NULL;
             generic_list_elmt_t* elem = generic_list_head(bodies_list);

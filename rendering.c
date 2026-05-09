@@ -65,7 +65,7 @@ void re_draw_line(const char* text, TextCursor* cursor, Color color) {
 //Draws all the text on the screen.
 void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, float multiplier, float timestep, int trail_length, AppState state) {
     //Initialisation
-    TextCursor cursor = {10,10,24};
+    TextCursor cursor = {10,10,22};
     
     //Bloc 1 : state of the simulation
     Color col = SKYBLUE;
@@ -93,6 +93,8 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     re_draw_line("Controls:",&cursor,col);
     re_draw_line("- I : open info panel (random body)",&cursor,col);
     re_draw_line("- A/E : switch body (Info panel)",&cursor,col);
+    re_draw_line("- F : edit body properties",&cursor,col);
+    re_draw_line("- SUPPR : delete body (Info panel)",&cursor,col);
     re_draw_line("- T : stop targetting a body",&cursor,col);
     re_draw_line("- UP/DOWN : set speed",&cursor,col);
     re_draw_line("- R : reset speed",&cursor,col);
@@ -104,7 +106,6 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     re_draw_line("- Click a body : show info panel",&cursor,col);
     re_draw_line("- ->/<- change trail length",&cursor,col);
     re_draw_line("- F3 : hide/show text",&cursor,col);
-    re_draw_line("- F : edit body properties",&cursor,col);
 }
 
 void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera) {
