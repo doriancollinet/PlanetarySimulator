@@ -99,11 +99,12 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     re_draw_line("- P : pause/resume",&cursor,col);
     re_draw_line("- Mouse wheel : zoom in/out",&cursor,col);
     re_draw_line("- Right click + drag : pan",&cursor,col);
-    re_draw_line("- F : toggle fullscreen",&cursor,col);
+    re_draw_line("- F5 : toggle fullscreen",&cursor,col);
     re_draw_line("- N : add a celestial body",&cursor,col);
     re_draw_line("- Click a body : show info panel",&cursor,col);
     re_draw_line("- ->/<- change trail length",&cursor,col);
     re_draw_line("- F3 : hide/show text",&cursor,col);
+    re_draw_line("- F : edit body properties",&cursor,col);
 }
 
 void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera) {
@@ -147,7 +148,7 @@ void re_zoom_pan_fullscreen(Camera2D* camera, float *zoom, float zoomSpeed) {
         camera->target.y -= delta.y / camera->zoom;
     }
             
-    if (IsKeyPressed(KEY_F)) {
+    if (IsKeyPressed(KEY_F5)) {
         ToggleBorderlessWindowed();
         // Update camera offset to match new screen dimensions
         camera->offset = (Vector2){ GetScreenWidth()/2.0f, GetScreenHeight()/2.0f };

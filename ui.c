@@ -373,7 +373,7 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
 
     Vector2 mouse = GetMousePosition();
 
-    //If KEY_I is pressed, the info panel opens on a the first mody of the list
+    //If KEY_I is pressed, the info panel opens on a the first body of the list
     if (IsKeyPressed(KEY_I) && !info_panel->is_open) {
         generic_list_elmt_t* elem = generic_list_tail(bodies_list);
         if (elem != NULL) {
@@ -524,6 +524,13 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodi
 
         if (draw_button("Edit", px + 14, btn_y, pw - 28, 40,
                         (Color){0, 100, 160, 255})) {
+            panel->edit_mode    = true;
+            panel->active_field = 0;
+            panel->error_msg[0] = '\0';
+            fill_inputs_from_body(panel, b);
+        }
+        //Also open it if the user presses F
+        if (IsKeyPressed(KEY_F) && panel->is_open) {
             panel->edit_mode    = true;
             panel->active_field = 0;
             panel->error_msg[0] = '\0';
