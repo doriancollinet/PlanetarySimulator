@@ -126,7 +126,10 @@ int main(void) {
             generic_stack_push(&states, (void*)APP_ADDING);
         }
         
-        if (IsKeyPressed(KEY_T)) target = NULL;
+        if (IsKeyPressed(KEY_T)) {
+            if (state == APP_INFO && target != info_panel.selected) target = info_panel.selected;
+            else target = NULL;
+        }
         
         // 3. Mise à jour physique et caméra
         if (state != APP_ADDING && state != APP_EDITTING)

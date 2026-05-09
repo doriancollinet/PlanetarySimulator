@@ -95,7 +95,7 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     re_draw_line("- A/E : switch body (Info panel)",&cursor,col);
     re_draw_line("- F : edit body properties",&cursor,col);
     re_draw_line("- SUPPR : delete body (Info panel)",&cursor,col);
-    re_draw_line("- T : stop targetting a body",&cursor,col);
+    re_draw_line("- T : (un)target selected body",&cursor,col);
     re_draw_line("- UP/DOWN : set speed",&cursor,col);
     re_draw_line("- R : reset speed",&cursor,col);
     re_draw_line("- P : pause/resume",&cursor,col);
