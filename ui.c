@@ -374,12 +374,6 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
 
     Vector2 mouse = GetMousePosition();
 
-    // Ignores the clicks in the area of the info panel
-    int sw        = GetScreenWidth();
-    int panel_x   = sw - UI_INFO_PANEL_W - 10;
-    bool on_panel = info_panel->is_open && (mouse.x >= panel_x);
-    if (on_panel) return;
-
     //If KEY_I is pressed, the info panel opens on a the first mody of the list
     if (IsKeyPressed(KEY_I) && !info_panel->is_open) {
         generic_list_elmt_t* elem = generic_list_tail(bodies_list);
@@ -392,8 +386,8 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
         return;
     }
 
-    //If KEY_D is pressed and the panel is open, it switches to the next body
-    if (IsKeyPressed(KEY_D) && info_panel->is_open && !info_panel->edit_mode) {
+    //If KEY_E is pressed and the panel is open, it switches to the next body
+    if (IsKeyPressed(KEY_E) && info_panel->is_open && !info_panel->edit_mode) {
          generic_list_elmt_t* elem = generic_list_head(bodies_list);
          while (elem != NULL) {
              if ((body_t*)generic_list_data(elem) == info_panel->selected) {
@@ -409,6 +403,34 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
          }
          return;
     }
+
+    //If KEY_A is pressed and the panel is open, it switches to the previous body
+    if (IsKeyPressed(KEY_Q) && info_panel->is_open && !info_panel->edit_mode) { // AZERTY keyboard, for QWERTY use KEY_A
+         generic_list_elmt_t* elem = generic_list_head(bodies_list);
+         generic_list_elmt_t* prev = NULL;
+         while (elem != NULL) {
+             if ((body_t*)generic_list_data(elem) == info_panel->selected) {
+                 if (prev != NULL) {
+                    info_panel->selected = (body_t*)generic_list_data(prev);
+                 } else {
+                    // Go to the end of the list
+                    generic_list_elmt_t* tail = generic_list_tail(bodies_list);
+                    if (tail != NULL) {
+                        info_panel->selected = (body_t*)generic_list_data(tail);
+                    }
+                 }
+                 break;
+             }
+             prev = elem;
+             elem = generic_list_next(elem);
+         }
+         return;
+    }
+    // Ignores the clicks in the area of the info panel
+    int sw        = GetScreenWidth();
+    int panel_x   = sw - UI_INFO_PANEL_W - 10;
+    bool on_panel = info_panel->is_open && (mouse.x >= panel_x);
+    if (on_panel) return;
     
     generic_list_elmt_t* elem = generic_list_head(bodies_list);
     for (; elem != NULL; elem = generic_list_next(elem)) {

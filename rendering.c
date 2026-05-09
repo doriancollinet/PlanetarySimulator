@@ -38,7 +38,7 @@ void print_trail(body_t* pbody) {
 
 //Returns the text representation of the application state.
 const char* re_text_state(AppState state) {
-    return TextFormat(state==APP_SIMULATION ? "state : Simulation" : state==APP_PAUSED ? "state : Paused" : state == APP_STH_OPEN ? "state : Adding/Editing" : "Unknown");
+    return TextFormat(state==APP_SIMULATION ? "State : Simulation" : state==APP_PAUSED ? "State : Paused" : state == APP_STH_OPEN ? "State : Adding/Editing" : "Unknown");
 }
 
 void re_draw_line(const char* text, TextCursor* cursor, Color color) {
@@ -49,7 +49,7 @@ void re_draw_line(const char* text, TextCursor* cursor, Color color) {
 //Draws all the text on the screen.
 void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, float multiplier, float timestep, int trail_length, AppState state) {
     //Initialisation
-    TextCursor cursor = {10,10,22};
+    TextCursor cursor = {10,10,24};
     
     //Bloc 1 : state of the simulation
     Color col = SKYBLUE;
@@ -75,6 +75,9 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     col = GRAY;
     cursor.y+=cursor.fontSize*3/2;
     re_draw_line("Controls:",&cursor,col);
+    re_draw_line("- I : open info panel (random body)",&cursor,col);
+    re_draw_line("- A/E : switch body (Info panel)",&cursor,col);
+    re_draw_line("- T : stop targetting a body",&cursor,col);
     re_draw_line("- UP/DOWN : set speed",&cursor,col);
     re_draw_line("- R : reset speed",&cursor,col);
     re_draw_line("- P : pause/resume",&cursor,col);
@@ -83,10 +86,7 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     re_draw_line("- F : toggle fullscreen",&cursor,col);
     re_draw_line("- N : add a celestial body",&cursor,col);
     re_draw_line("- Click a body : show info panel",&cursor,col);
-    re_draw_line("- I : open info panel (random body)",&cursor,col);
-    re_draw_line("- D : switch to next body (Info panel)",&cursor,col);
     re_draw_line("- ->/<- change trail length",&cursor,col);
-    re_draw_line("- T : stop targetting a body",&cursor,col);
     re_draw_line("- F3 : hide/show text",&cursor,col);
 }
 
