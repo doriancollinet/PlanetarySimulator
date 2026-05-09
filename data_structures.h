@@ -12,6 +12,11 @@
 #include "raylib.h"
 #include "generic_queue.h"
 
+typedef enum {
+    TRAIL_BASIC,
+    TRAIL_NO,
+    TRAIL_CUSTOM,
+} trail_state;
 
 /**
  * @brief Data structure to represent a celestial body (planet, star, ...) with its main fixed or evolving data.
@@ -26,6 +31,8 @@ typedef struct body {
     Vector2 acc;
     Color color;
     generic_queue_t trail;
+    trail_state trail_state;
+    int trail_length;
 } body_t ;
 
 /**
@@ -82,7 +89,14 @@ void ds_bodies_list_append(generic_list_t* bodies_list, struct body* body1);
  * @param bodies_list is a pointer towards the list of all simulated celestial bodies.
  * @param body1 is a pointer towards the body to be removed.
  */
-void ds_bodies_list_remove(generic_list_t* bodies_list, struct body* body1);
+bool ds_bodies_list_remove(generic_list_t* bodies_list, struct body* body1);
+
+/**
+ * @brief Destroys the queue containing the trail of a body. Use this function to free memory
+ * 
+ * @param body <body_t*> is a pointer towards the body to be freed.
+ */
+void ds_trail_destroy(body_t* body);
 
 /**
  * @brief Destroys the list of all simulated celestial bodies (+each trail element and the trail itself).

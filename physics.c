@@ -147,15 +147,18 @@ void ph_compute_physics(generic_list_t* pbodies, float dt, float total_time, int
         bcurrent->pos.y += bcurrent->vel.y * dt + 0.5f * bcurrent->acc.y * dt*dt;
 
         // Update trail
-        if((generic_queue_size(&(bcurrent->trail)) >= trail_length)) {
-            while (trail_length >0 && generic_queue_size(&(bcurrent->trail)) >= trail_length) {
+        int length = trail_length;
+        if (bcurrent->trail_state==TRAIL_CUSTOM) length = bcurrent->trail_length;
+        else if (bcurrent->trail_state==TRAIL_NO) continue;
+        if((generic_queue_size(&(bcurrent->trail)) >= length)) {
+            while (length >0 && generic_queue_size(&(bcurrent->trail)) >= length) {
                 void* old_pos;
                 generic_queue_dequeue(&(bcurrent->trail), &old_pos);
                 free(old_pos);  // Free the old allocated position
             }
         // } else if ((int)total_time/86400%5==0) {
         } 
-        if (generic_queue_size(&(bcurrent->trail)) <= trail_length) {
+        if (generic_queue_size(&(bcurrent->trail)) <= length) {
             Vector2* trail_pos = malloc(sizeof(Vector2));
             *trail_pos = bcurrent->pos;
             generic_queue_enqueue(&(bcurrent->trail), trail_pos);

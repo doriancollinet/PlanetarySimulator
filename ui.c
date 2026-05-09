@@ -419,10 +419,7 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
 // -----------------------------------------------------------------------
 // Main function : update + draw of the info panel
 // -----------------------------------------------------------------------
-bool ui_info_panel_update_and_draw(ui_info_panel_t* panel,
-                                   generic_list_t*  bodies_list,
-                                   body_t** target)
-{
+bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodies_list, body_t** target, int trail_length) {
     if (!panel->is_open || panel->selected == NULL) return false;
 
     body_t* b  = panel->selected;
@@ -490,12 +487,15 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel,
             void* data;
             while (elem != NULL) {
                 if ((body_t*)generic_list_data(elem) == b) {
+                    if (prev!=NULL) ds_trail_destroy((body_t*)generic_list_data(prev));
+                    else ds_trail_destroy((body_t*)generic_list_data(generic_list_head(bodies_list)));
                     generic_list_rem_next(bodies_list, prev, &data);
                        /* Bodies dynamically allocated (added thanks to the adding panel)
                        have their lifetime ruled by the system.
                        Here it is chosen not to free them to avoid double free on stacked bodies. */
                     panel->is_open  = false;
                     panel->selected = NULL;
+                    if(b == *target) *target = NULL;
                     return true;
                 }
                 prev = elem;
@@ -508,10 +508,34 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel,
             panel->is_open = false;
         }
 
-        if (draw_button("Target", px + 14, btn_y + -80, pw - 28, 40,
-                        BLUE)) {
+        if (draw_button("Target", px + 14, btn_y + -80, pw - 28, 40, (Color){0, 100, 160, 255})) {
             *target = panel->selected;
         }
+
+        double time=0;
+        if (GetTime()-time>0.2 && b->trail_state==TRAIL_NO && draw_button("No trail", px + 14, btn_y + -130, pw - 28, 40,(Color){160, 30, 30, 255})) {
+            b->trail_length = trail_length;
+            b->trail_state = TRAIL_BASIC;
+            generic_queue_init(&(b->trail),NULL,NULL,NULL);
+            time = GetTime();
+        } else if (GetTime()-time>0.2 && b->trail_state==TRAIL_BASIC && draw_button("Basic trail", px + 14, btn_y + -130, pw - 28, 40,(Color){0, 100, 160, 255})) {
+            b->trail_state = TRAIL_CUSTOM;
+            time = GetTime();
+
+        } else if (b->trail_state==TRAIL_CUSTOM) {
+            if (GetTime()-time>0.2 && draw_button("Custom trail", px + 14, btn_y + -130, (pw - 28)/2, 40,(Color){0, 120, 60, 255})) {
+                b->trail_state = TRAIL_NO;
+                ds_trail_destroy(b);
+                b->trail_length = 0;
+                time = GetTime();
+            }
+            if (draw_button("+", px + 20 + (pw-28)/2, btn_y + -130, (pw - 28)/4 -20, 40,(Color){0, 120, 60, 255})) b->trail_length+=50;
+            if (draw_button("-", px + 80 + (pw-28)/2, btn_y + -130, (pw - 28)/4 -20, 40,(Color){160, 30, 30, 255})) {
+                if (b->trail_length>50) b->trail_length-=50;
+                else if (b->trail_length<=50 && b->trail_length>10) b->trail_length-=10;
+            }
+        }
+        
 
         if (IsKeyPressed(KEY_ESCAPE)) panel->is_open = false;
 

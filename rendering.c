@@ -18,7 +18,7 @@ void re_draw_trail_body(body_t* pbody) {
 void re_draw_trail(generic_list_t* pbodies) {
     for (generic_list_elmt_t* current = generic_list_head(pbodies); current != NULL; current = generic_list_next(current)) {
         body_t* bcurrent = (body_t*)generic_list_data(current);
-        re_draw_trail_body(bcurrent);
+        if (bcurrent->trail_length>1) re_draw_trail_body(bcurrent);
     }
 }
 
@@ -85,7 +85,7 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     re_draw_line("- Click a body : show info panel",&cursor,col);
     re_draw_line("- ->/<- change trail length",&cursor,col);
     re_draw_line("- T : stop targetting a body",&cursor,col);
-    re_draw_line("- H : hide/show text",&cursor,col);
+    re_draw_line("- F3 : hide/show text",&cursor,col);
 }
 
 void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera) {

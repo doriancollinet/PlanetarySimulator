@@ -107,7 +107,7 @@ int main(void) {
         float timestep = dt*multiplier/target_fps*100; //the effective time step of the simulation ; independent of the targetted frame rate
 
         //Text
-        if (IsKeyPressed(KEY_H)) text_hidden = !text_hidden;
+        if (state!=APP_STH_OPEN && IsKeyPressed(KEY_F3)) text_hidden = !text_hidden;
         if (!text_hidden) re_draw_text(&bodies,p0,E0,total_time,multiplier,timestep,trail_length,state);           
 
         //----------------------------------------------------------------------------------
@@ -167,7 +167,7 @@ int main(void) {
             // Info panel
             bool info_was_editing = info_panel_prev_edit_mode;
             ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open);
-            ui_info_panel_update_and_draw(&info_panel, &bodies, &target);
+            ui_info_panel_update_and_draw(&info_panel, &bodies, &target,trail_length);
             if (info_panel.edit_mode && !info_was_editing) {
                 prev_state = state;
                 state = APP_STH_OPEN;
