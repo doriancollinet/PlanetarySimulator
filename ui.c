@@ -551,8 +551,12 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodi
                        /* Bodies dynamically allocated (added thanks to the adding panel)
                        have their lifetime ruled by the system.
                        Here it is chosen not to free them to avoid double free on stacked bodies. */
-                    panel->is_open  = false;
-                    panel->selected = NULL;
+                    if (prev!=NULL) panel->selected = (body_t*)generic_list_data(prev);
+                    else if (generic_list_size(bodies_list)>0) panel->selected = (body_t*)generic_list_data(generic_list_head(bodies_list));
+                    else {
+                        panel->is_open  = false;
+                        panel->selected = NULL;
+                    }
                     if(b == *target) *target = NULL;
                     return true;
                 }
