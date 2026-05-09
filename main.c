@@ -74,7 +74,6 @@ int main(void) {
     float dt=86400.0f; // timestep of the simulation in seconds (1 day) 
     SetTargetFPS(target_fps); // Set our simulation to run at 60 frames-per-second4
     float total_time = 0.0f; // variable to keep track of the simulation total time in seconds
-    int iteration = 0;
     bool text_hidden = false; // Used to hide/show the text with H key
 
     //Other simulation parameters/data
@@ -92,7 +91,6 @@ int main(void) {
 
     //Main simulation loop
     while (!ShouldClose && !WindowShouldClose()) { // Detect window close button or ESC key (if no panel is open)
-        iteration++;
         void* trash;
         
         // 1. Mise à jour de l'état courant depuis la pile
@@ -143,15 +141,15 @@ int main(void) {
             total_time += timestep;
 
             if (IsKeyDown(KEY_RIGHT)) trail_length += 1;
-            if (IsKeyDown(KEY_LEFT) && trail_length > 1) trail_length -= 1;
+            if (IsKeyDown(KEY_LEFT) && trail_length > 0) trail_length -= 1;
             
-            if (IsKeyDown(KEY_UP)) {
+            if (IsKeyDown(KEY_UP) && multiplier<10) {
                 multiplier += 0.05f/target_fps*60;
-                if (multiplier < 10 && iteration % 2 == 0) trail_length -= 1;
+                if ((int)GetTime() % 2 == 0) trail_length -= 1;
             }
-            if (IsKeyDown(KEY_DOWN)) {
+            if (IsKeyDown(KEY_DOWN) && multiplier>0.05f/target_fps*60) {
                 multiplier -= 0.05f/target_fps*60;
-                if (multiplier > 0 && iteration % 2 == 0) trail_length += 1;
+                if ((int)GetTime() % 2 == 0) trail_length += 1;
             }
             if (IsKeyPressed(KEY_R)) multiplier = 1.0f;
         }
