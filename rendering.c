@@ -38,7 +38,23 @@ void print_trail(body_t* pbody) {
 
 //Returns the text representation of the application state.
 const char* re_text_state(AppState state) {
-    return TextFormat(state==APP_SIMULATION ? "State : Simulation" : state==APP_PAUSED ? "State : Paused" : state == APP_STH_OPEN ? "State : Adding/Editing" : "Unknown");
+    switch 
+    (state) {
+        case APP_SIMULATION:
+            return "Simulation";
+        case APP_PAUSED:
+            return "Paused";
+        case APP_INFO:
+            return "Info panel open";
+        case APP_EDITTING:
+            return "Editing panel open";
+        case APP_ADDING:
+            return "Adding panel open";
+        case APP_STH_OPEN:
+            return "Panel open";
+        default:
+            return "Unknown state";
+    }
 }
 
 void re_draw_line(const char* text, TextCursor* cursor, Color color) {

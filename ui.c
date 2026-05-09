@@ -251,7 +251,6 @@ bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* b
 
     // Keyboard shortcuts
     if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))  confirmed = true;
-    if (IsKeyPressed(KEY_ESCAPE)) cancelled = true;
 
     // Error message
     if (strlen(panel->error_msg) > 0)
@@ -471,7 +470,7 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
 // -----------------------------------------------------------------------
 // Main function : update + draw of the info panel
 // -----------------------------------------------------------------------
-bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodies_list, body_t** target, int trail_length) {
+bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodies_list, body_t** target, int trail_length, AppState     state) {
     if (!panel->is_open || panel->selected == NULL) return false;
 
     body_t* b  = panel->selected;
@@ -589,8 +588,6 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodi
         }
         
 
-        if (IsKeyPressed(KEY_ESCAPE)) panel->is_open = false;
-
     // Edition mode
     } else {
         int field_x = px + 14;
@@ -626,7 +623,6 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodi
                                    (Color){100, 50,  0, 255});
 
         if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))  confirm = true;
-        if (IsKeyPressed(KEY_ESCAPE)) cancel  = true;
 
         if (confirm) {
             if (try_apply_edit(panel)) {
