@@ -380,6 +380,36 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
     bool on_panel = info_panel->is_open && (mouse.x >= panel_x);
     if (on_panel) return;
 
+    //If KEY_I is pressed, the info panel opens on a the first mody of the list
+    if (IsKeyPressed(KEY_I) && !info_panel->is_open) {
+        generic_list_elmt_t* elem = generic_list_tail(bodies_list);
+        if (elem != NULL) {
+            info_panel->is_open      = true;
+            info_panel->selected     = (body_t*)generic_list_data(elem);
+            info_panel->edit_mode    = false;
+            info_panel->error_msg[0] = '\0';
+        }
+        return;
+    }
+
+    //If KEY_D is pressed and the panel is open, it switches to the next body
+    if (IsKeyPressed(KEY_D) && info_panel->is_open && !info_panel->edit_mode) {
+         generic_list_elmt_t* elem = generic_list_head(bodies_list);
+         while (elem != NULL) {
+             if ((body_t*)generic_list_data(elem) == info_panel->selected) {
+                 elem = generic_list_next(elem);
+                 if (elem != NULL) {
+                    info_panel->selected = (body_t*)generic_list_data(elem);
+                 } else {
+                    info_panel->selected = (body_t*)generic_list_data(generic_list_head(bodies_list));
+                 }
+                 break;
+             }
+             elem = generic_list_next(elem);
+         }
+         return;
+    }
+    
     generic_list_elmt_t* elem = generic_list_head(bodies_list);
     for (; elem != NULL; elem = generic_list_next(elem)) {
         body_t* b = (body_t*)generic_list_data(elem);
