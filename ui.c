@@ -374,7 +374,7 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
     Vector2 mouse = GetMousePosition();
 
     //If KEY_I is pressed, the info panel opens on a the first body of the list
-    if (IsKeyPressed(KEY_I) && !info_panel->is_open) {
+    if ((IsKeyPressed(KEY_I) || IsKeyPressed(KEY_TAB)) && !info_panel->is_open) {
         generic_list_elmt_t* elem = generic_list_tail(bodies_list);
         if (elem != NULL) {
             info_panel->is_open      = true;
@@ -385,8 +385,8 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
         return;
     }
 
-    //If KEY_E is pressed and the panel is open, it switches to the next body
-    if (IsKeyPressed(KEY_E) && info_panel->is_open && !info_panel->edit_mode) {
+    //If KEY_tab is pressed and the panel is open, it switches to the next body
+    if (IsKeyPressed(KEY_TAB) && !IsKeyDown(KEY_LEFT_SHIFT) && info_panel->is_open && !info_panel->edit_mode) {
          generic_list_elmt_t* elem = generic_list_head(bodies_list);
          while (elem != NULL) {
              if ((body_t*)generic_list_data(elem) == info_panel->selected) {
@@ -403,8 +403,8 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
          return;
     }
 
-    //If KEY_A is pressed and the panel is open, it switches to the previous body
-    if (IsKeyPressed(KEY_Q) && info_panel->is_open && !info_panel->edit_mode) { // AZERTY keyboard, for QWERTY use KEY_A
+    //If shift+tab is pressed and the panel is open, it switches to the previous body
+    if (IsKeyPressed(KEY_TAB) && IsKeyDown(KEY_LEFT_SHIFT) && info_panel->is_open && !info_panel->edit_mode) { // AZERTY keyboard, for QWERTY use KEY_A
          generic_list_elmt_t* elem = generic_list_head(bodies_list);
          generic_list_elmt_t* prev = NULL;
          while (elem != NULL) {
@@ -529,8 +529,8 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodi
             panel->error_msg[0] = '\0';
             fill_inputs_from_body(panel, b);
         }
-        //Also open it if the user presses F
-        if (IsKeyPressed(KEY_F) && panel->is_open && (state == APP_INFO || state == APP_PAUSED)) {
+        //Also open it if the user presses E
+        if (IsKeyPressed(KEY_E) && panel->is_open && (state == APP_INFO || state == APP_PAUSED)) {
             panel->edit_mode    = true;
             panel->active_field = 0;
             panel->error_msg[0] = '\0';

@@ -114,7 +114,7 @@ int main(void) {
             ui_adding_panel_open(&adding_panel);
             generic_stack_push(&states, (void*)APP_ADDING);
         } // no "else" because this one is not exclusive
-        if (IsKeyPressed(KEY_T) && state != APP_EDITTING && state != APP_ADDING) {
+        if ((IsKeyPressed(KEY_T)) && state != APP_EDITTING && state != APP_ADDING) {
             if (state == APP_INFO && target != info_panel.selected) target = info_panel.selected;
             else target = NULL;
         }

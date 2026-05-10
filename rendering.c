@@ -66,7 +66,8 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     TextCursor cursor = {10,10,25};
     void* trash;
     AppState state = (AppState)generic_stack_peek(states);
-    bool is_info_open = (state == APP_INFO || ds_is_paused(states, &trash, false, APP_INFO));
+    bool is_info_open = ds_is_paused(states, &trash, false, APP_INFO);
+    bool is_paused = ds_is_paused(states, &trash, false, APP_PAUSED);
     
     //Bloc 1 : state of the simulation
     Color col = SKYBLUE;
@@ -97,6 +98,9 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
         re_draw_line("- F5 : toggle fullscreen", &cursor, col);
         re_draw_line("- F3 : hide/show text", &cursor, col);
     } else {
+        re_draw_line("- TAB : next field", &cursor, col);
+        re_draw_line("- SHIFT+TAB : previous field", &cursor, col);
+        cursor.y+=cursor.fontSize*3/2;
         re_draw_line("- ENTER : Confirm & exit", &cursor, col);
         re_draw_line("- ESC : Cancel & exit", &cursor, col);
     }
@@ -112,12 +116,13 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     if (state == APP_SIMULATION || state == APP_PAUSED || state == APP_INFO) {
         // Interaction avec les corps (I, A/E, T, F)
         if (is_info_open) {
-            re_draw_line("- A/E : switch body", &cursor, col);
-            re_draw_line("- F : edit body properties", &cursor, col);
+            re_draw_line("- TAB : next body", &cursor, col);
+            re_draw_line("- SHIFT+TAB : previous body", &cursor, col);
+            re_draw_line("- E : edit body properties", &cursor, col);
             re_draw_line("- SUPPR : delete body", &cursor, col);
             re_draw_line(target == info_panel->selected ? "- T : untarget selected body" : "- T : target selected body", &cursor, col);
         } else {
-            re_draw_line("- I : open info panel", &cursor, col);
+            if (generic_list_size(pbodies)>0) re_draw_line("- I or TAB : open info panel", &cursor, col);
             if (state == APP_SIMULATION && target != NULL) re_draw_line("- T : untarget", &cursor, col);
         }
 
@@ -128,7 +133,7 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
         re_draw_line("- Mouse wheel : zoom in/out", &cursor, col);
         if (target == NULL) re_draw_line("- Right click + drag : pan", &cursor, col);
 
-        if (state != APP_PAUSED) {
+        if (!is_paused) {
             re_draw_line("- UP/DOWN : set speed", &cursor, col);
             re_draw_line("- ->/<- settrail length", &cursor, col);
             re_draw_line("- R : reset speed", &cursor, col);
