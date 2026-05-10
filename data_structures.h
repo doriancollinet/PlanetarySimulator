@@ -45,8 +45,6 @@ typedef enum {
     APP_INFO,
     APP_EDITTING,
     APP_ADDING,
-
-    APP_STH_OPEN, // currently a panel is open, simulation is paused
 } AppState;
 
 /**

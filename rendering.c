@@ -45,13 +45,11 @@ const char* re_text_state(AppState state) {
         case APP_PAUSED:
             return "Paused";
         case APP_INFO:
-            return "Info panel open";
+            return "Info panel";
         case APP_EDITTING:
-            return "Editing panel open";
+            return "Editing panel";
         case APP_ADDING:
-            return "Adding panel open";
-        case APP_STH_OPEN:
-            return "Panel open";
+            return "Adding panel";
         default:
             return "Unknown state";
     }
