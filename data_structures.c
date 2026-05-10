@@ -76,3 +76,31 @@ void ds_bodies_list_destroy(generic_list_t bodies) {
     }
     generic_list_destroy(&bodies);
 }
+
+//Checks if the simulation is paused (APP_PAUSED in the states stack) and, if asked, resumes it by removing this state from the stack.
+bool ds_is_paused(generic_stack_t* states, void** previous_state, bool suppress) {
+    bool pause_active = false;
+    if (suppress) {
+        generic_list_elmt_t* prev_p = NULL;
+        generic_list_elmt_t* curr_p = generic_list_head(states);
+        while (curr_p != NULL) {
+            if ((AppState)generic_list_data(curr_p) == APP_PAUSED) {
+                generic_list_rem_next(states, prev_p, previous_state);
+                pause_active = true;
+                break;
+            }
+            prev_p = curr_p;
+            curr_p = generic_list_next(curr_p);
+        }
+    } else {
+        generic_list_elmt_t* it = generic_list_head(states);
+        while (it != NULL) {
+            if ((AppState)generic_list_data(it) == APP_PAUSED) {
+                pause_active = true;
+                break;
+            }
+            it = generic_list_next(it);
+        }
+    }
+    return pause_active;
+}

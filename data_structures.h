@@ -11,6 +11,7 @@
 #include "list.h"
 #include "raylib.h"
 #include "generic_queue.h"
+#include "generic_stack.h"
 
 typedef enum {
     TRAIL_BASIC,
@@ -106,5 +107,16 @@ void ds_trail_destroy(body_t* body);
  * @param bodies_list is a pointer towards the list of all simulated celestial bodies.
  */
 void ds_bodies_list_destroy(generic_list_t bodies) ;
+
+/**
+ * @brief Checks if the simulation is paused (APP_PAUSED in the states stack) and, if asked, resumes it by removing this state from the stack.
+ * 
+ * @param states is the stack containing the stacked & crossed states of the simulation.
+ * @param previous_state is a void** towards a trash in the main.
+ * @param suppress is a boolean deciding whether it should resume the simulation by suppressing APP_PAUSED from the stack.
+ * @return true if APP_PAUSED was found (simulation is paused).
+ * @return false if not.
+ */
+bool ds_is_paused(generic_stack_t* states, void** previous_state, bool suppress);
 
 #endif

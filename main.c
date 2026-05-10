@@ -81,7 +81,6 @@ int main(void) {
     Vector2 p0 = ph_momentum(&bodies);
     double E0 = ph_energy(&bodies);
     int trail_length = 300;
-    bool is_paused = false;  // Track if we're in paused state (independent of overlays)
     AppState state = APP_SIMULATION; //designates the current state of the application
     void* previous_state; //Used as a trash because of how pop function works
     generic_stack_t states; //contains stacked states of the simulation
@@ -107,27 +106,10 @@ int main(void) {
             if (state == APP_EDITTING) info_panel.edit_mode = false;
             else if (state == APP_INFO) info_panel.is_open = false;
             else if (state == APP_ADDING) adding_panel.is_open = false;
-            else if (state == APP_PAUSED) is_paused = false;
             generic_stack_pop(&states, &previous_state);
             state = (AppState)generic_stack_peek(&states); // Update state after pop
         } else if (IsKeyPressed(KEY_P) && state != APP_EDITTING && state != APP_ADDING) {
-            is_paused = !is_paused;
-            if (is_paused) {
-                generic_stack_push(&states, (void*)APP_PAUSED);
-            } else {
-                // Remove APP_PAUSED from the stack wherever it is
-                generic_list_elmt_t* prev = NULL;
-                generic_list_elmt_t* curr = generic_list_head(&states);
-                while (curr != NULL) {
-                    if ((AppState)generic_list_data(curr) == APP_PAUSED) {
-                        void* data;
-                        generic_list_rem_next(&states, prev, &data);
-                        break;
-                    }
-                    prev = curr;
-                    curr = generic_list_next(curr);
-                }
-            }
+            if (!ds_is_paused(&states, &previous_state, true)) generic_stack_push(&states, (void*)APP_PAUSED);
         } else if (IsKeyPressed(KEY_N) && (state == APP_SIMULATION || state == APP_PAUSED || state == APP_INFO)) {
             ui_adding_panel_open(&adding_panel);
             generic_stack_push(&states, (void*)APP_ADDING);
@@ -144,7 +126,7 @@ int main(void) {
         if (target) camera.target = target->pos; // If a body is selected, the camera target follows it
 
         float timestep = dt * multiplier / target_fps * 100;
-        if (!is_paused && state != APP_ADDING && state != APP_EDITTING) {
+        if (!ds_is_paused(&states, &previous_state, false) && state != APP_ADDING && state != APP_EDITTING) {
             ph_compute_physics(&bodies, timestep, total_time, trail_length);
             total_time += timestep;
 
