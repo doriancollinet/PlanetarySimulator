@@ -16,6 +16,7 @@
 #include "list.h"
 #include "data_structures.h"
 #include "physics.h"
+#include "ui.h"
 
 /**
  * @brief Structure representing a text cursor to render text easily on the screen.
@@ -76,8 +77,10 @@ void re_draw_line(const char* text, TextCursor* cursor, Color color);
  * @param timestep Current timestep of the simulation.
  * @param trail_length Current length of the trails.
  * @param state Current state of the application.
+ * @param states Pointer to the stack of application states.
+ * @param target Pointer to the currently targeted body.
  */
-void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, float multiplier, float timestep, int trail_length, AppState state);
+void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, float multiplier, float timestep, int trail_length, generic_stack_t* states, body_t* target,ui_info_panel_t* info_panel);
 
 /**
  * @brief Draws all 2D elements of the simulation (bodies and trails).

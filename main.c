@@ -109,7 +109,7 @@ int main(void) {
             generic_stack_pop(&states, &previous_state);
             state = (AppState)generic_stack_peek(&states); // Update state after pop
         } else if (IsKeyPressed(KEY_P) && state != APP_EDITTING && state != APP_ADDING) {
-            if (!ds_is_paused(&states, &previous_state, true)) generic_stack_push(&states, (void*)APP_PAUSED);
+            if (!ds_is_paused(&states, &previous_state, true, APP_PAUSED)) generic_stack_push(&states, (void*)APP_PAUSED);
         } else if (IsKeyPressed(KEY_N) && (state == APP_SIMULATION || state == APP_PAUSED || state == APP_INFO)) {
             ui_adding_panel_open(&adding_panel);
             generic_stack_push(&states, (void*)APP_ADDING);
@@ -126,7 +126,7 @@ int main(void) {
         if (target) camera.target = target->pos; // If a body is selected, the camera target follows it
 
         float timestep = dt * multiplier / target_fps * 100;
-        if (!ds_is_paused(&states, &previous_state, false) && state != APP_ADDING && state != APP_EDITTING) {
+        if (!ds_is_paused(&states, &previous_state, false, APP_PAUSED) && state != APP_ADDING && state != APP_EDITTING) {
             ph_compute_physics(&bodies, timestep, total_time, trail_length);
             total_time += timestep;
 
@@ -151,7 +151,7 @@ int main(void) {
         //--------------------------------------------------------------------------------------
         //Text
         if (IsKeyPressed(KEY_F3)) text_hidden = !text_hidden;
-        if (!text_hidden) re_draw_text(&bodies, p0, E0, total_time, multiplier, timestep, trail_length, state);
+        if (!text_hidden) re_draw_text(&bodies, p0, E0, total_time, multiplier, timestep, trail_length, &states, target, &info_panel);
 
         // Drawing
         BeginDrawing();

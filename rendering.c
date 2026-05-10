@@ -61,9 +61,12 @@ void re_draw_line(const char* text, TextCursor* cursor, Color color) {
 }
 
 //Draws all the text on the screen.
-void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, float multiplier, float timestep, int trail_length, AppState state) {
+void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, float multiplier, float timestep, int trail_length, generic_stack_t* states, body_t* target,ui_info_panel_t* info_panel) {
     //Initialisation
-    TextCursor cursor = {10,10,22};
+    TextCursor cursor = {10,10,25};
+    void* trash;
+    AppState state = (AppState)generic_stack_peek(states);
+    bool is_info_open = (state == APP_INFO || ds_is_paused(states, &trash, false, APP_INFO));
     
     //Bloc 1 : state of the simulation
     Color col = SKYBLUE;
@@ -89,21 +92,48 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     col = GRAY;
     cursor.y+=cursor.fontSize*3/2;
     re_draw_line("Controls:",&cursor,col);
-    re_draw_line("- I : open info panel (random body)",&cursor,col);
-    re_draw_line("- A/E : switch body (Info panel)",&cursor,col);
-    re_draw_line("- F : edit body properties",&cursor,col);
-    re_draw_line("- SUPPR : delete body (Info panel)",&cursor,col);
-    re_draw_line("- T : (un)target selected body",&cursor,col);
-    re_draw_line("- UP/DOWN : set speed",&cursor,col);
-    re_draw_line("- R : reset speed",&cursor,col);
-    re_draw_line("- P : pause/resume",&cursor,col);
-    re_draw_line("- Mouse wheel : zoom in/out",&cursor,col);
-    re_draw_line("- Right click + drag : pan",&cursor,col);
-    re_draw_line("- F5 : toggle fullscreen",&cursor,col);
-    re_draw_line("- N : add a celestial body",&cursor,col);
-    re_draw_line("- Click a body : show info panel",&cursor,col);
-    re_draw_line("- ->/<- change trail length",&cursor,col);
-    re_draw_line("- F3 : hide/show text",&cursor,col);
+    // Contrôles globaux / système affichés en fin de liste
+    if (state != APP_ADDING && state != APP_EDITTING) {
+        re_draw_line("- F5 : toggle fullscreen", &cursor, col);
+        re_draw_line("- F3 : hide/show text", &cursor, col);
+    } else {
+        re_draw_line("- ENTER : Confirm & exit", &cursor, col);
+        re_draw_line("- ESC : Cancel & exit", &cursor, col);
+    }
+    if (generic_stack_size(states) > 1) {
+        if (state == APP_PAUSED) {
+            re_draw_line("- ESC : resume", &cursor, col);
+        } else if (state!=APP_ADDING && state!=APP_EDITTING) re_draw_line("- ESC : exit panel", &cursor, col);
+    } else {
+        re_draw_line("- ESC : exit simulation", &cursor, col);
+    }
+    cursor.y += cursor.fontSize * 3 / 2;
+
+    if (state == APP_SIMULATION || state == APP_PAUSED || state == APP_INFO) {
+        // Interaction avec les corps (I, A/E, T, F)
+        if (is_info_open) {
+            re_draw_line("- A/E : switch body", &cursor, col);
+            re_draw_line("- F : edit body properties", &cursor, col);
+            re_draw_line("- SUPPR : delete body", &cursor, col);
+            re_draw_line(target == info_panel->selected ? "- T : untarget selected body" : "- T : target selected body", &cursor, col);
+        } else {
+            re_draw_line("- I : open info panel", &cursor, col);
+            if (state == APP_SIMULATION && target != NULL) re_draw_line("- T : untarget", &cursor, col);
+        }
+
+        // Autres contrôles de simulation
+        re_draw_line("- P : pause/resume", &cursor, col);
+        re_draw_line("- N : add a celestial body", &cursor, col);
+        re_draw_line("- Click a body : show info panel", &cursor, col);
+        re_draw_line("- Mouse wheel : zoom in/out", &cursor, col);
+        if (target == NULL) re_draw_line("- Right click + drag : pan", &cursor, col);
+
+        if (state != APP_PAUSED) {
+            re_draw_line("- UP/DOWN : set speed", &cursor, col);
+            re_draw_line("- ->/<- settrail length", &cursor, col);
+            re_draw_line("- R : reset speed", &cursor, col);
+        }
+    }
 }
 
 void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera) {

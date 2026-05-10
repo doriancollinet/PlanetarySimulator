@@ -117,6 +117,6 @@ void ds_bodies_list_destroy(generic_list_t bodies) ;
  * @return true if APP_PAUSED was found (simulation is paused).
  * @return false if not.
  */
-bool ds_is_paused(generic_stack_t* states, void** previous_state, bool suppress);
+bool ds_is_paused(generic_stack_t* states, void** previous_state, bool suppress, AppState search);
 
 #endif
