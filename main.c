@@ -83,20 +83,21 @@ int main(void) {
     int trail_length = 300;
     bool is_paused = false;  // Track if we're in paused state (independent of overlays)
     AppState state = APP_SIMULATION; //designates the current state of the application
+    void* previous_state; //Used as a trash because of how pop function works
     generic_stack_t states; //contains stacked states of the simulation
+    int stack_size;
     generic_stack_init(&states, NULL, NULL, NULL);
     generic_stack_push(&states, (void*)state);
 
     SetExitKey(KEY_GRAVE); //Disable the default exit key (ESC) so that it can be used to close a panel
     //Main simulation loop
     while (!WindowShouldClose()) { // Detect window close button or ESC key (if no panel is open)
-        void* previous_state;
-        int stack_size = generic_stack_size(&states);
+        stack_size = generic_stack_size(&states);
 
         // 1. Mise à jour de l'état courant depuis la pile
         //--------------------------------------------------------------------------------------
         if (stack_size == 0) {
-            break;
+            break; //stack is empty : simulation has been closed
         }
         state = (AppState)generic_stack_peek(&states);
 
@@ -111,13 +112,26 @@ int main(void) {
             state = (AppState)generic_stack_peek(&states); // Update state after pop
         } else if (IsKeyPressed(KEY_P) && state != APP_EDITTING && state != APP_ADDING) {
             is_paused = !is_paused;
-            if (!is_paused) {
-                if (state == APP_PAUSED) generic_stack_pop(&states, &previous_state);
-            } else generic_stack_push(&states, (void*)APP_PAUSED);
+            if (is_paused) {
+                generic_stack_push(&states, (void*)APP_PAUSED);
+            } else {
+                // Remove APP_PAUSED from the stack wherever it is
+                generic_list_elmt_t* prev = NULL;
+                generic_list_elmt_t* curr = generic_list_head(&states);
+                while (curr != NULL) {
+                    if ((AppState)generic_list_data(curr) == APP_PAUSED) {
+                        void* data;
+                        generic_list_rem_next(&states, prev, &data);
+                        break;
+                    }
+                    prev = curr;
+                    curr = generic_list_next(curr);
+                }
+            }
         } else if (IsKeyPressed(KEY_N) && (state == APP_SIMULATION || state == APP_PAUSED || state == APP_INFO)) {
             ui_adding_panel_open(&adding_panel);
             generic_stack_push(&states, (void*)APP_ADDING);
-        } // no else beaucse this one is not exclusive
+        } // no "else" because this one is not exclusive
         if (IsKeyPressed(KEY_T) && state != APP_EDITTING && state != APP_ADDING) {
             if (state == APP_INFO && target != info_panel.selected) target = info_panel.selected;
             else target = NULL;
@@ -173,21 +187,21 @@ int main(void) {
         EndDrawing();
 
         // 6. Synchronisation réactive (si le panel a été fermé via un bouton interne)
+        //--------------------------------------------------------------------------------------
         state = (AppState)generic_stack_peek(&states);
-        
         if (state == APP_EDITTING && !info_panel.edit_mode) {
             generic_stack_pop(&states, &previous_state);
         } else if (state == APP_INFO && !info_panel.is_open) {
             generic_stack_pop(&states, &previous_state);
         } else if (state == APP_ADDING && !adding_panel.is_open) {
             generic_stack_pop(&states, &previous_state);
-        } else if (info_panel.edit_mode && state == APP_INFO) {
+        } else if (info_panel.edit_mode && (state == APP_INFO || state == APP_PAUSED)) {
             generic_stack_push(&states, (void*)APP_EDITTING);
         }        
     }
 
-    // De-Initialization
-    CloseWindow(); // Close window and OpenGL context
-    ds_bodies_list_destroy(bodies);
+    //De-Initialization
+    CloseWindow(); //Close window and OpenGL context
+    ds_bodies_list_destroy(bodies); //Free memory
     return 0;
 }
