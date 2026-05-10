@@ -530,7 +530,7 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodi
             fill_inputs_from_body(panel, b);
         }
         //Also open it if the user presses F
-        if (IsKeyPressed(KEY_F) && panel->is_open) {
+        if (IsKeyPressed(KEY_F) && panel->is_open && (state == APP_INFO || state == APP_PAUSED)) {
             panel->edit_mode    = true;
             panel->active_field = 0;
             panel->error_msg[0] = '\0';

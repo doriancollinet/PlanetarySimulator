@@ -18,7 +18,6 @@
 //------------------------------------------------------------------------------------
 int main(void) {
     //Initialization
-    //--------------------------------------------------------------------------------------
     int screenWidth0 = 1900;
     int screenHeight0 = 1000;
     InitWindow(screenWidth0, screenHeight0, "PlanetarySimulator - Dorian & Séverin");
@@ -65,6 +64,8 @@ int main(void) {
     float zoomSpeed = 1.1f;
     camera.zoom = zoom; // conversion m -> pixels (1e11 -> 100 pixels) : links the physical space to the screen pixels !
     camera.rotation = 0.0f;
+    ToggleBorderlessWindowed();
+    camera.offset = (Vector2){ GetScreenWidth()/2.0f, GetScreenHeight()/2.0f };
 
     //Time parameters
     float multiplier = 1.0f; // multiplier for the time step (for faster or slower simulation) (temporary solution)
@@ -80,65 +81,55 @@ int main(void) {
     Vector2 p0 = ph_momentum(&bodies);
     double E0 = ph_energy(&bodies);
     int trail_length = 300;
-    AppState state = APP_SIMULATION; //designates the current state of the application (simulation running, paused, or a editing/adding a body)
     bool is_paused = false;  // Track if we're in paused state (independent of overlays)
+    AppState state = APP_SIMULATION; //designates the current state of the application
     generic_stack_t states; //contains stacked states of the simulation
     generic_stack_init(&states, NULL, NULL, NULL);
     generic_stack_push(&states, (void*)state);
-    SetExitKey(0); //Disable the default exit key (ESC) so that it can be used to close a panel
-    bool ShouldClose = false; //Used to close the window when ESC is pressed and no panel is open
-    //--------------------------------------------------------------------------------------
 
+    SetExitKey(KEY_GRAVE); //Disable the default exit key (ESC) so that it can be used to close a panel
     //Main simulation loop
-    while (!ShouldClose && !WindowShouldClose()) { // Detect window close button or ESC key (if no panel is open)
-        void* trash;
-        
-        // 1. Mise à jour de l'état courant depuis la pile
+    while (!WindowShouldClose()) { // Detect window close button or ESC key (if no panel is open)
+        void* previous_state;
         int stack_size = generic_stack_size(&states);
+
+        // 1. Mise à jour de l'état courant depuis la pile
+        //--------------------------------------------------------------------------------------
         if (stack_size == 0) {
-            ShouldClose = true;
             break;
         }
         state = (AppState)generic_stack_peek(&states);
 
         // 2. Gestion des entrées globales (Transitions d'état)
+        //--------------------------------------------------------------------------------------
         if (IsKeyPressed(KEY_ESCAPE)) {
-            if (stack_size > 1) {
-                // Synchronisation : on ferme le panneau correspondant à l'état qu'on quitte
-                if (state == APP_EDITTING) info_panel.edit_mode = false;
-                else if (state == APP_INFO) info_panel.is_open = false;
-                else if (state == APP_ADDING) adding_panel.is_open = false;
-                else if (state == APP_PAUSED) is_paused = false;
-
-                generic_stack_pop(&states, &trash);
-                state = (AppState)generic_stack_peek(&states); // Update state after pop
-            } else ShouldClose = true;
+            if (state == APP_EDITTING) info_panel.edit_mode = false;
+            else if (state == APP_INFO) info_panel.is_open = false;
+            else if (state == APP_ADDING) adding_panel.is_open = false;
+            else if (state == APP_PAUSED) is_paused = false;
+            generic_stack_pop(&states, &previous_state);
+            state = (AppState)generic_stack_peek(&states); // Update state after pop
         } else if (IsKeyPressed(KEY_P) && state != APP_EDITTING && state != APP_ADDING) {
-            if (is_paused) {
-                if (state == APP_PAUSED) generic_stack_pop(&states, &trash);
-                is_paused = false;
-            } else {
-                generic_stack_push(&states, (void*)APP_PAUSED);
-                is_paused = true;
-            }
+            is_paused = !is_paused;
+            if (!is_paused) {
+                if (state == APP_PAUSED) generic_stack_pop(&states, &previous_state);
+            } else generic_stack_push(&states, (void*)APP_PAUSED);
         } else if ((state == APP_SIMULATION || state == APP_PAUSED || state == APP_INFO) && IsKeyPressed(KEY_N)) {
             ui_adding_panel_open(&adding_panel);
             generic_stack_push(&states, (void*)APP_ADDING);
         }
-        
-        if (IsKeyPressed(KEY_T)) {
+        if (IsKeyPressed(KEY_T) && state != APP_EDITTING && state != APP_ADDING) {
             if (state == APP_INFO && target != info_panel.selected) target = info_panel.selected;
             else target = NULL;
         }
         
         // 3. Mise à jour physique et caméra
+        //--------------------------------------------------------------------------------------
         if (state != APP_ADDING && state != APP_EDITTING)
             re_zoom_pan_fullscreen(&camera, &zoom, zoomSpeed);
-            
-        if (target) camera.target = target->pos;
+        if (target) camera.target = target->pos; // If a body is selected, the camera target follows it
 
         float timestep = dt * multiplier / target_fps * 100;
-
         if (!is_paused && state != APP_ADDING && state != APP_EDITTING) {
             ph_compute_physics(&bodies, timestep, total_time, trail_length);
             total_time += timestep;
@@ -148,48 +139,51 @@ int main(void) {
             
             if (IsKeyDown(KEY_UP) && multiplier<10) {
                 multiplier += 0.05f/target_fps*60;
-                if ((int)GetTime() % 2 == 0) trail_length -= 1;
+                if ((int)GetTime() % 2 == 0) trail_length -= 1; //to compensate the increase of speed and keep about the same trail length
             }
             if (IsKeyDown(KEY_DOWN) && multiplier>0.05f/target_fps*60) {
                 multiplier -= 0.05f/target_fps*60;
-                if ((int)GetTime() % 2 == 0) trail_length += 1;
+                if ((int)GetTime() % 2 == 0) trail_length += 1; //to compensate the decrease of speed and keep about the same trail length
             }
             if (IsKeyPressed(KEY_R)) multiplier = 1.0f;
         }
 
         // 4. Détection du clic sur un corps
-        bool was_info_open = info_panel.is_open;
-        ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open);
-        if (!was_info_open && info_panel.is_open) generic_stack_push(&states, (void*)APP_INFO);
+        //--------------------------------------------------------------------------------------
 
         // 5. Rendu
+        //--------------------------------------------------------------------------------------
+        //Text
+        if (IsKeyPressed(KEY_F3)) text_hidden = !text_hidden;
+        if (!text_hidden) re_draw_text(&bodies, p0, E0, total_time, multiplier, timestep, trail_length, state);
+
+        // Drawing
         BeginDrawing();
             ClearBackground(BLACK);
             BeginMode2D(camera);
                 re_draw2D_elts(&bodies, camera);
             EndMode2D();
-
-            if (IsKeyPressed(KEY_F3)) text_hidden = !text_hidden;
-            if (!text_hidden) re_draw_text(&bodies, p0, E0, total_time, multiplier, timestep, trail_length, state);
-
+            bool was_info_open = info_panel.is_open;
+            ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open);
+            if (!was_info_open && info_panel.is_open) generic_stack_push(&states, (void*)APP_INFO);
             // Mise à jour et dessin des panels
             // bool info_was_editing = info_panel.edit_mode;
             ui_info_panel_update_and_draw(&info_panel, &bodies, &target, trail_length, state);
             ui_adding_panel_update_and_draw(&adding_panel, &bodies);
-
-            // 6. Synchronisation réactive (si le panel a été fermé via un bouton interne)
-            state = (AppState)generic_stack_peek(&states);
-            
-            if (state == APP_EDITTING && !info_panel.edit_mode) {
-                generic_stack_pop(&states, &trash);
-            } else if (state == APP_INFO && !info_panel.is_open) {
-                generic_stack_pop(&states, &trash);
-            } else if (state == APP_ADDING && !adding_panel.is_open) {
-                generic_stack_pop(&states, &trash);
-            } else if (info_panel.edit_mode && state == APP_INFO) {
-                generic_stack_push(&states, (void*)APP_EDITTING);
-            }
         EndDrawing();
+
+        // 6. Synchronisation réactive (si le panel a été fermé via un bouton interne)
+        state = (AppState)generic_stack_peek(&states);
+        
+        if (state == APP_EDITTING && !info_panel.edit_mode) {
+            generic_stack_pop(&states, &previous_state);
+        } else if (state == APP_INFO && !info_panel.is_open) {
+            generic_stack_pop(&states, &previous_state);
+        } else if (state == APP_ADDING && !adding_panel.is_open) {
+            generic_stack_pop(&states, &previous_state);
+        } else if (info_panel.edit_mode && state == APP_INFO) {
+            generic_stack_push(&states, (void*)APP_EDITTING);
+        }        
     }
 
     // De-Initialization
