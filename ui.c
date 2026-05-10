@@ -545,7 +545,7 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodi
             void* data;
             while (elem != NULL) {
                 if ((body_t*)generic_list_data(elem) == b) {
-                    if (prev!=NULL) ds_trail_destroy((body_t*)generic_list_data(prev));
+                    if (prev!=NULL) ds_trail_destroy((body_t*)generic_list_data(elem));
                     else ds_trail_destroy((body_t*)generic_list_data(generic_list_head(bodies_list)));
                     generic_list_rem_next(bodies_list, prev, &data);
                        /* Bodies dynamically allocated (added thanks to the adding panel)
@@ -557,7 +557,7 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodi
                         panel->is_open  = false;
                         panel->selected = NULL;
                     }
-                    if(b == *target) *target = NULL;
+                    if(b == *target) *target = panel->selected;
                     return true;
                 }
                 prev = elem;
