@@ -1,7 +1,7 @@
 #include "rendering.h"
 
 //Draws the trail of a celestial body.
-void re_draw_trail_body(body_t* pbody) {
+void re_draw_trail_body(body_t* pbody, float extrapolation_time) {
     generic_queue_t queue = pbody->trail;
     int size = generic_queue_size(&queue);
     if (size>=2) {
@@ -11,14 +11,18 @@ void re_draw_trail_body(body_t* pbody) {
             Vector2* bj = (Vector2*)generic_list_data(generic_list_next(current));
             DrawLineV(*bi,*bj,pbody->color);
         }
+        // Relier le dernier point de la traînée à la position extrapolée actuelle
+        Vector2* last_pos = (Vector2*)generic_list_data(generic_list_tail(&queue));
+        Vector2 extrapolated_pos = { pbody->pos.x + pbody->vel.x * extrapolation_time, pbody->pos.y + pbody->vel.y * extrapolation_time };
+        DrawLineV(*last_pos, extrapolated_pos, pbody->color);
     }
 }
 
 //Draws the trails of all celestial bodies.
-void re_draw_trail(generic_list_t* pbodies) {
+void re_draw_trail(generic_list_t* pbodies, float extrapolation_time) {
     for (generic_list_elmt_t* current = generic_list_head(pbodies); current != NULL; current = generic_list_next(current)) {
         body_t* bcurrent = (body_t*)generic_list_data(current);
-        if (bcurrent->trail_length>1) re_draw_trail_body(bcurrent);
+        if (bcurrent->trail_length>1) re_draw_trail_body(bcurrent, extrapolation_time);
     }
 }
 
@@ -61,7 +65,7 @@ void re_draw_line(const char* text, TextCursor* cursor, Color color) {
 }
 
 //Draws all the text on the screen.
-void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, float multiplier, float timestep, int trail_length, generic_stack_t* states, body_t* target,ui_info_panel_t* info_panel) {
+void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, float multiplier, float PHYSICS_STEP, int trail_length, generic_stack_t* states, body_t* target,ui_info_panel_t* info_panel) {
     //Initialisation
     TextCursor cursor = {10,10,25};
     void* trash;
@@ -76,10 +80,9 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     //Bloc 2 : main dynamic info
     col = LIGHTGRAY;
     re_draw_line(TextFormat("Total time: %.0f days", total_time/86400.0f),&cursor,col);
-    re_draw_line(TextFormat("Multiplier = %.2f", multiplier),&cursor,col);
-    re_draw_line(TextFormat("FPS: %i", GetFPS()),&cursor,col);
-    re_draw_line(TextFormat("Simulation step : %.2f day(s)", timestep/86400.0f),&cursor,col);
-    re_draw_line(TextFormat("Time scale : %.2f day(s)/s", timestep/86400.0f*GetFPS()),&cursor,col);
+    re_draw_line(TextFormat("Multiplier = %.0f days/s", multiplier),&cursor,col);
+    if (state!=APP_PAUSED) re_draw_line(TextFormat("FPS: %i", GetFPS()),&cursor,col);
+    re_draw_line(TextFormat("Computing step : %.2f hours", PHYSICS_STEP/3600.0f),&cursor,col);
     re_draw_line(TextFormat("Trail length : %d", trail_length),&cursor,col);
 
     //Bloc 3 : Dynamic debugging info
@@ -142,19 +145,23 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     }
 }
 
-void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera) {
+void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera, float extrapolation_time) {
     generic_list_elmt_t* elem = generic_list_head(pbodies);
     for (; elem != NULL; elem = generic_list_next(elem)) {
         body_t* b = (body_t*)generic_list_data(elem);
-        re_draw_trail_body(b);
+        
+        // Calcul de la position visuelle fluide
+        Vector2 renderPos = { b->pos.x + b->vel.x * extrapolation_time, b->pos.y + b->vel.y * extrapolation_time };
+        
+        re_draw_trail_body(b, extrapolation_time);
         // if (strcmp(b->name,"Earth")==0 || strcmp(b->name,"Mercury")==0 || strcmp(b->name,"Mars")==0 || strcmp(b->name,"Venus")==0) {
         if (b->radius<1e7) {
-            DrawCircleV(b->pos, 1100*b->radius, b->color);
+            DrawCircleV(renderPos, 1100*b->radius, b->color);
         } else {
-            DrawCircleV(b->pos, 55 * b->radius, b->color);
+            DrawCircleV(renderPos, 55 * b->radius, b->color);
             DrawText(b->name,
-                (int)GetWorldToScreen2D(b->pos, camera).x,
-                (int)GetWorldToScreen2D(b->pos, camera).y - 15,
+                (int)GetWorldToScreen2D(renderPos, camera).x,
+                (int)GetWorldToScreen2D(renderPos, camera).y - 15,
                 14,
                 WHITE);
         }

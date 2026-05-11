@@ -124,7 +124,7 @@ void ph_compute_accelerations(generic_list_t* pbodies) {
     // printf("Number of interactions : %d\n", cpt);
 }
 
-void ph_compute_physics(generic_list_t* pbodies, float dt, float total_time, int trail_length) {
+void ph_compute_physics(generic_list_t* pbodies, float dt, bool update_trail, int trail_length) {
     int n = generic_list_size(pbodies);
     double ax[n], ay[n];
 
@@ -145,24 +145,6 @@ void ph_compute_physics(generic_list_t* pbodies, float dt, float total_time, int
         body_t* bcurrent = (body_t*)generic_list_data(current);
         bcurrent->pos.x += bcurrent->vel.x * dt + 0.5f * bcurrent->acc.x * dt*dt;
         bcurrent->pos.y += bcurrent->vel.y * dt + 0.5f * bcurrent->acc.y * dt*dt;
-
-        // Update trail
-        int length = trail_length;
-        if (bcurrent->trail_state==TRAIL_CUSTOM) length = bcurrent->trail_length;
-        else if (bcurrent->trail_state==TRAIL_NO) continue;
-        if((generic_queue_size(&(bcurrent->trail)) >= length)) {
-            while (length >0 && generic_queue_size(&(bcurrent->trail)) >= length) {
-                void* old_pos;
-                generic_queue_dequeue(&(bcurrent->trail), &old_pos);
-                free(old_pos);  // Free the old allocated position
-            }
-        // } else if ((int)total_time/86400%5==0) {
-        } 
-        if (generic_queue_size(&(bcurrent->trail)) <= length) {
-            Vector2* trail_pos = malloc(sizeof(Vector2));
-            *trail_pos = bcurrent->pos;
-            generic_queue_enqueue(&(bcurrent->trail), trail_pos);
-        }
     }
 
     // acc(t+dt)
@@ -174,7 +156,33 @@ void ph_compute_physics(generic_list_t* pbodies, float dt, float total_time, int
         body_t* bcurrent = (body_t*)generic_list_data(current);
         bcurrent->vel.x += 0.5f * (ax[i] + bcurrent->acc.x) * dt;
         bcurrent->vel.y += 0.5f * (ay[i] + bcurrent->acc.y) * dt;
+
+        // Optimisation : on met à jour la traînée ici pour éviter un nouveau parcours de liste
+        if (update_trail) {
+            ph_update_trail(bcurrent, trail_length);
+        }
     }
+}
+
+void ph_update_trail(body_t* bcurrent, int trail_length) {
+    int length = trail_length;
+    if (bcurrent->trail_state == TRAIL_CUSTOM) length = bcurrent->trail_length;
+    else if (bcurrent->trail_state == TRAIL_NO) return;
+    // Gestion de la taille de la file
+    while (generic_queue_size(&(bcurrent->trail)) >= length && length > 0) {
+        void* old_pos;
+        generic_queue_dequeue(&(bcurrent->trail), &old_pos);
+        free(old_pos);
+    }
+    // Ajout de la position actuelle
+    if (length > 0) {
+        Vector2* trail_pos = malloc(sizeof(Vector2));
+        if (trail_pos) {
+            *trail_pos = bcurrent->pos;
+            generic_queue_enqueue(&(bcurrent->trail), trail_pos);
+        }
+    }
+
 }
 
 Vector2 ph_momentum(generic_list_t* pbodies) {

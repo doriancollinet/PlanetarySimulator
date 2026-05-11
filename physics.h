@@ -34,9 +34,18 @@ void ph_compute_accelerations(generic_list_t* pbodies);
  * 
  * @param pbodies is a pointer towards the list of bodies.
  * @param dt is the time step of the simulation.
- * @param total_time is the total elapsed time.
+ * @param update_trail if true, the trail of each body will be updated.
+ * @param trail_length default trail length if not custom.
  */
-void ph_compute_physics(generic_list_t* pbodies, float dt, float total_time, int trail_length);
+void ph_compute_physics(generic_list_t* pbodies, float dt, bool update_trail, int trail_length);
+
+/**
+ * @brief Updates the trail the condidered body.
+ * 
+ * @param bcurrent is the considered body.
+ * @param trail_length Default trail length.
+ */
+void ph_update_trail(body_t* bcurrent, int trail_length);
 
 /**
  * @brief Calculate the total momentum (quantité de mouvement) of a list of bodies.

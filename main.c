@@ -68,14 +68,15 @@ int main(void) {
     camera.offset = (Vector2){ GetScreenWidth()/2.0f, GetScreenHeight()/2.0f };
 
     //Time parameters
-    float multiplier = 1.0f; // multiplier for the time step (for faster or slower simulation) (temporary solution)
+    int target_fps = 144; 
     // int target_fps = GetMonitorRefreshRate(GetCurrentMonitor()); // Get the monitor refresh rate to set the target FPS of the simulation
-    int target_fps = 144; // Set the target FPS to 60 (temporary solution, because GetMonitorRefreshRate doesn't work on linux for some reason)
-    // printf("Target FPS: %d\n", GetMonitorRefreshRate(GetCurrentMonitor()));
-    float dt=86400.0f; // timestep of the simulation in seconds (1 day) 
-    SetTargetFPS(target_fps); // Set our simulation to run at 60 frames-per-second4
+    SetTargetFPS(target_fps); // Set our simulation to try run at defined frames-per-second4
     float total_time = 0.0f; // variable to keep track of the simulation total time in seconds
-    bool text_hidden = false; // Used to hide/show the text with H key
+    float multiplier = 100.0f; //Number of days simulated every second (real second)
+    float physics_accumulator = 0.0f; //Used to decide the simulation speed with a fixed computing step. It stores time for several steps in one frame.
+    float trail_accumulator = 0.0f; //Used to manage the trail independently of the speed. It stores time.
+    const float PHYSICS_STEP = 8640.0f; // Calculation FIXED time step for the integration method
+    const float TRAIL_STEP = 86400.0f;  // One dot of trail is kept from the calculation every "day".
 
     //Other simulation parameters/data
     Vector2 p0 = ph_momentum(&bodies);
@@ -87,11 +88,12 @@ int main(void) {
     int stack_size;
     generic_stack_init(&states, NULL, NULL, NULL);
     generic_stack_push(&states, (void*)state);
-
+    bool text_hidden = false; // Used to hide/show the text with H key
+    
     SetExitKey(KEY_GRAVE); //Disable the default exit key (ESC) so that it can be used to close a panel
     //Main simulation loop
     while (!WindowShouldClose()) { // Detect window close button or ESC key (if no panel is open)
-        // 1. Gestion des états
+        // 1. Handling of states
         //--------------------------------------------------------------------------------------
         //Update current state from the stack
         stack_size = generic_stack_size(&states);
@@ -126,36 +128,43 @@ int main(void) {
             re_zoom_pan_fullscreen(&camera, &zoom, zoomSpeed);
         if (target) camera.target = target->pos; // If a body is selected, the camera target follows it
 
-        float timestep = dt * multiplier / target_fps * 100;
         if (!ds_is_paused(&states, &previous_state, false, APP_PAUSED) && state != APP_ADDING && state != APP_EDITTING) {
-            ph_compute_physics(&bodies, timestep, total_time, trail_length);
-            total_time += timestep;
+            physics_accumulator += GetFrameTime() * multiplier * 86400.0f; //total time that has to be computed for this frame ("+" rather than "=" so futures frames can compensate)
+            // Physics with a fixed timestep
+            while (physics_accumulator >= PHYSICS_STEP) { //if true, a step has to be computed
+                
+                // On vérifie si ce pas de physique doit aussi déclencher un point de traînée
+                bool do_trail = false;
+                trail_accumulator += PHYSICS_STEP; //this line is quite surprising ! we want to count the elapsed time just like for total_time
+                if (trail_accumulator >= TRAIL_STEP) { //true if more than TRAIL_STEP elapsed since the last dot -> time for the next one
+                    do_trail = true;
+                    trail_accumulator -= TRAIL_STEP; //logically, we cut the time we decided to elapse between two dots
+                }
 
-            if (IsKeyDown(KEY_RIGHT)) trail_length += 1;
-            if (IsKeyDown(KEY_LEFT) && trail_length > 0) trail_length -= 1;
-            
-            if (IsKeyDown(KEY_UP) && multiplier<10) {
-                multiplier += 0.05f/target_fps*60;
-                if ((int)GetTime() % 2 == 0) trail_length -= 1; //to compensate the increase of speed and keep about the same trail length
+                ph_compute_physics(&bodies, PHYSICS_STEP, do_trail, trail_length);
+                physics_accumulator -= PHYSICS_STEP; 
+                total_time += PHYSICS_STEP;
             }
-            if (IsKeyDown(KEY_DOWN) && multiplier>0.05f/target_fps*60) {
-                multiplier -= 0.05f/target_fps*60;
-                if ((int)GetTime() % 2 == 0) trail_length += 1; //to compensate the decrease of speed and keep about the same trail length
-            }
-            if (IsKeyPressed(KEY_R)) multiplier = 1.0f;
+
+            // Simulation speed & trails control
+            if (IsKeyDown(KEY_RIGHT)) trail_length++;
+            if (IsKeyDown(KEY_LEFT) && trail_length > 0) trail_length--;
+            if (IsKeyDown(KEY_UP))   multiplier += 70.0f * GetFrameTime();
+            if (IsKeyDown(KEY_DOWN) && multiplier > 0) multiplier -= 70.0f * GetFrameTime();
+            if (IsKeyPressed(KEY_R)) multiplier = 100.0f;
         }
 
         // 3. Rendering
         //--------------------------------------------------------------------------------------
         //Text
         if (IsKeyPressed(KEY_F3)) text_hidden = !text_hidden;
-        if (!text_hidden) re_draw_text(&bodies, p0, E0, total_time, multiplier, timestep, trail_length, &states, target, &info_panel);
+        if (!text_hidden) re_draw_text(&bodies, p0, E0, total_time, multiplier, PHYSICS_STEP, trail_length, &states, target, &info_panel);
 
         // Drawing
         BeginDrawing();
             ClearBackground(BLACK);
             BeginMode2D(camera);
-                re_draw2D_elts(&bodies, camera);
+                re_draw2D_elts(&bodies, camera, physics_accumulator);
             EndMode2D();
 
             ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open, &states, target);

@@ -32,15 +32,16 @@ typedef struct {
  * @brief Draws the trail of a celestial body.
  * 
  * @param pbody Pointer to the body for which to draw the trail.
+ * @param extrapolation_time Time to extrapolate current position.
  */
-void re_draw_trail_body(body_t* pbody);
+void re_draw_trail_body(body_t* pbody, float extrapolation_time);
 
 /**
  * @brief Draws the trails of all celestial bodies.
  * 
  * @param pbodies Pointer to the list of bodies for which to draw trails.
  */
-void re_draw_trail(generic_list_t* pbodies);
+void re_draw_trail(generic_list_t* pbodies, float extrapolation_time);
 
 /**
  * @brief Prints the trail of a celestial body to the console (for debugging purposes).
@@ -80,15 +81,16 @@ void re_draw_line(const char* text, TextCursor* cursor, Color color);
  * @param states Pointer to the stack of application states.
  * @param target Pointer to the currently targeted body.
  */
-void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, float multiplier, float timestep, int trail_length, generic_stack_t* states, body_t* target,ui_info_panel_t* info_panel);
+void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, float multiplier, float PHYSICS_STEP, int trail_length, generic_stack_t* states, body_t* target,ui_info_panel_t* info_panel);
 
 /**
  * @brief Draws all 2D elements of the simulation (bodies and trails).
  * 
  * @param pbodies Pointer to the list of bodies.
  * @param camera The camera (from raylib) used for drawing.
+ * @param extrapolation_time Time to extrapolate current position.
  */
-void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera);
+void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera, float extrapolation_time);
 
 void re_zoom_pan_fullscreen(Camera2D* camera, float* zoom, float zoomSpeed);
 
