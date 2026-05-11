@@ -75,7 +75,7 @@ int main(void) {
     float multiplier = 100.0f; //Number of days simulated every second (real second)
     float physics_accumulator = 0.0f; //Used to decide the simulation speed with a fixed computing step. It stores time for several steps in one frame.
     float trail_accumulator = 0.0f; //Used to manage the trail independently of the speed. It stores time.
-    const float PHYSICS_STEP = 8640.0f; // Calculation FIXED time step for the integration method
+    float PHYSICS_STEP = 8640.0f; // Calculation FIXED time step for the integration method
     const float TRAIL_STEP = 3.0*86400.0f;  // One dot of trail is kept from the calculation every "day".
 
     //Other simulation parameters/data
@@ -130,27 +130,26 @@ int main(void) {
 
         if (!ds_is_paused(&states, &previous_state, false, APP_PAUSED) && state != APP_ADDING && state != APP_EDITTING) {
             physics_accumulator += GetFrameTime() * multiplier * 86400.0f; //total time that has to be computed for this frame ("+" rather than "=" so futures frames can compensate)
-            // Physics with a fixed timestep
-            while (physics_accumulator >= PHYSICS_STEP) { //if true, a step has to be computed
-                
-                // On vérifie si ce pas de physique doit aussi déclencher un point de traînée
-                bool do_trail = false;
+            
+            float current_step = (multiplier >= 0) ? PHYSICS_STEP : -PHYSICS_STEP; //needed to allow negative timesteps (go back in time)
+            while (fabsf(physics_accumulator) >= PHYSICS_STEP) { 
+                bool do_trail = false; //do this computing step has to be added to the trail ?
                 trail_accumulator += PHYSICS_STEP; //this line is quite surprising ! we want to count the elapsed time just like for total_time
                 if (trail_accumulator >= TRAIL_STEP) { //true if more than TRAIL_STEP elapsed since the last dot -> time for the next one
                     do_trail = true;
                     trail_accumulator -= TRAIL_STEP; //logically, we cut the time we decided to elapse between two dots
                 }
-
-                ph_compute_physics(&bodies, PHYSICS_STEP, do_trail, trail_length);
-                physics_accumulator -= PHYSICS_STEP; 
-                total_time += PHYSICS_STEP;
+                
+                ph_compute_physics(&bodies, current_step, do_trail, trail_length);
+                physics_accumulator -= current_step;
+                total_time += current_step;
             }
 
             // Simulation speed & trails control
             if (IsKeyDown(KEY_RIGHT)) trail_length++;
             if (IsKeyDown(KEY_LEFT) && trail_length > 0) trail_length--;
             if (IsKeyDown(KEY_UP))   multiplier += 70.0f * GetFrameTime();
-            if (IsKeyDown(KEY_DOWN) && multiplier > 0) multiplier -= 70.0f * GetFrameTime();
+            if (IsKeyDown(KEY_DOWN) ) multiplier -= 70.0f * GetFrameTime();
             if (IsKeyPressed(KEY_R)) multiplier = 100.0f;
         }
 
