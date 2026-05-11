@@ -127,17 +127,18 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
         }
 
         // Autres contrôles de simulation
-        re_draw_line("- P : pause/resume", &cursor, col);
         re_draw_line("- N : add a celestial body", &cursor, col);
         re_draw_line("- Click a body : show info panel", &cursor, col);
         re_draw_line("- Mouse wheel : zoom in/out", &cursor, col);
         if (target == NULL) re_draw_line("- Right click + drag : pan", &cursor, col);
 
+        cursor.y+=cursor.fontSize*3/2;
         if (!is_paused) {
+            re_draw_line("- P : pause", &cursor, col);
             re_draw_line("- UP/DOWN : set speed", &cursor, col);
-            re_draw_line("- ->/<- settrail length", &cursor, col);
+            re_draw_line("- ->/<- set trail length", &cursor, col);
             re_draw_line("- R : reset speed", &cursor, col);
-        }
+        } else re_draw_line("- P : resume", &cursor, col);
     }
 }
 

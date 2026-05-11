@@ -101,7 +101,7 @@ int main(void) {
         state = (AppState)generic_stack_peek(&states);
 
         //Handling of transition inputs
-        if (IsKeyPressed(KEY_ESCAPE)) {
+        if (IsKeyPressed(KEY_ESCAPE)) { //ESCAPE IS MANADGED HERE. ADD NEW PANELS IF NECESSARY
             if (generic_stack_size(&states) > 1) {
                 if (state == APP_EDITTING) info_panel.edit_mode = false;
                 else if (state == APP_INFO) info_panel.is_open = false;
@@ -158,7 +158,7 @@ int main(void) {
                 re_draw2D_elts(&bodies, camera);
             EndMode2D();
 
-            ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open, &states);
+            ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open, &states, target);
 
             //Update & draw panels
             ui_info_panel_update_and_draw(&info_panel, &bodies, &target, trail_length, state, &states);

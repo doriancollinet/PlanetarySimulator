@@ -94,7 +94,7 @@ void ui_info_panel_init(ui_info_panel_t* panel);
  *        Must be called at each frame
  */
 void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
-                        ui_info_panel_t* info_panel, bool adding_panel_open, generic_stack_t* states);
+                        ui_info_panel_t* info_panel, bool adding_panel_open, generic_stack_t* states, body_t* target);
 
 /**
  * @brief Draw the info panel and manages interactions with it

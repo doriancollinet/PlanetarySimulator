@@ -363,7 +363,7 @@ static bool try_apply_edit(ui_info_panel_t* panel)
 // Manages interactions between the user mouse and the bodies
 
 void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
-                        ui_info_panel_t* info_panel, bool adding_panel_open, generic_stack_t* states)
+                        ui_info_panel_t* info_panel, bool adding_panel_open, generic_stack_t* states, body_t* target)
 {
     // Do not interfere when another panel is already in editon mode
     if (adding_panel_open) return;
@@ -371,12 +371,13 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
 
     Vector2 mouse = GetMousePosition();
 
-    //If KEY_I is pressed, the info panel opens on a the first body of the list
+    // If KEY_I/TAB is pressed, the info panel opens on a the first body of the list
     if ((IsKeyPressed(KEY_I) || IsKeyPressed(KEY_TAB)) && !info_panel->is_open) {
         generic_list_elmt_t* elem = generic_list_tail(bodies_list);
         if (elem != NULL) {
             info_panel->is_open      = true;
-            info_panel->selected     = (body_t*)generic_list_data(elem);
+            if (target != NULL) info_panel->selected = target;
+            else info_panel->selected = (body_t*)generic_list_data(elem);
             info_panel->edit_mode    = false;
             info_panel->error_msg[0] = '\0';
             generic_stack_push(states, (void*)APP_INFO);
