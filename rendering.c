@@ -89,7 +89,8 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     //Bloc 2 : main dynamic info
     col = LIGHTGRAY;
     re_draw_line(TextFormat("Total time: %.0f days", total_time/86400.0f),&cursor,col);
-    re_draw_line(TextFormat("Multiplier = %.0f days/s", multiplier),&cursor,col);
+    if (fabsf(multiplier)>10) re_draw_line(TextFormat("Multiplier = %.0f days/s", multiplier),&cursor,col);
+    else re_draw_line(TextFormat("Multiplier = %.1f days/s", multiplier),&cursor,col);
     if (state!=APP_PAUSED) re_draw_line(TextFormat("FPS: %i", GetFPS()),&cursor,col);
     re_draw_line(TextFormat("Computing step : %.2f hours", PHYSICS_STEP/3600.0f),&cursor,col);
     re_draw_line(TextFormat("Trail length : %d", trail_length),&cursor,col);

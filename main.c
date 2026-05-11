@@ -148,8 +148,8 @@ int main(void) {
             // Simulation speed & trails control
             if (IsKeyDown(KEY_RIGHT)) trail_length++;
             if (IsKeyDown(KEY_LEFT) && trail_length > 0) trail_length--;
-            if (IsKeyDown(KEY_UP))   multiplier += 70.0f * GetFrameTime();
-            if (IsKeyDown(KEY_DOWN) ) multiplier -= 70.0f * GetFrameTime();
+            if (IsKeyDown(KEY_UP))   multiplier += GetFrameTime() * 3* (1 + pow((fabsf(multiplier)),0.6));
+            if (IsKeyDown(KEY_DOWN) ) multiplier -= GetFrameTime() * 3* (1 + pow(fabsf(multiplier),0.6));
             if (IsKeyPressed(KEY_R)) multiplier = 100.0f;
         }
 
