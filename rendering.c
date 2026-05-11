@@ -5,15 +5,24 @@ void re_draw_trail_body(body_t* pbody, float extrapolation_time) {
     generic_queue_t queue = pbody->trail;
     int size = generic_queue_size(&queue);
     if (size>=2) {
+        int i = 0;
         generic_list_elmt_t* current = generic_list_head(&queue);
         for(;generic_list_next(current)!=NULL;current=generic_list_next(current)) {
             Vector2* bi = (Vector2*)generic_list_data(current);
             Vector2* bj = (Vector2*)generic_list_data(generic_list_next(current));
-            DrawLineV(*bi,*bj,pbody->color);
+            
+            // Effet "Fade away" : les points les plus anciens (index faible) sont plus transparents
+            float alpha = (float)i / (float)size;
+            DrawLineV(*bi, *bj, Fade(pbody->color, alpha));
+            // DrawLineV(*bi, *bj, pbody->color);
+            i++;
         }
-        // Relier le dernier point de la traînée à la position extrapolée actuelle
+        // Link last point with the new extrapolated position
         Vector2* last_pos = (Vector2*)generic_list_data(generic_list_tail(&queue));
-        Vector2 extrapolated_pos = { pbody->pos.x + pbody->vel.x * extrapolation_time, pbody->pos.y + pbody->vel.y * extrapolation_time };
+        float t = extrapolation_time;
+        //  quadratic extrapolation
+        Vector2 extrapolated_pos = { pbody->pos.x + pbody->vel.x * t + 0.5f * pbody->acc.x * t * t, 
+                                     pbody->pos.y + pbody->vel.y * t + 0.5f * pbody->acc.y * t * t };
         DrawLineV(*last_pos, extrapolated_pos, pbody->color);
     }
 }
@@ -96,7 +105,6 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     col = GRAY;
     cursor.y+=cursor.fontSize*3/2;
     re_draw_line("Controls:",&cursor,col);
-    // Contrôles globaux / système affichés en fin de liste
     if (state != APP_ADDING && state != APP_EDITTING) {
         re_draw_line("- F5 : toggle fullscreen", &cursor, col);
         re_draw_line("- F3 : hide/show text", &cursor, col);
@@ -150,8 +158,10 @@ void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera, float extrapolatio
     for (; elem != NULL; elem = generic_list_next(elem)) {
         body_t* b = (body_t*)generic_list_data(elem);
         
-        // Calcul de la position visuelle fluide
-        Vector2 renderPos = { b->pos.x + b->vel.x * extrapolation_time, b->pos.y + b->vel.y * extrapolation_time };
+        // quadratique extrapolation
+        float t = extrapolation_time;
+        Vector2 renderPos = { b->pos.x + b->vel.x * t + 0.5f * b->acc.x * t * t, 
+                              b->pos.y + b->vel.y * t + 0.5f * b->acc.y * t * t };
         
         re_draw_trail_body(b, extrapolation_time);
         // if (strcmp(b->name,"Earth")==0 || strcmp(b->name,"Mercury")==0 || strcmp(b->name,"Mars")==0 || strcmp(b->name,"Venus")==0) {

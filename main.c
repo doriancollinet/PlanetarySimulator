@@ -76,12 +76,12 @@ int main(void) {
     float physics_accumulator = 0.0f; //Used to decide the simulation speed with a fixed computing step. It stores time for several steps in one frame.
     float trail_accumulator = 0.0f; //Used to manage the trail independently of the speed. It stores time.
     const float PHYSICS_STEP = 8640.0f; // Calculation FIXED time step for the integration method
-    const float TRAIL_STEP = 86400.0f;  // One dot of trail is kept from the calculation every "day".
+    const float TRAIL_STEP = 3.0*86400.0f;  // One dot of trail is kept from the calculation every "day".
 
     //Other simulation parameters/data
     Vector2 p0 = ph_momentum(&bodies);
     double E0 = ph_energy(&bodies);
-    int trail_length = 300;
+    int trail_length = 145;
     AppState state = APP_SIMULATION; //designates the current state of the application
     void* previous_state; //Used as a trash because of how pop function works
     generic_stack_t states; //contains stacked states of the simulation
