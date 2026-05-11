@@ -10,6 +10,11 @@
 
 #include "raylib.h"
 #include "data_structures.h"
+#include "generic_stack.h"
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#include <math.h>
 
 #define UI_MAX_INPUT_LEN 32          // max number of characters in the adding panel
 #define UI_FIELD_COUNT 8             // amount of fields in the adding panel
@@ -74,7 +79,7 @@ void ui_adding_panel_open(ui_adding_panel_t* panel);
  * @param bodies_list is a pointer towards the list of bodies
  * @return is a boolean that returns true if the user added a new body
  */
-bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* bodies_list);
+bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* bodies_list, generic_stack_t* states);
 
 /**
  * @brief Initialize the info panel (to be called once at the start)
@@ -89,7 +94,7 @@ void ui_info_panel_init(ui_info_panel_t* panel);
  *        Must be called at each frame
  */
 void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
-                        ui_info_panel_t* info_panel, bool adding_panel_open);
+                        ui_info_panel_t* info_panel, bool adding_panel_open, generic_stack_t* states);
 
 /**
  * @brief Draw the info panel and manages interactions with it
@@ -99,6 +104,6 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
  * @param target is a pointer to pointer towards the body that is currently being targeted
  * @return true si le corps sélectionné vient d'être supprimé.
  */
-bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodies_list, body_t** target, int trail_length, AppState state);
+bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodies_list, body_t** target, int trail_length, AppState state, generic_stack_t* states);
 
 #endif

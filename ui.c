@@ -1,9 +1,4 @@
-#include <stdlib.h>
-#include <string.h>
-#include <stdio.h>
-#include <math.h>
 #include "ui.h"
-#include "data_structures.h"
 
 
 
@@ -195,8 +190,9 @@ static body_t* try_create_body(ui_adding_panel_t* panel) {
 // -----------------------------------------------------------------------
 // Main function : update + draw of the adding panel
 // -----------------------------------------------------------------------
-bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* bodies_list) {
+bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* bodies_list, generic_stack_t* states) {
     if (!panel->is_open) return false;
+    void* trash;
 
     // Dimensions of the panel (centered on the screen)
     int sw = GetScreenWidth();
@@ -262,12 +258,14 @@ bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* b
         if (new_body) {
             ds_bodies_list_append(bodies_list, new_body);
             panel->is_open = false;
+            generic_stack_pop(states, &trash);
             return true;  // body added
         }
         // otherwise error_msg is full, the panel stays open
     }
     if (cancelled) {
         panel->is_open = false;
+        generic_stack_pop(states, &trash);
     }
 
     return false;
@@ -365,7 +363,7 @@ static bool try_apply_edit(ui_info_panel_t* panel)
 // Manages interactions between the user mouse and the bodies
 
 void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
-                        ui_info_panel_t* info_panel, bool adding_panel_open)
+                        ui_info_panel_t* info_panel, bool adding_panel_open, generic_stack_t* states)
 {
     // Do not interfere when another panel is already in editon mode
     if (adding_panel_open) return;
@@ -381,6 +379,7 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
             info_panel->selected     = (body_t*)generic_list_data(elem);
             info_panel->edit_mode    = false;
             info_panel->error_msg[0] = '\0';
+            generic_stack_push(states, (void*)APP_INFO);
         }
         return;
     }
@@ -461,6 +460,7 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
             info_panel->selected     = b;
             info_panel->edit_mode    = false;
             info_panel->error_msg[0] = '\0';
+            generic_stack_push(states, (void*)APP_INFO);
         }
         break; // One body at once
     }
@@ -470,8 +470,9 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
 // -----------------------------------------------------------------------
 // Main function : update + draw of the info panel
 // -----------------------------------------------------------------------
-bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodies_list, body_t** target, int trail_length, AppState     state) {
+bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodies_list, body_t** target, int trail_length, AppState state, generic_stack_t* states) {
     if (!panel->is_open || panel->selected == NULL) return false;
+    void* trash;
 
     body_t* b  = panel->selected;
     int sw     = GetScreenWidth();
@@ -528,6 +529,7 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodi
             panel->active_field = 0;
             panel->error_msg[0] = '\0';
             fill_inputs_from_body(panel, b);
+            generic_stack_push(states, (void*)APP_EDITTING);
         }
         //Also open it if the user presses E
         if (IsKeyPressed(KEY_E) && panel->is_open && (state == APP_INFO || state == APP_PAUSED)) {
@@ -535,6 +537,7 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodi
             panel->active_field = 0;
             panel->error_msg[0] = '\0';
             fill_inputs_from_body(panel, b);
+            generic_stack_push(states, (void*)APP_EDITTING);
         }
 
         if (draw_button("Delete", px + 14, btn_y + 50, pw - 28, 40,
@@ -556,6 +559,7 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodi
                     else {
                         panel->is_open  = false;
                         panel->selected = NULL;
+                        generic_stack_pop(states, &trash);
                     }
                     if(b == *target) *target = panel->selected;
                     return true;
@@ -568,6 +572,7 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodi
         if (draw_button("Close", px + 14, btn_y + 100, pw - 28, 40,
                         (Color){55, 55, 55, 255})) {
             panel->is_open = false;
+            generic_stack_pop(states, &trash);
         }
 
         if (draw_button("Target", px + 14, btn_y + -80, pw - 28, 40, (Color){0, 100, 160, 255})) {
@@ -639,11 +644,13 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodi
             if (try_apply_edit(panel)) {
                 panel->edit_mode    = false;
                 panel->error_msg[0] = '\0';
+                generic_stack_pop(states, &trash);
             }
         }
         if (cancel) {
             panel->edit_mode    = false;
             panel->error_msg[0] = '\0';
+            generic_stack_pop(states, &trash);
         }
     }
 
