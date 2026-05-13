@@ -40,6 +40,15 @@ void ph_compute_accelerations(generic_list_t* pbodies);
 void ph_compute_physics(generic_list_t* pbodies, float dt, bool update_trail, int trail_length);
 
 /**
+ * @brief Get the extrapolated position of a body based on its current state and a time offset.
+ * 
+ * @param b Pointer to the body.
+ * @param t Time offset for extrapolation.
+ * @return Vector2 The extrapolated position.
+ */
+Vector2 ph_get_extrapolated_position(const body_t* b, float t);
+
+/**
  * @brief Updates the trail the condidered body.
  * 
  * @param bcurrent is the considered body.

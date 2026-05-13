@@ -128,7 +128,6 @@ int main(void) {
         //--------------------------------------------------------------------------------------
         if (state != APP_ADDING && state != APP_EDITTING)
             re_zoom_pan_fullscreen(&camera, &zoom, zoomSpeed);
-        if (target) camera.target = target->pos; // If a body is selected, the camera target follows it
 
         if (!ds_is_paused(&states, &previous_state, false, APP_PAUSED) && state != APP_ADDING && state != APP_EDITTING) {
             physics_accumulator += GetFrameTime() * multiplier * 86400.0f; //total time that has to be computed for this frame ("+" rather than "=" so futures frames can compensate)
@@ -161,6 +160,9 @@ int main(void) {
         if (IsKeyPressed(KEY_F3)) text_hidden = !text_hidden;
         if (!text_hidden) re_draw_text(&bodies, p0, E0, total_time, multiplier, PHYSICS_STEP, trail_length, &states, target, &info_panel);
 
+        // Update target
+        if (target) camera.target = ph_get_extrapolated_position(target, physics_accumulator);
+
         // Drawing
         BeginDrawing();
             ClearBackground(BLACK);
@@ -168,7 +170,7 @@ int main(void) {
                 re_draw2D_elts(&bodies, camera, physics_accumulator);
             EndMode2D();
 
-            ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open, &states, target);
+            ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open, &states, target, physics_accumulator);
 
             //Update & draw panels
             ui_info_panel_update_and_draw(&info_panel, &bodies, &target, trail_length, state, &states);

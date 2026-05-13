@@ -352,7 +352,7 @@ static bool try_apply_edit(ui_info_panel_t* panel)
 
 // Manages interactions between the user mouse and the bodies
 void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
-                        ui_info_panel_t* info_panel, bool adding_panel_open, generic_stack_t* states, body_t* target)
+                        ui_info_panel_t* info_panel, bool adding_panel_open, generic_stack_t* states, body_t* target, float extrapolation_time)
 {
     // Do not interfere when another panel is already in editon mode
     if (adding_panel_open) return;
@@ -424,8 +424,9 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
     for (; elem != NULL; elem = generic_list_next(elem)) {
         body_t* b = (body_t*)generic_list_data(elem);
 
+        Vector2 renderPos = ph_get_extrapolated_position(b, extrapolation_time);
         /* Position on the screen of the center of the body */
-        Vector2 screen_pos  = GetWorldToScreen2D(b->pos, camera);
+        Vector2 screen_pos  = GetWorldToScreen2D(renderPos, camera);
         /* Render radius in pixels */
         float screen_r = re_get_render_radius(camera, b) * camera.zoom;
         float   hit_r       = fmaxf(screen_r, 10.0f);

@@ -164,6 +164,13 @@ void ph_compute_physics(generic_list_t* pbodies, float dt, bool update_trail, in
     }
 }
 
+Vector2 ph_get_extrapolated_position(const body_t* b, float t) {
+    return (Vector2){
+        b->pos.x + b->vel.x * t + 0.5f * b->acc.x * t * t,
+        b->pos.y + b->vel.y * t + 0.5f * b->acc.y * t * t
+    };
+}
+
 void ph_update_trail(body_t* bcurrent, int trail_length) {
     int length = trail_length;
     if (bcurrent->trail_state == TRAIL_CUSTOM) length = bcurrent->trail_length;

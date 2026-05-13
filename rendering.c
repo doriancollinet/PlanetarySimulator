@@ -20,9 +20,7 @@ void re_draw_trail_body(body_t* pbody, float extrapolation_time) {
         // Link last point with the new extrapolated position
         Vector2* last_pos = (Vector2*)generic_list_data(generic_list_tail(&queue));
         float t = extrapolation_time;
-        //  quadratic extrapolation
-        Vector2 extrapolated_pos = { pbody->pos.x + pbody->vel.x * t + 0.5f * pbody->acc.x * t * t, 
-                                     pbody->pos.y + pbody->vel.y * t + 0.5f * pbody->acc.y * t * t };
+        Vector2 extrapolated_pos = ph_get_extrapolated_position(pbody, t);
         DrawLineV(*last_pos, extrapolated_pos, pbody->color);
     }
 }
@@ -154,31 +152,6 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     }
 }
 
-void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera, float extrapolation_time) {
-    generic_list_elmt_t* elem = generic_list_head(pbodies);
-    for (; elem != NULL; elem = generic_list_next(elem)) {
-        body_t* b = (body_t*)generic_list_data(elem);
-        
-        // quadratique extrapolation
-        float t = extrapolation_time;
-        Vector2 renderPos = { b->pos.x + b->vel.x * t + 0.5f * b->acc.x * t * t, 
-                              b->pos.y + b->vel.y * t + 0.5f * b->acc.y * t * t };
-        
-        re_draw_trail_body(b, extrapolation_time);
-
-        float renderRadius = re_get_render_radius(camera, b);
-        DrawCircleV(renderPos, renderRadius, b->color);
-
-        // Display the name if the body is large enough on screen or is a primary star
-        float screenRadius = renderRadius * camera.zoom;
-        if (screenRadius > 15.0f || b->radius > 5e8) {
-            Vector2 screenPos = GetWorldToScreen2D(renderPos, camera);
-            int fontSize = 10;
-            DrawText(b->name, (int)screenPos.x - MeasureText(b->name, fontSize)/2, (int)screenPos.y + (int)screenRadius + 4, fontSize, Fade(WHITE, 0.7f));
-        }
-    }
-}
-
 float re_get_render_radius(Camera2D camera, body_t* b) {
     float minVisiblePixels = 1.5f; 
     float hierarchyExaggeration = powf(b->radius, 0.4f) * 0.006f;
@@ -190,6 +163,20 @@ float re_get_render_radius(Camera2D camera, body_t* b) {
     if (targetPixels < 1.0f) targetPixels = 1.0f;
 
     return fmaxf(b->radius, targetPixels / camera.zoom);
+}
+
+void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera, float extrapolation_time) {
+    generic_list_elmt_t* elem = generic_list_head(pbodies);
+    for (; elem != NULL; elem = generic_list_next(elem)) {
+        body_t* b = (body_t*)generic_list_data(elem);
+        
+        Vector2 renderPos = ph_get_extrapolated_position(b, extrapolation_time);
+        
+        re_draw_trail_body(b, extrapolation_time);
+
+        float renderRadius = re_get_render_radius(camera, b);
+        DrawCircleV(renderPos, renderRadius, b->color);
+    }
 }
 
 void re_zoom_pan_fullscreen(Camera2D* camera, float *zoom, float zoomSpeed) {
