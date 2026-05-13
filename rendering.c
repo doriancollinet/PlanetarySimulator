@@ -165,18 +165,31 @@ void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera, float extrapolatio
                               b->pos.y + b->vel.y * t + 0.5f * b->acc.y * t * t };
         
         re_draw_trail_body(b, extrapolation_time);
-        // if (strcmp(b->name,"Earth")==0 || strcmp(b->name,"Mercury")==0 || strcmp(b->name,"Mars")==0 || strcmp(b->name,"Venus")==0) {
-        if (b->radius<1e7) {
-            DrawCircleV(renderPos, 1100*b->radius, b->color);
-        } else {
-            DrawCircleV(renderPos, 55 * b->radius, b->color);
-            DrawText(b->name,
-                (int)GetWorldToScreen2D(renderPos, camera).x,
-                (int)GetWorldToScreen2D(renderPos, camera).y - 15,
-                14,
-                WHITE);
+
+        float renderRadius = re_get_render_radius(camera, b);
+        DrawCircleV(renderPos, renderRadius, b->color);
+
+        // Display the name if the body is large enough on screen or is a primary star
+        float screenRadius = renderRadius * camera.zoom;
+        if (screenRadius > 15.0f || b->radius > 5e8) {
+            Vector2 screenPos = GetWorldToScreen2D(renderPos, camera);
+            int fontSize = 10;
+            DrawText(b->name, (int)screenPos.x - MeasureText(b->name, fontSize)/2, (int)screenPos.y + (int)screenRadius + 4, fontSize, Fade(WHITE, 0.7f));
         }
     }
+}
+
+float re_get_render_radius(Camera2D camera, body_t* b) {
+    float minVisiblePixels = 1.5f; 
+    float hierarchyExaggeration = powf(b->radius, 0.4f) * 0.006f;
+    
+    float dezoomWeight = camera.zoom / 1e-9f; 
+    if (dezoomWeight > 1.0f) dezoomWeight = 1.0f; 
+    
+    float targetPixels = minVisiblePixels + (hierarchyExaggeration * dezoomWeight);
+    if (targetPixels < 1.0f) targetPixels = 1.0f;
+
+    return fmaxf(b->radius, targetPixels / camera.zoom);
 }
 
 void re_zoom_pan_fullscreen(Camera2D* camera, float *zoom, float zoomSpeed) {

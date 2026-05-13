@@ -92,6 +92,14 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
  */
 void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera, float extrapolation_time);
 
+/**
+ * @brief Calculates the render radius of a body in world space (meters) based on zoom.
+ * @param camera The camera (for zoom level).
+ * @param b The body to calculate the radius for.
+ * @return The visual radius in meters.
+ */
+float re_get_render_radius(Camera2D camera, body_t* b);
+
 void re_zoom_pan_fullscreen(Camera2D* camera, float* zoom, float zoomSpeed);
 
 #endif

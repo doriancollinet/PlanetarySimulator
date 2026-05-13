@@ -1,4 +1,5 @@
 #include "ui.h"
+#include "rendering.h"
 
 
 
@@ -31,17 +32,6 @@ static const int COLOR_TABLE_SIZE = 8;
 /* ======================================================================
    HELP FUNCTIONS
    ====================================================================== */
-
-static float get_render_radius(const body_t* b)
-{
-    // if (strcmp(b->name, "Earth")   == 0 ||
-    //     strcmp(b->name, "Mercury") == 0 ||
-    //     strcmp(b->name, "Mars")    == 0 ||
-    //     strcmp(b->name, "Venus")   == 0)
-    if (b->radius < 1e7)
-        return 1100.0f * b->radius;
-    return 55.0f * b->radius;
-}
 
 static bool colors_equals(Color c1, Color c2) {
     if (c1.r==c2.r && c1.g==c2.g && c1.b == c2.b) {
@@ -361,7 +351,6 @@ static bool try_apply_edit(ui_info_panel_t* panel)
 }
 
 // Manages interactions between the user mouse and the bodies
-
 void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
                         ui_info_panel_t* info_panel, bool adding_panel_open, generic_stack_t* states, body_t* target)
 {
@@ -437,8 +426,8 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
 
         /* Position on the screen of the center of the body */
         Vector2 screen_pos  = GetWorldToScreen2D(b->pos, camera);
-        /* Render radius converted in pixels */
-        float   screen_r    = get_render_radius(b) * camera.zoom;
+        /* Render radius in pixels */
+        float screen_r = re_get_render_radius(camera, b) * camera.zoom;
         float   hit_r       = fmaxf(screen_r, 10.0f);
 
         if (!CheckCollisionPointCircle(mouse, screen_pos, hit_r)) continue;

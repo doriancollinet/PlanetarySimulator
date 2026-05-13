@@ -30,9 +30,10 @@ int main(void) {
 
 
     //Bodies
-    body_t Sun, Mercury, Venus, Earth, Jupiter, Saturn, Uranus, Neptune, Mars;
+    body_t Sun, Mercury, Venus, Earth, Moon, Jupiter, Saturn, Uranus, Neptune, Mars;
     ds_body_init_from_raw(&Sun,"Sun",1.989e30,0,0,0,0,696.342e6,ORANGE);
     ds_body_init_from_raw(&Earth,"Earth",5.972e24,1.496e11,0,0,29780.0,6378e3,BLUE);
+    ds_body_init_from_raw(&Moon, "Moon", 7.347e22, 1.496e11 + 3.844e8, 0, 0, 29780.0 + 1022.0, 1.737e6, LIGHTGRAY);
     ds_body_init_from_raw(&Jupiter,"Jupiter",1.898e27,7.785e11,0,0,13070.0,69911e3,BROWN);
     ds_body_init_from_raw(&Mercury, "Mercury", 3.301e23, 5.791e10,  0, 0,  47870.0, 2.4397e6,  GRAY);
     ds_body_init_from_raw(&Venus,   "Venus",   4.867e24, 1.082e11,  0, 0,  35020.0, 6.0518e6,  YELLOW);
@@ -46,6 +47,7 @@ int main(void) {
     generic_list_init(&bodies,NULL,NULL,NULL);
     generic_list_ins_next(&bodies,NULL,(void*)&Sun);
     generic_list_ins_next(&bodies,NULL,(void*)&Earth);
+    generic_list_ins_next(&bodies,NULL,(void*)&Moon);
     generic_list_ins_next(&bodies,NULL,(void*)&Jupiter);
     generic_list_ins_next(&bodies, NULL, (void*)&Mercury);
     generic_list_ins_next(&bodies, NULL, (void*)&Venus);
