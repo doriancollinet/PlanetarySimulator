@@ -175,13 +175,14 @@ void ph_update_trail(body_t* bcurrent, int trail_length) {
     int length = trail_length;
     if (bcurrent->trail_state == TRAIL_CUSTOM) length = bcurrent->trail_length;
     else if (bcurrent->trail_state == TRAIL_NO) return;
-    // Gestion de la taille de la file
-    while (generic_queue_size(&(bcurrent->trail)) >= length && length > 0) {
+
+    // Handling trail size
+    while (generic_queue_size(&(bcurrent->trail)) > 0 && generic_queue_size(&(bcurrent->trail)) >= length) {
         void* old_pos;
         generic_queue_dequeue(&(bcurrent->trail), &old_pos);
         free(old_pos);
     }
-    // Ajout de la position actuelle
+    // Adding the current position
     if (length > 0) {
         Vector2* trail_pos = malloc(sizeof(Vector2));
         if (trail_pos) {
