@@ -20,15 +20,15 @@ typedef enum {
 } trail_state;
 
 /**
- * @brief Data structure to represent a celestial body (planet, star, ...) with its main fixed or evolving data.
+ * @brief Data structure that represent a celestial body (planet, star, ...) with its main fixed or evolving data.
  * 
  */
 typedef struct body {
     char* name;
-    float mass;      // en kg
-    Vector2 pos;     // en m
-    Vector2 vel;     // en m/s
-    float radius;    // en m
+    float mass;      // in kg
+    Vector2 pos;     // in m
+    Vector2 vel;     // in m/s
+    float radius;    // in m
     Vector2 acc;
     Color color;
     generic_queue_t trail;
