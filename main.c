@@ -11,6 +11,7 @@
 #include "physics.h"
 #include "ui.h"
 #include "rendering.h"
+#include "launcher.h"
 
 
 //------------------------------------------------------------------------------------
@@ -22,6 +23,9 @@ int main(void) {
     int screenHeight0 = 1000;
     InitWindow(screenWidth0, screenHeight0, "PlanetarySimulator - Dorian & Séverin");
 
+    ui_launcher_t launcher;
+    ui_launcher_init(&launcher);
+
     ui_adding_panel_t adding_panel;
     ui_adding_panel_init(&adding_panel);
 
@@ -29,32 +33,8 @@ int main(void) {
     ui_info_panel_init(&info_panel);
 
 
-    //Bodies
-    body_t Sun, Mercury, Venus, Earth, Moon, Jupiter, Saturn, Uranus, Neptune, Mars;
-    ds_body_init_from_raw(&Sun,"Sun",1.989e30,0,0,0,0,696.342e6,ORANGE);
-    ds_body_init_from_raw(&Earth,"Earth",5.972e24,1.496e11,0,0,29780.0,6378e3,BLUE);
-    ds_body_init_from_raw(&Moon, "Moon", 7.347e22, 1.496e11 + 3.844e8, 0, 0, 29780.0 + 1022.0, 1.737e6, LIGHTGRAY);
-    ds_body_init_from_raw(&Jupiter,"Jupiter",1.898e27,7.785e11,0,0,13070.0,69911e3,BROWN);
-    ds_body_init_from_raw(&Mercury, "Mercury", 3.301e23, 5.791e10,  0, 0,  47870.0, 2.4397e6,  GRAY);
-    ds_body_init_from_raw(&Venus,   "Venus",   4.867e24, 1.082e11,  0, 0,  35020.0, 6.0518e6,  YELLOW);
-    ds_body_init_from_raw(&Mars,    "Mars",    6.417e23, 2.279e11,  0, 0,  24130.0, 3.3895e6,  RED);
-    ds_body_init_from_raw(&Saturn,  "Saturn",  5.683e26, 1.432e12,  0, 0,   9680.0, 5.8232e7,  ORANGE);
-    ds_body_init_from_raw(&Uranus,  "Uranus",  8.681e25, 2.867e12,  0, 0,   6810.0, 2.5362e7,  SKYBLUE);
-    ds_body_init_from_raw(&Neptune, "Neptune", 1.024e26, 4.515e12,  0, 100,   5430.0, 2.4622e7,  DARKBLUE);
-
-    //list of bodies
     generic_list_t bodies;
-    generic_list_init(&bodies,NULL,NULL,NULL);
-    generic_list_ins_next(&bodies,NULL,(void*)&Sun);
-    generic_list_ins_next(&bodies,NULL,(void*)&Earth);
-    generic_list_ins_next(&bodies,NULL,(void*)&Moon);
-    generic_list_ins_next(&bodies,NULL,(void*)&Jupiter);
-    generic_list_ins_next(&bodies, NULL, (void*)&Mercury);
-    generic_list_ins_next(&bodies, NULL, (void*)&Venus);
-    generic_list_ins_next(&bodies, NULL, (void*)&Mars);
-    generic_list_ins_next(&bodies, NULL, (void*)&Saturn);
-    generic_list_ins_next(&bodies, NULL, (void*)&Uranus);
-    generic_list_ins_next(&bodies, NULL, (void*)&Neptune);
+    generic_list_init(&bodies, NULL, NULL, NULL);
 
 
     //Camera
@@ -84,12 +64,12 @@ int main(void) {
     Vector2 p0 = ph_momentum(&bodies);
     double E0 = ph_energy(&bodies);
     int trail_length = 145;
-    AppState state = APP_SIMULATION; //designates the current state of the application
+    AppState state = APP_LAUNCHER; //designates the current state of the application
     void* previous_state; //Used as a trash because of how pop function works
     generic_stack_t states; //contains stacked states of the simulation
     int stack_size;
     generic_stack_init(&states, NULL, NULL, NULL);
-    generic_stack_push(&states, (void*)state);
+    generic_stack_push(&states, (void*)APP_LAUNCHER);
     bool text_hidden = false; // Used to hide/show the text with H key
     
     SetExitKey(KEY_GRAVE); //Disable the default exit key (ESC) so that it can be used to close a panel
@@ -103,6 +83,27 @@ int main(void) {
             break; //stack is empty : simulation has been closed
         }
         state = (AppState)generic_stack_peek(&states);
+
+        if (state == APP_LAUNCHER) {
+            BeginDrawing();
+                bool done = ui_launcher_update_and_draw(&launcher, &bodies, &states);
+            EndDrawing();
+ 
+            if (done) {
+                // The launcher has pushed APP_SIMULATION, now initializing physical quantities
+                p0 = ph_momentum(&bodies);
+                E0 = ph_energy(&bodies);
+                // Centers the camera
+                camera.offset = (Vector2){ (float)GetScreenWidth()/2.f, (float)GetScreenHeight()/2.f };
+                total_time          = 0.0f;
+                physics_accumulator = 0.0f;
+                trail_accumulator   = 0.0f;
+                multiplier          = 100.0f;
+                target              = NULL;
+            }
+            continue;
+        }
+
 
         //Handling of transition inputs
         if (IsKeyPressed(KEY_ESCAPE)) { //ESCAPE IS MANADGED HERE. ADD NEW PANELS IF NECESSARY
