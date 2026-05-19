@@ -57,8 +57,8 @@ int main(void) {
     float multiplier = 100.0f; //Number of days simulated every second (real second)
     float physics_accumulator = 0.0f; //Used to decide the simulation speed with a fixed computing step. It stores time for several steps in one frame.
     float trail_accumulator = 0.0f; //Used to manage the trail independently of the speed. It stores time.
-    float PHYSICS_STEP = 8640.0f; // Calculation FIXED time step for the integration method
-    const float TRAIL_STEP = 3.0*86400.0f;  // One dot of trail is kept from the calculation every "day".
+    float PHYSICS_STEP = 2*8640.0f; // Calculation FIXED time step for the integration method
+    const float TRAIL_STEP = 0.0005*86400.0f;  // One dot of trail is kept from the calculation every "day".
 
     //Other simulation parameters/data
     Vector2 p0 = ph_momentum(&bodies);
@@ -72,7 +72,7 @@ int main(void) {
     generic_stack_push(&states, (void*)APP_LAUNCHER);
     bool text_hidden = false; // Used to hide/show the text with H key
     
-    SetExitKey(KEY_GRAVE); //Disable the default exit key (ESC) so that it can be used to close a panel
+    SetExitKey(0); //Disable the default exit key (ESC) so that it can be used to close a panel
     //Main simulation loop
     while (!WindowShouldClose()) { // Detect window close button or ESC key (if no panel is open)
         // 1. Handling of states
@@ -88,6 +88,7 @@ int main(void) {
             BeginDrawing();
                 bool done = ui_launcher_update_and_draw(&launcher, &bodies, &states);
             EndDrawing();
+            if (IsKeyPressed(KEY_ESCAPE) && launcher.sub==LAUNCHER_MAIN) generic_stack_pop(&states, &previous_state);
  
             if (done) {
                 // The launcher has pushed APP_SIMULATION, now initializing physical quantities
