@@ -41,6 +41,7 @@ typedef struct body {
  * 
  */
 typedef enum {
+    APP_LAUNCHER,
     APP_SIMULATION, // simulation is running, no panel is open
     APP_PAUSED, // simulation is paused, no panel is open
     APP_INFO,

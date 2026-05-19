@@ -1,4 +1,4 @@
-include "launcher.h"
+#include "launcher.h"
 
 /* ======================================================================
    BASIC CONFIGURATIONS
@@ -312,7 +312,7 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
         return false;
     }
 
-* ----------------------------------------------------------------
+/* ----------------------------------------------------------------
        LIST OF PRESETS
        ---------------------------------------------------------------- */
     if (l->sub == LAUNCHER_PRESETS) {
@@ -360,8 +360,7 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
         }
  
         if (launcher_button("< Return", 60, sh - 90, 160, 50, (Color){55, 55, 55, 255}))
-            l->su
-b = LAUNCHER_MAIN;
+            l->sub = LAUNCHER_MAIN;
  
         return false;
     }
@@ -374,7 +373,7 @@ b = LAUNCHER_MAIN;
                  60, sh / 5, 28, SKYBLUE);
         DrawLine(60, sh / 5 + 36, sw - 60, sh / 5 + 36, (Color){50, 50, 50, 255});
  
-        // Champ de saisie du chemin
+        // Input field of the path to the file
         int fy = sh / 2 - 50;
         DrawText("Path to the file (.csv) :", 60, fy - 28, 19, LIGHTGRAY);
  

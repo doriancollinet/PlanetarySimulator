@@ -4,7 +4,7 @@ LDFLAGS=-L$(HOME)/Library/raylib/src -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 
 all: main.x
 
-main.x: main.o data_structures.o physics.o ui.o rendering.o
+main.x: main.o data_structures.o physics.o ui.o rendering.o launcher.o
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 %.o : %.c
