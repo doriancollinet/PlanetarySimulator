@@ -23,8 +23,10 @@
  */
 typedef struct {
     char        file_path[LAUNCHER_PATH_LEN]; // file path typed by the user
+    char        last_path[LAUNCHER_PATH_LEN]; // last successfully loaded path
     bool        path_field_active;
     char        error_msg[256];               // error message
+    simulation_config_t loaded_config;        // Stores the simulation parameters loaded from the file/preset
 } ui_launcher_t;
 
 /**
@@ -44,8 +46,9 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
  * @param path is the path to the file (absolute or relative to the executable folder)
  * @param bodies is an initialized and empty list of bodies 
  * @return NULL if succeeds or a pointer to a static message of error
+ * @param config is a pointer to the simulation_config_t struct to fill with loaded parameters.
  */
-const char* load_bodies_from_file(const char* path, generic_list_t* bodies);
+const char* load_bodies_from_file(const char* path, generic_list_t* bodies, simulation_config_t* config);
 
 /**
  * @brief Empty and destroys the list of bodies

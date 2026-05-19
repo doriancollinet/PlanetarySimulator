@@ -52,6 +52,18 @@ typedef enum {
 } AppState;
 
 /**
+ * @brief Structure to hold simulation configuration parameters loaded from a file.
+ */
+typedef struct {
+    float physics_step;            // base calculation step (ex: 0.1 day)
+    float trail_step;              // Interval between two trail dots
+    float multiplier;              // Current speed of simulation
+    int   trail_length;            // Number of displayed dots
+    float zoom;                    // Current zoom
+    float max_physics_step_factor; // Maximum factor for calculation step
+} simulation_config_t;
+
+/**
  * @brief Initialisation of a body through pointers. It has already been declared.
  * 
  * @param body1 is a pointer towards the body to be initialized.

@@ -49,21 +49,16 @@ int main(void) {
     camera.rotation = 0.0f;
     ToggleBorderlessWindowed();
     camera.offset = (Vector2){ GetScreenWidth()/2.0f, GetScreenHeight()/2.0f };
-
+    
     //Time parameters
     int target_fps = 144; 
     SetTargetFPS(target_fps); // Set our simulation to try run at defined frames-per-second4
-    float total_time = 0.0f; // variable to keep track of the simulation total time in seconds
-    float multiplier = 100.0f; //Number of days simulated every second (real second)
-    float physics_accumulator = 0.0f; //Used to decide the simulation speed with a fixed computing step. It stores time for several steps in one frame.
+    float physics_accumulator = 0.0f; // Used to decide the simulation speed with a fixed computing step. It stores time for several steps in one frame.
     float trail_accumulator = 0.0f; //Used to manage the trail independently of the speed. It stores time.
-    float PHYSICS_STEP = 8640.0f; // Calculation FIXED time step for the integration method
-    const float TRAIL_STEP = 86400.0f;  // One dot of trail is kept from the calculation every "day".
-
-    //Other simulation parameters & data
+    simulation_config_t sim_config = { .multiplier = 100.0f, .physics_step = 8640.0f, .trail_step = 86400.0f, .trail_length = 145, .zoom = 1e-9f };
+    float total_time = 0.0f;
     Vector2 p0 = ph_momentum(&bodies);
     double E0 = ph_energy(&bodies);
-    int trail_length = 145;
     AppState state = APP_LAUNCHER_MAIN; //designates the current state of the application
     void* previous_state; //Used as a trash because of how pop function works
     generic_stack_t states; //contains stacked states of the simulation
@@ -93,9 +88,9 @@ int main(void) {
                 else if (state == APP_INFO) info_panel.is_open = false;
                 else if (state == APP_ADDING) adding_panel.is_open = false;
                 generic_stack_pop(&states, &previous_state);
-                state = (AppState)generic_stack_peek(&states); // Update state after pop
-            // } else break; //stack is empty : simulation has been closed
-            } else generic_stack_push(&states, (void*)APP_LAUNCHER_MAIN);
+                if (generic_stack_size(&states) > 0) state = (AppState)generic_stack_peek(&states);
+                else break;
+            } else if (state == APP_SIMULATION) generic_stack_push(&states, (void*)APP_LAUNCHER_MAIN); // Only open launcher if in simulation
         } else if (!is_launcher && IsKeyPressed(KEY_P) && state != APP_EDITTING && state != APP_ADDING) {
             if (!ds_is_paused(&states, &previous_state, true, APP_PAUSED)) generic_stack_push(&states, (void*)APP_PAUSED);
         } else if (!is_launcher && IsKeyPressed(KEY_N) && (state == APP_SIMULATION || state == APP_PAUSED || state == APP_INFO)) {
@@ -113,28 +108,34 @@ int main(void) {
             re_zoom_pan_fullscreen(&camera, &zoom, zoomSpeed);
 
         if (!is_launcher && !ds_is_paused(&states, &previous_state, false, APP_PAUSED) && state != APP_ADDING && state != APP_EDITTING) {
-            physics_accumulator += GetFrameTime() * multiplier * 86400.0f; //total time that has to be computed for this frame ("+" rather than "=" so futures frames can compensate)
+            physics_accumulator += GetFrameTime() * sim_config.multiplier * 86400.0f; //total time that has to be computed for this frame ("+" rather than "=" so futures frames can compensate)
             
-            float current_step = (multiplier >= 0) ? PHYSICS_STEP : -PHYSICS_STEP; //needed to allow negative timesteps (go back in time)
-            while (fabsf(physics_accumulator) >= PHYSICS_STEP) { 
+            float effective_step = sim_config.physics_step; //needed to allow negative timesteps (go back in time)
+            if (fabsf(sim_config.multiplier) > 1000.0f) { 
+                float dynamic_factor = fminf(fabsf(sim_config.multiplier) / 1000.0f, sim_config.max_physics_step_factor);
+                effective_step = sim_config.physics_step * dynamic_factor;
+            }
+            effective_step = fmaxf(effective_step, sim_config.physics_step);
+
+            float step_to_use = (sim_config.multiplier >= 0) ? effective_step : -effective_step;
+            while (fabsf(physics_accumulator) >= effective_step) { 
                 bool do_trail = false; //do this computing step has to be added to the trail ?
-                trail_accumulator += PHYSICS_STEP; //this line is quite surprising ! we want to count the elapsed time just like for total_time
-                if (trail_accumulator >= TRAIL_STEP) { //true if more than TRAIL_STEP elapsed since the last dot -> time for the next one
+                trail_accumulator += effective_step;
+                if (trail_accumulator >= sim_config.trail_step) { 
                     do_trail = true;
-                    trail_accumulator -= TRAIL_STEP; //logically, we cut the time we decided to elapse between two dots
+                    trail_accumulator -= sim_config.trail_step;
                 }
                 
-                ph_compute_physics(&bodies, current_step, do_trail, trail_length);
-                physics_accumulator -= current_step;
-                total_time += current_step;
+                ph_compute_physics(&bodies, step_to_use, do_trail, sim_config.trail_length);
+                physics_accumulator -= step_to_use;
+                total_time += step_to_use;
             }
-
             // Simulation speed & trails control
-            if (IsKeyDown(KEY_RIGHT)) trail_length++;
-            if (IsKeyDown(KEY_LEFT) && trail_length > 0) trail_length--;
-            if (IsKeyDown(KEY_UP))   multiplier += GetFrameTime() * 3* (1 + pow((fabsf(multiplier)),0.6));
-            if (IsKeyDown(KEY_DOWN) ) multiplier -= GetFrameTime() * 3* (1 + pow(fabsf(multiplier),0.6));
-            if (IsKeyPressed(KEY_R)) multiplier = 100.0f;
+            if (IsKeyDown(KEY_RIGHT)) sim_config.trail_length++;
+            if (IsKeyDown(KEY_LEFT) && sim_config.trail_length > 0) sim_config.trail_length--;
+            if (IsKeyDown(KEY_UP))   sim_config.multiplier += GetFrameTime() * 3 * (1 + pow((fabsf(sim_config.multiplier)),0.6));
+            if (IsKeyDown(KEY_DOWN) ) sim_config.multiplier -= GetFrameTime() * 3 * (1 + pow(fabsf(sim_config.multiplier),0.6));
+            if (IsKeyPressed(KEY_R)) sim_config.multiplier = launcher.loaded_config.multiplier;
         }
 
         // 3. Rendering
@@ -145,17 +146,18 @@ int main(void) {
             if (is_launcher) {
                 bool done = ui_launcher_update_and_draw(&launcher, &bodies, &states);
                 if (done) {
-                    // The launcher has pushed APP_SIMULATION, now initializing physical quantities
+                    sim_config = launcher.loaded_config; // loaded parameters are used !
                     p0 = ph_momentum(&bodies);
                     E0 = ph_energy(&bodies);
-                    camera.offset = (Vector2){ (float)GetScreenWidth()/2.f, (float)GetScreenHeight()/2.f };
                     total_time = 0.0f; physics_accumulator = 0.0f; trail_accumulator = 0.0f;
-                    multiplier = 100.0f; target = NULL;
+                    camera.zoom = zoom = sim_config.zoom; 
+                    camera.target = (Vector2){0, 0};
+                    target = NULL;
                 }
             } else {
                 // Text
                 if (IsKeyPressed(KEY_F3)) text_hidden = !text_hidden;
-                if (!text_hidden) re_draw_text(&bodies, p0, E0, total_time, multiplier, PHYSICS_STEP, trail_length, &states, target, &info_panel);
+                if (!text_hidden) re_draw_text(&bodies, p0, E0, total_time, &sim_config, &states, target, &info_panel);
 
                 // Update target
                 if (target) camera.target = ph_get_extrapolated_position(target, physics_accumulator);
@@ -165,7 +167,7 @@ int main(void) {
                 EndMode2D();
 
                 ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open, &states, target, physics_accumulator);
-                ui_info_panel_update_and_draw(&info_panel, &bodies, &target, trail_length, state, &states);
+                ui_info_panel_update_and_draw(&info_panel, &bodies, &target, sim_config.trail_length, state, &states);
                 ui_adding_panel_update_and_draw(&adding_panel, &bodies, &states);
             }
         EndDrawing();      

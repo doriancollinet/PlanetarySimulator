@@ -107,10 +107,18 @@ void launcher_clear_bodies(generic_list_t* bodies)
     generic_list_init(bodies, NULL, NULL, NULL);
 }
  
-const char* load_bodies_from_file(const char* path, generic_list_t* bodies)
+const char* load_bodies_from_file(const char* path, generic_list_t* bodies, simulation_config_t* config)
 {
     // Static buffer for the error message
     static char err[256];
+
+    // Default configuration values
+    config->physics_step = 8640.0f;
+    config->trail_step = 86400.0f;
+    config->multiplier = 100.0f;
+    config->trail_length = 145;
+    config->zoom = 1e-9f;
+    config->max_physics_step_factor = 10.0f;
  
     FILE* f = fopen(path, "r");
     if (!f) {
@@ -122,12 +130,31 @@ const char* load_bodies_from_file(const char* path, generic_list_t* bodies)
     int  n        = 0;
     int  line_num = 0;
  
-    // Read the number n
+    // Read configuration lines and then the number n
     bool found_n = false;
     while (fgets(line, sizeof(line), f)) {
         line_num++;
-        if (line[0] == '#' || line[0] == '\n' || line[0] == '\r') continue;
- 
+        // Remove spaces at the beginning of a line
+        line[strcspn(line, "\r\n")] = '\0';
+
+        if (line[0] == '\0') continue; // Skip empty lines
+
+        // Check for configuration lines (starting with #)
+        if (line[0] == '#') {
+            char key[64], value_str[64];
+            // flexible format : "# KEY=VALUE" ou "#KEY=VALUE"
+            if (sscanf(line, "# %63[^=]=%63s", key, value_str) == 2 || 
+                sscanf(line, "#%63[^=]=%63s", key, value_str) == 2) {
+                if (strcmp(key, "PHYSICS_STEP") == 0)           config->physics_step = atof(value_str);
+                else if (strcmp(key, "TRAIL_STEP") == 0)       config->trail_step = atof(value_str);
+                else if (strcmp(key, "INITIAL_MULTIPLIER") == 0) config->multiplier = atof(value_str);
+                else if (strcmp(key, "INITIAL_TRAIL_LENGTH") == 0) config->trail_length = atoi(value_str);
+                else if (strcmp(key, "INITIAL_ZOOM") == 0)     config->zoom = atof(value_str);
+                else if (strcmp(key, "MAX_PHYSICS_STEP_FACTOR") == 0) config->max_physics_step_factor = atof(value_str);
+            }
+            continue; // Process next line
+        }
+
         if (sscanf(line, "%d", &n) != 1 || n <= 0) {
             fclose(f);
             snprintf(err, sizeof(err),
@@ -217,7 +244,7 @@ const char* load_bodies_from_file(const char* path, generic_list_t* bodies)
 }
  
 // Loads a preset thanks to its index
-static const char* try_load_preset(int idx, generic_list_t* bodies)
+static const char* try_load_preset(int idx, generic_list_t* bodies, simulation_config_t* config)
 {
     if (idx < 0 || idx >= PRESET_COUNT) return "Invalid index of preset.";
 
@@ -225,7 +252,7 @@ static const char* try_load_preset(int idx, generic_list_t* bodies)
     char fullPath[640];
     snprintf(fullPath, sizeof(fullPath), "%s%s", appDir, PRESETS[idx].file);
  
-    return load_bodies_from_file(fullPath, bodies);
+    return load_bodies_from_file(fullPath, bodies, config);
 }
 
 /* ======================================================================
@@ -235,8 +262,17 @@ static const char* try_load_preset(int idx, generic_list_t* bodies)
 void ui_launcher_init(ui_launcher_t* l)
 {
     l->file_path[0]       = '\0';
+    l->last_path[0]       = '\0';
     l->path_field_active  = true;
     l->error_msg[0]       = '\0';
+    l->loaded_config = (simulation_config_t){
+        .physics_step = 8640.0f,
+        .trail_step = 86400.0f,
+        .multiplier = 100.0f,
+        .trail_length = 145,
+        .zoom = 1e-9f,
+        .max_physics_step_factor = 10.0f
+    };
 }
  
 /* ======================================================================
@@ -290,23 +326,39 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
         int by = sh / 2 - 20;
         int sp = 82; // vertical spacing between buttons
  
-        if (launcher_button("Presets", bx, by, bw, bh,
-                            (Color){0, 70, 150, 255})) {
+        int current_by = by;
+
+        // Reset to last loaded file
+        if (l->last_path[0] != '\0') {
+            if (launcher_button("Reset to last loaded", bx, current_by, bw, bh, (Color){100, 60, 0, 255})) {
+                launcher_clear_bodies(bodies);
+                load_bodies_from_file(l->last_path, bodies, &l->loaded_config);
+                generic_stack_pop(states, &trash);
+                return true;
+            }
+            current_by += sp;
+        }
+
+        if (launcher_button("Presets", bx, current_by, bw, bh, (Color){0, 70, 150, 255})) {
             generic_stack_push(states, (void*)APP_LAUNCHER_PRESETS);
             l->error_msg[0] = '\0';
         }
-        if (launcher_button("Load a file", bx, by + sp, bw, bh,
-                            (Color){0, 110, 55, 255})) {
+        current_by += sp;
+
+        if (launcher_button("Load a file", bx, current_by, bw, bh, (Color){0, 110, 55, 255})) {
             generic_stack_push(states, (void*)APP_LAUNCHER_FILE);
             l->error_msg[0] = '\0';
         }
-        if (launcher_button("Empty simulator", bx, by + 2 * sp, bw, bh,
-                            (Color){50, 50, 55, 255})) {
+        current_by += sp;
+
+        if (launcher_button("Empty simulator", bx, current_by, bw, bh, (Color){50, 50, 55, 255})) {
             launcher_clear_bodies(bodies);
-            generic_stack_pop(states, &trash); // pop APP_LAUNCHER_MAIN
+            generic_stack_pop(states, &trash);
             return true;
         }
-        if (launcher_button("Exit simulation", bx, by + 4 * sp, bw, bh, 
+        current_by += sp;
+
+        if (launcher_button("Exit simulation", bx, current_by, bw, bh, 
                             (Color){150, 0, 0, 255})) {
             launcher_clear_bodies(bodies);
             generic_stack_pop(states, &trash); // pop APP_LAUNCHER_MAIN
@@ -348,11 +400,12 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
                      hov ? SKYBLUE : GRAY);
  
             if (hov && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                launcher_clear_bodies(bodies);
-                const char* err = try_load_preset(i, bodies);
+                launcher_clear_bodies(bodies); // Clear existing bodies before loading new ones
+                const char* err = try_load_preset(i, bodies, &l->loaded_config);
                 if (err) {
                     snprintf(l->error_msg, sizeof(l->error_msg), "%s", err);
                 } else {
+                    strncpy(l->last_path, PRESETS[i].file, LAUNCHER_PATH_LEN);
                     l->error_msg[0] = '\0';
                     // On vide la pile du launcher avant de lancer la simu
                     generic_stack_pop(states, &trash); // pop PRESETS
@@ -417,11 +470,12 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
                          "Please enter the path to a file.");
             } else {
                 launcher_clear_bodies(bodies);
-                const char* err = load_bodies_from_file(l->file_path, bodies);
+                const char* err = load_bodies_from_file(l->file_path, bodies, &l->loaded_config); // Pass config struct
                 if (err) {
                     snprintf(l->error_msg, sizeof(l->error_msg), "%s", err);
                     launcher_clear_bodies(bodies); // cleans if partial load
                 } else {
+                    strncpy(l->last_path, l->file_path, LAUNCHER_PATH_LEN);
                     l->error_msg[0] = '\0';
                     // On vide la pile du launcher avant de lancer la simu
                     generic_stack_pop(states, &trash); // pop FILE
