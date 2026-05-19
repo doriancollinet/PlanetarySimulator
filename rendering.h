@@ -81,7 +81,7 @@ void re_draw_line(const char* text, TextCursor* cursor, Color color);
  * @param states Pointer to the stack of application states.
  * @param target Pointer to the currently targeted body.
  */
-void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, simulation_config_t* config, generic_stack_t* states, body_t* target,ui_info_panel_t* info_panel);
+void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, double total_time, simulation_config_t* config, generic_stack_t* states, body_t* target,ui_info_panel_t* info_panel, float effective_step);
 
 /**
  * @brief Draws all 2D elements of the simulation (bodies and trails).

@@ -28,7 +28,7 @@ static const preset_info_t PRESETS[] = {
     },
     {
         "Asteroids belt",
-        "The Sun + planets + 102 asteroids + 15 comets —  123 bodies",
+        "The Sun + planets + 102 asteroids + 15 comets —  120 bodies",
         "configs/asteroid_belt.csv"
     },
 };
@@ -137,14 +137,18 @@ const char* load_bodies_from_file(const char* path, generic_list_t* bodies, simu
         // Remove spaces at the beginning of a line
         line[strcspn(line, "\r\n")] = '\0';
 
-        if (line[0] == '\0') continue; // Skip empty lines
+        // Skip spaces at the front of each line
+        char* ptr = line;
+        while (*ptr == ' ' || *ptr == '\t') ptr++;
+
+        if (*ptr == '\0') continue; // empty line
 
         // Check for configuration lines (starting with #)
-        if (line[0] == '#') {
+        if (*ptr == '#') {
             char key[64], value_str[64];
             // flexible format : "# KEY=VALUE" ou "#KEY=VALUE"
-            if (sscanf(line, "# %63[^=]=%63s", key, value_str) == 2 || 
-                sscanf(line, "#%63[^=]=%63s", key, value_str) == 2) {
+            if (sscanf(ptr, "# %63[^=]=%63s", key, value_str) == 2 || 
+                sscanf(ptr, "#%63[^=]=%63s", key, value_str) == 2) {
                 if (strcmp(key, "PHYSICS_STEP") == 0)           config->physics_step = atof(value_str);
                 else if (strcmp(key, "TRAIL_STEP") == 0)       config->trail_step = atof(value_str);
                 else if (strcmp(key, "INITIAL_MULTIPLIER") == 0) config->multiplier = atof(value_str);

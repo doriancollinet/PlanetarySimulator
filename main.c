@@ -56,7 +56,7 @@ int main(void) {
     float physics_accumulator = 0.0f; // Used to decide the simulation speed with a fixed computing step. It stores time for several steps in one frame.
     float trail_accumulator = 0.0f; //Used to manage the trail independently of the speed. It stores time.
     simulation_config_t sim_config = { .multiplier = 100.0f, .physics_step = 8640.0f, .trail_step = 86400.0f, .trail_length = 145, .zoom = 1e-9f };
-    float total_time = 0.0f;
+    double total_time = 0.0;
     Vector2 p0 = ph_momentum(&bodies);
     double E0 = ph_energy(&bodies);
     AppState state = APP_LAUNCHER_MAIN; //designates the current state of the application
@@ -104,14 +104,13 @@ int main(void) {
         
         // 2. Update physics & camera
         //--------------------------------------------------------------------------------------
-        if (!is_launcher && state != APP_ADDING && state != APP_EDITTING)
-            re_zoom_pan_fullscreen(&camera, &zoom, zoomSpeed);
+        if (!is_launcher && state != APP_ADDING && state != APP_EDITTING) re_zoom_pan_fullscreen(&camera, &zoom, zoomSpeed);
 
+        float effective_step = sim_config.physics_step; //needed to allow negative timesteps (go back in time)
         if (!is_launcher && !ds_is_paused(&states, &previous_state, false, APP_PAUSED) && state != APP_ADDING && state != APP_EDITTING) {
             physics_accumulator += GetFrameTime() * sim_config.multiplier * 86400.0f; //total time that has to be computed for this frame ("+" rather than "=" so futures frames can compensate)
             
-            float effective_step = sim_config.physics_step; //needed to allow negative timesteps (go back in time)
-            if (fabsf(sim_config.multiplier) > 1000.0f) { 
+            if (fabsf(sim_config.multiplier) > 10*launcher.loaded_config.multiplier) { 
                 float dynamic_factor = fminf(fabsf(sim_config.multiplier) / 1000.0f, sim_config.max_physics_step_factor);
                 effective_step = sim_config.physics_step * dynamic_factor;
             }
@@ -157,7 +156,7 @@ int main(void) {
             } else {
                 // Text
                 if (IsKeyPressed(KEY_F3)) text_hidden = !text_hidden;
-                if (!text_hidden) re_draw_text(&bodies, p0, E0, total_time, &sim_config, &states, target, &info_panel);
+                if (!text_hidden) re_draw_text(&bodies, p0, E0, total_time, &sim_config, &states, target, &info_panel, effective_step);
 
                 // Update target
                 if (target) camera.target = ph_get_extrapolated_position(target, physics_accumulator);

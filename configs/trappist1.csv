@@ -1,7 +1,7 @@
 # Configuration
 # PHYSICS_STEP=100.0       # Pas de temps plus petit (ex: 6 minutes) pour la stabilité de TRAPPIST-1
-# TRAIL_STEP=600.0        # Points de traînée plus fréquents (ex: toutes les heures)
-# INITIAL_MULTIPLIER=2.0  # Multiplicateur initial plus faible
+# TRAIL_STEP=600.0         # Points de traînée plus fréquents (ex: toutes les heures)
+# INITIAL_MULTIPLIER=2.0   # Multiplicateur initial plus faible
 # INITIAL_TRAIL_LENGTH=224 # Traînée plus longue pour voir les orbites serrées
 # MAX_PHYSICS_STEP_FACTOR=1.0 # Ne pas augmenter le pas physique pour TRAPPIST-1 (priorité à la stabilité)
 # INITIAL_ZOOM=1e-7

@@ -78,7 +78,7 @@ void re_draw_line(const char* text, TextCursor* cursor, Color color) {
 }
 
 //Draws all the text on the screen.
-void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_time, simulation_config_t* config, generic_stack_t* states, body_t* target,ui_info_panel_t* info_panel) {
+void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, double total_time, simulation_config_t* config, generic_stack_t* states, body_t* target,ui_info_panel_t* info_panel, float effective_step) {
     //Initialisation
     TextCursor cursor = {10,10,25};
     void* trash;
@@ -94,8 +94,9 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
     col = LIGHTGRAY;
     re_draw_line(TextFormat("Total time: %.0f days", total_time/86400.0f), &cursor, col);
     re_draw_line(TextFormat("Multiplier = %.1f days/s", config->multiplier), &cursor, col);
-    re_draw_line(TextFormat("Computing step : %.2f h", config->physics_step/3600.0f), &cursor, col);
+    re_draw_line(TextFormat("Computing step : %.2f h", effective_step/3600.0f), &cursor, col);
     re_draw_line(TextFormat("Trail length : %d", config->trail_length), &cursor, col);
+    re_draw_line(TextFormat("FPS : %d", GetFPS()), &cursor, col);
 
     //Bloc 3 : Dynamic debugging info
     col = LIME;
