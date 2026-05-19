@@ -28,7 +28,7 @@ static const preset_info_t PRESETS[] = {
     },
     {
         "Asteroids belt",
-        "The Sun + Mars + Jupiter + 14 asteroids  —  17 bodies",
+        "The Sun + planets + 102 asteroids + 15 comets —  123 bodies",
         "configs/asteroid_belt.csv"
     },
 };
@@ -64,7 +64,7 @@ static void launcher_text_field(char* buf, int maxlen, int x, int y, int w, int 
     DrawRectangleRec(rect, bg);
     DrawRectangleLinesEx(rect, 2.0f, border);
  
-    // Blinking curson
+    // Blinking cursor
     char display[LAUNCHER_PATH_LEN + 2];
     if (active && ((int)(GetTime() * 2) % 2 == 0))
         snprintf(display, sizeof(display), "%s|", buf);
@@ -120,7 +120,7 @@ const char* load_bodies_from_file(const char* path, generic_list_t* bodies)
     int  n        = 0;
     int  line_num = 0;
  
-    // Read n 
+    // Read the number n
     bool found_n = false;
     while (fgets(line, sizeof(line), f)) {
         line_num++;
@@ -146,7 +146,7 @@ const char* load_bodies_from_file(const char* path, generic_list_t* bodies)
     int loaded = 0;
     while (fgets(line, sizeof(line), f) && loaded < n) {
         line_num++;
-        // Supprimer \r\n en fin de ligne
+        // Delete \r\n at the end of the line
         line[strcspn(line, "\r\n")] = '\0';
         if (line[0] == '#' || line[0] == '\0') continue;
  
@@ -155,7 +155,7 @@ const char* load_bodies_from_file(const char* path, generic_list_t* bodies)
         int   r, g, b;
  
         // Format : name,mass,x,y,vx,vy,radius,R,G,B
-        // %63[^,] reads until the coma (manages spaces in the name)
+        // %63[^,] reads until the coma (spaces are allowed in the name)
         int parsed = sscanf(line, " %63[^,],%f,%f,%f,%f,%f,%f,%d,%d,%d",
                             name, &mass, &x, &y, &vx, &vy, &radius, &r, &g, &b);
  
@@ -316,7 +316,7 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
        LIST OF PRESETS
        ---------------------------------------------------------------- */
     if (l->sub == LAUNCHER_PRESETS) {
-        DrawText("choose a preset",
+        DrawText("Choose a preset",
                  60, sh / 5, 28, SKYBLUE);
         DrawLine(60, sh / 5 + 36, sw - 60, sh / 5 + 36, (Color){50, 50, 50, 255});
  
