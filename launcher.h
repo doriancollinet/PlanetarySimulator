@@ -22,7 +22,6 @@
  * @brief Structure that represents the state of the launcher.
  */
 typedef struct {
-    char        file_path[LAUNCHER_PATH_LEN]; // file path typed by the user
     char        last_path[LAUNCHER_PATH_LEN]; // last successfully loaded path
     bool        path_field_active;
     char        error_msg[256];               // error message
