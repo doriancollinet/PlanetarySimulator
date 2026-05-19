@@ -1,0 +1,15 @@
+# Système d'étoile binaire — inspiré d'Alpha Centauri
+# Deux étoiles de masse égale en orbite mutuelle autour de leur centre de masse.
+#
+# Physique : M = 1.5e30 kg chacune, séparation = 1e11 m (chaque étoile à 5e10 m du centre)
+# v_orbitale = sqrt(G*M / (2 * séparation)) = sqrt(6.674e-11 * 1.5e30 / 2e11) ≈ 22 373 m/s
+#
+# Planète 1 (lointaine) : r = 6e11 m, v = sqrt(G*2M/r) ≈ 18 268 m/s
+# Planète 2 (très lointaine) : r = 1.5e12 m, v ≈ 11 554 m/s
+#
+# Format : nom,masse(kg),x(m),y(m),vx(m/s),vy(m/s),rayon(m),R,G,B
+4
+Star-A,1.5e30,-50000000000,0,0,-22373,800000000,255,200,50
+Star-B,1.5e30,50000000000,0,0,22373,750000000,100,180,255
+Planet-I,6e24,600000000000,0,0,18268,7000000,65,105,225
+Planet-II,2e25,1500000000000,0,0,11554,15000000,200,100,50
