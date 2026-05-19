@@ -27,6 +27,9 @@ typedef struct {
     bool        path_field_active;
     char        error_msg[256];               // error message
     simulation_config_t loaded_config;        // Stores the simulation parameters loaded from the file/preset
+    FilePathList files;                       // List of files in configs/
+    int         selected_idx;                 // Index of the currently selected file
+    bool        files_loaded;                 // Flag to know if the list is up to date & not to reload at each frame
 } ui_launcher_t;
 
 /**

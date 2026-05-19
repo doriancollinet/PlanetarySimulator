@@ -55,40 +55,6 @@ static bool launcher_button(const char* label, int x, int y, int w, int h, Color
     return hovered && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 }
  
-// Input file
-static void launcher_text_field(char* buf, int maxlen, int x, int y, int w, int h, bool active)
-{
-    Rectangle rect = { (float)x, (float)y, (float)w, (float)h };
-    Color bg     = active ? (Color){40, 40, 80, 255} : (Color){30, 30, 30, 255};
-    Color border = active ? SKYBLUE : GRAY;
-    DrawRectangleRec(rect, bg);
-    DrawRectangleLinesEx(rect, 2.0f, border);
- 
-    // Blinking cursor
-    char display[LAUNCHER_PATH_LEN + 2];
-    if (active && ((int)(GetTime() * 2) % 2 == 0))
-        snprintf(display, sizeof(display), "%s|", buf);
-    else
-        snprintf(display, sizeof(display), "%s", buf);
- 
-    // Display of the text
-    DrawText(display, x + 8, y + h / 2 - 10, 18, WHITE);
- 
-    if (active) {
-        int c;
-        while ((c = GetCharPressed()) != 0) {
-            int len = (int)strlen(buf);
-            if (len < maxlen - 1 && c >= 32 && c <= 126) {
-                buf[len]     = (char)c;
-                buf[len + 1] = '\0';
-            }
-        }
-        if (IsKeyPressed(KEY_BACKSPACE)) {
-            int len = (int)strlen(buf);
-            if (len > 0) buf[len - 1] = '\0';
-        }
-    }
-}
 
 /* ======================================================================
    FILE LOAD
@@ -265,10 +231,11 @@ static const char* try_load_preset(int idx, generic_list_t* bodies, simulation_c
  
 void ui_launcher_init(ui_launcher_t* l)
 {
-    l->file_path[0]       = '\0';
     l->last_path[0]       = '\0';
     l->path_field_active  = true;
     l->error_msg[0]       = '\0';
+    l->files_loaded       = false;
+    l->files.count        = 0;
     l->loaded_config = (simulation_config_t){
         .physics_step = 8640.0f,
         .trail_step = 86400.0f,
@@ -343,15 +310,16 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
             current_by += sp;
         }
 
-        if (launcher_button("Presets", bx, current_by, bw, bh, (Color){0, 70, 150, 255})) {
+        if (IsKeyPressed(KEY_P) || launcher_button("Presets", bx, current_by, bw, bh, (Color){0, 70, 150, 255})) {
             generic_stack_push(states, (void*)APP_LAUNCHER_PRESETS);
             l->error_msg[0] = '\0';
         }
         current_by += sp;
 
-        if (launcher_button("Load a file", bx, current_by, bw, bh, (Color){0, 110, 55, 255})) {
+        if (IsKeyPressed(KEY_L) || launcher_button("Load a file", bx, current_by, bw, bh, (Color){0, 110, 55, 255})) {
             generic_stack_push(states, (void*)APP_LAUNCHER_FILE);
             l->error_msg[0] = '\0';
+            l->files_loaded = false; // Force reload when entering
         }
         current_by += sp;
 
@@ -435,69 +403,77 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
        LOAD A FILE
        ---------------------------------------------------------------- */
     if (state == APP_LAUNCHER_FILE) {
-        DrawText("Load a file",
-                 60, sh / 5, 28, SKYBLUE);
+        DrawText("Load a file", 60, sh / 5, 28, SKYBLUE);
         DrawLine(60, sh / 5 + 36, sw - 60, sh / 5 + 36, (Color){50, 50, 50, 255});
  
-        // Input field of the path to the file
-        int fy = sh / 2 - 50;
-        DrawText("Path to the file (.csv) :", 60, fy - 28, 19, LIGHTGRAY);
- 
-        Rectangle field_rect = { 60.0f, (float)fy, (float)(sw - 120), 44.0f };
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
-            l->path_field_active = CheckCollisionPointRec(GetMousePosition(), field_rect);
- 
-        launcher_text_field(l->file_path, LAUNCHER_PATH_LEN,
-                            60, fy, sw - 120, 44,
-                            l->path_field_active);
- 
-        // Reminder of the awaited format of the file
-        int fx = 60, info_y = fy + 56;
-        DrawText("Awaited format :", fx, info_y, 17, GRAY);
-        DrawText("  Line 1 (or after comments #) : N   (number of bodies > 0)",
-                 fx, info_y + 22, 15, (Color){140,140,140,255});
-        DrawText("  Following lines : name,mass,x,y,vx,vy,radius,R,G,B",
-                 fx, info_y + 42, 15, (Color){140,140,140,255});
-        DrawText("  mass > 0, radius > 0   |   R, G, B : entire numbers 0-255",
-                 fx, info_y + 62, 15, (Color){140,140,140,255});
-        DrawText("  Example : Earth,5.972e24,1.496e11,0,0,29780,6.378e6,65,105,225",
-                 fx, info_y + 82, 15, (Color){100,180,100,255});
+        // Pseudo-explorer logic
+        if (!l->files_loaded) {
+            if (l->files.count > 0) UnloadDirectoryFiles(l->files);
+            char configDir[512];
+            snprintf(configDir, sizeof(configDir), "%sconfigs", GetApplicationDirectory());
+            l->files = LoadDirectoryFiles(configDir);
+            l->files_loaded = true;
+            l->selected_idx = 0;
+        }
+
+        // Keyboard navigation
+        if (l->files.count > 0) {
+            if (IsKeyPressed(KEY_DOWN) || (!IsKeyDown(KEY_LEFT_SHIFT) && IsKeyPressed(KEY_TAB))) {
+                int start = l->selected_idx;
+                do { l->selected_idx = (l->selected_idx + 1) % l->files.count; } 
+                while (!IsFileExtension(l->files.paths[l->selected_idx], ".csv") && l->selected_idx != start);
+            }
+            if (IsKeyPressed(KEY_UP) || (IsKeyDown(KEY_LEFT_SHIFT) && IsKeyPressed(KEY_TAB))) {
+                int start = l->selected_idx;
+                do { l->selected_idx = (l->selected_idx - 1 + l->files.count) % l->files.count; }
+                while (!IsFileExtension(l->files.paths[l->selected_idx], ".csv") && l->selected_idx != start);
+            }
+        }
+
+        // Drawing list
+        int list_y = sh / 5 + 60;
+        int item_h = 35;
+        int visible_count = 0;
+        Vector2 mouse = GetMousePosition();
+
+        for (int i = 0; i < (int)l->files.count; i++) {
+            if (!IsFileExtension(l->files.paths[i], ".csv")) continue;
+            
+            Rectangle r = { 60, (float)(list_y + visible_count * item_h), (float)(sw - 120), (float)item_h };
+            bool hov = CheckCollisionPointRec(mouse, r);
+            if (hov && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) l->selected_idx = i;
+
+            if (l->selected_idx == i) DrawRectangleRec(r, (Color){40, 80, 160, 200});
+            else if (hov) DrawRectangleRec(r, (Color){30, 30, 50, 100});
+
+            DrawText(GetFileName(l->files.paths[i]), (int)r.x + 10, (int)r.y + 7, 20, (l->selected_idx == i) ? WHITE : LIGHTGRAY);
+            visible_count++;
+        }
+
+        if (visible_count == 0) DrawText("No .csv files found in configs/", 80, list_y, 20, RED);
  
         // Load button
-        bool load = launcher_button("Load", 60, sh - 90, 180, 50,
-                                    (Color){0, 110, 55, 255});
+        bool load = launcher_button("Load Selected", 60, sh - 90, 180, 50, (Color){0, 110, 55, 255});
         if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) load = true;
  
-        if (load) {
-            if (strlen(l->file_path) == 0) {
-                snprintf(l->error_msg, sizeof(l->error_msg),
-                         "Please enter the path to a file.");
+        if (load && visible_count > 0) {
+            launcher_clear_bodies(bodies);
+            const char* err = load_bodies_from_file(l->files.paths[l->selected_idx], bodies, &l->loaded_config);
+            if (err) {
+                snprintf(l->error_msg, sizeof(l->error_msg), "%s", err);
+                launcher_clear_bodies(bodies); // cleans if partial load
             } else {
-                launcher_clear_bodies(bodies);
-                const char* err = load_bodies_from_file(l->file_path, bodies, &l->loaded_config); // Pass config struct
-                if (err) {
-                    snprintf(l->error_msg, sizeof(l->error_msg), "%s", err);
-                    launcher_clear_bodies(bodies); // cleans if partial load
-                } else {
-                    strncpy(l->last_path, l->file_path, LAUNCHER_PATH_LEN);
-                    l->error_msg[0] = '\0';
-                    // On vide la pile du launcher avant de lancer la simu
-                    generic_stack_pop(states, &trash); // pop FILE
-                    generic_stack_pop(states, &trash); // pop MAIN
-                    return true;
-                }
+                strncpy(l->last_path, l->files.paths[l->selected_idx], LAUNCHER_PATH_LEN);
+                l->error_msg[0] = '\0';
+                generic_stack_pop(states, &trash); // pop FILE
+                generic_stack_pop(states, &trash); // pop MAIN
+                return true;
             }
         }
  
         // Error message
-        if (l->error_msg[0] != '\0') {
-            DrawText(l->error_msg, 60, sh - 130, 16, RED);
-        }
- 
-        if (launcher_button("< Return", 260, sh - 90, 160, 50,
-                            (Color){55, 55, 55, 255}))
-            generic_stack_pop(states, &trash);
- 
+        if (l->error_msg[0] != '\0') DrawText(l->error_msg, 60, sh - 130, 16, RED);
+        if (launcher_button("< Return", 260, sh - 90, 160, 50, (Color){55, 55, 55, 255})) generic_stack_pop(states, &trash);
         return false;
     }
  
