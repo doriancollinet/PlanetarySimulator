@@ -312,3 +312,58 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
         return false;
     }
 
+* ----------------------------------------------------------------
+       LIST OF PRESETS
+       ---------------------------------------------------------------- */
+    if (l->sub == LAUNCHER_PRESETS) {
+        DrawText("choose a preset",
+                 60, sh / 5, 28, SKYBLUE);
+        DrawLine(60, sh / 5 + 36, sw - 60, sh / 5 + 36, (Color){50, 50, 50, 255});
+ 
+        int card_x  = 80;
+        int card_w  = sw - 160;
+        int card_h  = 72;
+        int cy      = sh / 5 + 52;
+        int spacing = 88;
+ 
+        for (int i = 0; i < PRESET_COUNT; i++) {
+            Rectangle card = { (float)card_x, (float)cy, (float)card_w, (float)card_h };
+            bool hov = CheckCollisionPointRec(GetMousePosition(), card);
+            DrawRectangleRec(card, hov ? (Color){30, 55, 100, 255} : (Color){18, 28, 55, 255});
+            DrawRectangleLinesEx(card, 2.0f, hov ? SKYBLUE : (Color){50, 50, 80, 255});
+ 
+            DrawText(PRESETS[i].name, card_x + 18, cy + 9,  24, WHITE);
+            DrawText(PRESETS[i].description, card_x + 18, cy + 40, 16, LIGHTGRAY);
+ 
+            // Decorative arrow to the right
+            DrawText(">", card_x + card_w - 30, cy + card_h / 2 - 10, 22,
+                     hov ? SKYBLUE : GRAY);
+ 
+            if (hov && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                launcher_clear_bodies(bodies);
+                const char* err = try_load_preset(i, bodies);
+                if (err) {
+                    snprintf(l->error_msg, sizeof(l->error_msg), "%s", err);
+                } else {
+                    l->error_msg[0] = '\0';
+                    generic_stack_pop(states, &trash);
+                    generic_stack_push(states, (void*)APP_SIMULATION);
+                    return true;
+                }
+            }
+            cy += spacing;
+        }
+ 
+        // Error message
+        if (l->error_msg[0] != '\0') {
+            DrawText(l->error_msg, card_x, cy + 8, 16, RED);
+        }
+ 
+        if (launcher_button("< Return", 60, sh - 90, 160, 50, (Color){55, 55, 55, 255}))
+            l->su
+b = LAUNCHER_MAIN;
+ 
+        return false;
+    }
+
+    
