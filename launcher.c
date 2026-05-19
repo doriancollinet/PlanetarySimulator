@@ -385,7 +385,7 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
                             60, fy, sw - 120, 44,
                             l->path_field_active);
  
-        // Rappel du format
+        // Reminder of the awaited format of the file
         int fx = 60, info_y = fy + 56;
         DrawText("Awaited format :", fx, info_y, 17, GRAY);
         DrawText("  Line 1 (or after comments #) : N   (number of bodies > 0)",
@@ -397,7 +397,7 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
         DrawText("  Example : Earth,5.972e24,1.496e11,0,0,29780,6.378e6,65,105,225",
                  fx, info_y + 82, 15, (Color){100,180,100,255});
  
-        // Bouton charger
+        // Load button
         bool load = launcher_button("Load", 60, sh - 90, 180, 50,
                                     (Color){0, 110, 55, 255});
         if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) load = true;
