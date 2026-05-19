@@ -51,6 +51,12 @@ void print_trail(body_t* pbody) {
 const char* re_text_state(AppState state) {
     switch 
     (state) {
+        case APP_LAUNCHER_MAIN:
+            return "Launcher (Main)";
+        case APP_LAUNCHER_PRESETS:
+            return "Launcher (Presets)";
+        case APP_LAUNCHER_FILE:
+            return "Launcher (File)";
         case APP_SIMULATION:
             return "Simulation";
         case APP_PAUSED:

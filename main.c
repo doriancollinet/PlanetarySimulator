@@ -23,6 +23,7 @@ int main(void) {
     int screenHeight0 = 1000;
     InitWindow(screenWidth0, screenHeight0, "PlanetarySimulator - Dorian & Séverin");
 
+    //Panels
     ui_launcher_t launcher;
     ui_launcher_init(&launcher);
 
@@ -32,7 +33,7 @@ int main(void) {
     ui_info_panel_t info_panel;
     ui_info_panel_init(&info_panel);
 
-
+    //The list of bodies
     generic_list_t bodies;
     generic_list_init(&bodies, NULL, NULL, NULL);
 
@@ -51,16 +52,15 @@ int main(void) {
 
     //Time parameters
     int target_fps = 144; 
-    // int target_fps = GetMonitorRefreshRate(GetCurrentMonitor()); // Get the monitor refresh rate to set the target FPS of the simulation
     SetTargetFPS(target_fps); // Set our simulation to try run at defined frames-per-second4
     float total_time = 0.0f; // variable to keep track of the simulation total time in seconds
     float multiplier = 100.0f; //Number of days simulated every second (real second)
     float physics_accumulator = 0.0f; //Used to decide the simulation speed with a fixed computing step. It stores time for several steps in one frame.
     float trail_accumulator = 0.0f; //Used to manage the trail independently of the speed. It stores time.
-    float PHYSICS_STEP = 2*8640.0f; // Calculation FIXED time step for the integration method
-    const float TRAIL_STEP = 0.0005*86400.0f;  // One dot of trail is kept from the calculation every "day".
+    float PHYSICS_STEP = 8640.0f; // Calculation FIXED time step for the integration method
+    const float TRAIL_STEP = 86400.0f;  // One dot of trail is kept from the calculation every "day".
 
-    //Other simulation parameters/data
+    //Other simulation parameters & data
     Vector2 p0 = ph_momentum(&bodies);
     double E0 = ph_energy(&bodies);
     int trail_length = 145;
@@ -69,10 +69,11 @@ int main(void) {
     generic_stack_t states; //contains stacked states of the simulation
     int stack_size;
     generic_stack_init(&states, NULL, NULL, NULL);
+    generic_stack_push(&states, (void*)APP_SIMULATION);
     generic_stack_push(&states, (void*)APP_LAUNCHER_MAIN);
-    bool text_hidden = false; // Used to hide/show the text with H key
+    bool text_hidden = false; // Used to hide/show the text with F3 key
     
-    SetExitKey(0); //Disable the default exit key (ESC) so that it can be used to close a panel
+    SetExitKey(0); //Disable the default exit key (ESC) so that it can be used as we want.
     //Main simulation loop
     while (!WindowShouldClose()) { // Detect window close button or ESC key (if no panel is open)
         // 1. Handling of states
@@ -93,7 +94,8 @@ int main(void) {
                 else if (state == APP_ADDING) adding_panel.is_open = false;
                 generic_stack_pop(&states, &previous_state);
                 state = (AppState)generic_stack_peek(&states); // Update state after pop
-            } else break; //stack is empty : simulation has been closed
+            // } else break; //stack is empty : simulation has been closed
+            } else generic_stack_push(&states, (void*)APP_LAUNCHER_MAIN);
         } else if (!is_launcher && IsKeyPressed(KEY_P) && state != APP_EDITTING && state != APP_ADDING) {
             if (!ds_is_paused(&states, &previous_state, true, APP_PAUSED)) generic_stack_push(&states, (void*)APP_PAUSED);
         } else if (!is_launcher && IsKeyPressed(KEY_N) && (state == APP_SIMULATION || state == APP_PAUSED || state == APP_INFO)) {
@@ -143,7 +145,7 @@ int main(void) {
             if (is_launcher) {
                 bool done = ui_launcher_update_and_draw(&launcher, &bodies, &states);
                 if (done) {
-                    // Initialisation suite au chargement
+                    // The launcher has pushed APP_SIMULATION, now initializing physical quantities
                     p0 = ph_momentum(&bodies);
                     E0 = ph_energy(&bodies);
                     camera.offset = (Vector2){ (float)GetScreenWidth()/2.f, (float)GetScreenHeight()/2.f };

@@ -340,7 +340,11 @@ static bool try_apply_edit(ui_info_panel_t* panel)
     // New name : allocation of a copy on the heap
     if (strcmp(b->name, panel->inputs[FIELD_NAME]) != 0) {
         char* new_name = (char*)malloc(strlen(panel->inputs[FIELD_NAME]) + 1);
-        if (new_name) { strcpy(new_name, panel->inputs[FIELD_NAME]); b->name = new_name; }
+        if (new_name) { 
+            strcpy(new_name, panel->inputs[FIELD_NAME]); 
+            free(b->name); // On libère l'ancien nom avant de le remplacer
+            b->name = new_name; 
+        }
     }
     b->mass    = mass;
     b->pos.x   = x;       b->pos.y  = y;
@@ -539,12 +543,11 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodi
             void* data;
             while (elem != NULL) {
                 if ((body_t*)generic_list_data(elem) == b) {
-                    if (prev!=NULL) ds_trail_destroy((body_t*)generic_list_data(elem));
-                    else ds_trail_destroy((body_t*)generic_list_data(generic_list_head(bodies_list)));
+                    ds_trail_destroy(b);
+                    free(b->name);
+                    free(b);
                     generic_list_rem_next(bodies_list, prev, &data);
-                       /* Bodies dynamically allocated (added thanks to the adding panel)
-                       have their lifetime ruled by the system.
-                       Here it is chosen not to free them to avoid double free on stacked bodies. */
+                    
                     if (prev!=NULL) panel->selected = (body_t*)generic_list_data(prev);
                     else if (generic_list_size(bodies_list)>0) panel->selected = (body_t*)generic_list_data(generic_list_head(bodies_list));
                     else {

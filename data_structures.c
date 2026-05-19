@@ -73,6 +73,8 @@ void ds_bodies_list_destroy(generic_list_t bodies) {
     for(generic_list_elmt_t* current = generic_list_head(&bodies); current!=NULL; current=generic_list_next(current)) {
         body_t* bcurrent = (body_t*)generic_list_data(current);
         ds_trail_destroy(bcurrent);
+        free(bcurrent->name);
+        free(bcurrent);
     }
     generic_list_destroy(&bodies);
 }

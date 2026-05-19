@@ -100,6 +100,8 @@ void launcher_clear_bodies(generic_list_t* bodies)
     for (generic_list_elmt_t* e = generic_list_head(bodies); e != NULL; e = generic_list_next(e)) {
         body_t* b = (body_t*)generic_list_data(e);
         ds_trail_destroy(b);
+        free(b->name);
+        free(b);
     }
     generic_list_destroy(bodies);
     generic_list_init(bodies, NULL, NULL, NULL);
@@ -301,8 +303,7 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
         if (launcher_button(" Empty simulator", bx, by + 2 * sp, bw, bh,
                             (Color){50, 50, 55, 255})) {
             launcher_clear_bodies(bodies);
-            generic_stack_pop(states, &trash);           // pop APP_LAUNCHER_MAIN
-            generic_stack_push(states, (void*)APP_SIMULATION);
+            generic_stack_pop(states, &trash); // pop APP_LAUNCHER_MAIN
             return true;
         }
  
@@ -349,7 +350,6 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
                     // On vide la pile du launcher avant de lancer la simu
                     generic_stack_pop(states, &trash); // pop PRESETS
                     generic_stack_pop(states, &trash); // pop MAIN
-                    generic_stack_push(states, (void*)APP_SIMULATION);
                     return true;
                 }
             }
@@ -419,7 +419,6 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
                     // On vide la pile du launcher avant de lancer la simu
                     generic_stack_pop(states, &trash); // pop FILE
                     generic_stack_pop(states, &trash); // pop MAIN
-                    generic_stack_push(states, (void*)APP_SIMULATION);
                     return true;
                 }
             }
