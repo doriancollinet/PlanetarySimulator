@@ -1,21 +1,3 @@
-# Système TRAPPIST-1 — naine rouge ultra-froide + 7 exoplanètes
-# Découvert en 2017, 3 planètes dans la zone habitable.
-#
-# Masse de TRAPPIST-1 : 0.0898 * M_soleil = 1.786e29 kg
-# G*M = 6.674e-11 * 1.786e29 = 1.191e19 m³/s²
-#
-# Demi-grands axes (en UA puis en mètres) et vitesses circulaires v = sqrt(G*M/a) :
-#   b : 0.01154 UA = 1.726e9 m  → v ≈  83 017 m/s
-#   c : 0.01580 UA = 2.364e9 m  → v ≈  70 979 m/s
-#   d : 0.02227 UA = 3.332e9 m  → v ≈  59 800 m/s
-#   e : 0.02925 UA = 4.376e9 m  → v ≈  52 154 m/s  (zone habitable)
-#   f : 0.03849 UA = 5.759e9 m  → v ≈  45 485 m/s  (zone habitable)
-#   g : 0.04683 UA = 7.005e9 m  → v ≈  41 243 m/s  (zone habitable)
-#   h : 0.06189 UA = 9.259e9 m  → v ≈  35 861 m/s
-#
-# Les planètes sont placées le long de l'axe X, vitesse en Y.
-# Les masses planétaires sont estimées d'après les données de transit.
-# Format : nom,masse(kg),x(m),y(m),vx(m/s),vy(m/s),rayon(m),R,G,B
 8
 TRAPPIST-1,1.786e29,0,0,0,0,84000000,255,80,20
 TRAPPIST-1b,5.0e24,1726000000,0,0,83017,734400,255,120,80

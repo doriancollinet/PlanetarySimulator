@@ -1,8 +1,3 @@
-# Ceinture d'asteroides etendue + cometes
-# Soleil + planetes internes + Jupiter + 102 asteroides + 15 cometes
-# Total : 123 corps
-#
-# Format : nom,masse(kg),x(m),y(m),vx(m/s),vy(m/s),rayon(m),R,G,B
 123
 Sun,1.989000e+30,0.000000e+00,0.000000e+00,0.000000e+00,0.000000e+00,6.963420e+08,255,165,0
 Mercury,3.301000e+23,5.789520e+10,0.000000e+00,-0.000000e+00,4.788387e+04,2.440000e+06,128,128,128
