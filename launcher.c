@@ -366,4 +366,73 @@ b = LAUNCHER_MAIN;
         return false;
     }
 
-    
+    /* ----------------------------------------------------------------
+       LOAD A FILE
+       ---------------------------------------------------------------- */
+    if (l->sub == LAUNCHER_FILE) {
+        DrawText("Load a file",
+                 60, sh / 5, 28, SKYBLUE);
+        DrawLine(60, sh / 5 + 36, sw - 60, sh / 5 + 36, (Color){50, 50, 50, 255});
+ 
+        // Champ de saisie du chemin
+        int fy = sh / 2 - 50;
+        DrawText("Path to the file (.csv) :", 60, fy - 28, 19, LIGHTGRAY);
+ 
+        Rectangle field_rect = { 60.0f, (float)fy, (float)(sw - 120), 44.0f };
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+            l->path_field_active = CheckCollisionPointRec(GetMousePosition(), field_rect);
+ 
+        launcher_text_field(l->file_path, LAUNCHER_PATH_LEN,
+                            60, fy, sw - 120, 44,
+                            l->path_field_active);
+ 
+        // Rappel du format
+        int fx = 60, info_y = fy + 56;
+        DrawText("Awaited format :", fx, info_y, 17, GRAY);
+        DrawText("  Line 1 (or after comments #) : N   (number of bodies > 0)",
+                 fx, info_y + 22, 15, (Color){140,140,140,255});
+        DrawText("  Following lines : name,mass,x,y,vx,vy,radius,R,G,B",
+                 fx, info_y + 42, 15, (Color){140,140,140,255});
+        DrawText("  mass > 0, radius > 0   |   R, G, B : entire numbers 0-255",
+                 fx, info_y + 62, 15, (Color){140,140,140,255});
+        DrawText("  Example : Earth,5.972e24,1.496e11,0,0,29780,6.378e6,65,105,225",
+                 fx, info_y + 82, 15, (Color){100,180,100,255});
+ 
+        // Bouton charger
+        bool load = launcher_button("Load", 60, sh - 90, 180, 50,
+                                    (Color){0, 110, 55, 255});
+        if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) load = true;
+ 
+        if (load) {
+            if (strlen(l->file_path) == 0) {
+                snprintf(l->error_msg, sizeof(l->error_msg),
+                         "Please enter the path to a file.");
+            } else {
+                launcher_clear_bodies(bodies);
+                const char* err = load_bodies_from_file(l->file_path, bodies);
+                if (err) {
+                    snprintf(l->error_msg, sizeof(l->error_msg), "%s", err);
+                    launcher_clear_bodies(bodies); // cleans if partial load
+                } else {
+                    l->error_msg[0] = '\0';
+                    generic_stack_pop(states, &trash);
+                    generic_stack_push(states, (void*)APP_SIMULATION);
+                    return true;
+                }
+            }
+        }
+ 
+        // Error message
+        if (l->error_msg[0] != '\0') {
+            DrawText(l->error_msg, 60, sh - 130, 16, RED);
+        }
+ 
+        if (launcher_button("< Return", 260, sh - 90, 160, 50,
+                            (Color){55, 55, 55, 255}))
+            l->sub = LAUNCHER_MAIN;
+ 
+        return false;
+    }
+ 
+    return false;
+}
