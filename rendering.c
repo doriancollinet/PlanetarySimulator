@@ -117,15 +117,15 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, float total_ti
         re_draw_line("- TAB : next field", &cursor, col);
         re_draw_line("- SHIFT+TAB : previous field", &cursor, col);
         cursor.y+=cursor.fontSize*3/2;
-        re_draw_line("- ENTER : Confirm & exit", &cursor, col);
-        re_draw_line("- ESC : Cancel & exit", &cursor, col);
+        re_draw_line("- ENTER : onfirm & exit", &cursor, col);
+        re_draw_line("- ESC : ancel & exit", &cursor, col);
     }
     if (generic_stack_size(states) > 1) {
         if (state == APP_PAUSED) {
             re_draw_line("- ESC : resume", &cursor, col);
         } else if (state!=APP_ADDING && state!=APP_EDITTING) re_draw_line("- ESC : exit panel", &cursor, col);
     } else {
-        re_draw_line("- ESC : exit simulation", &cursor, col);
+        re_draw_line("- ESC : open launcher", &cursor, col);
     }
     cursor.y += cursor.fontSize * 3 / 2;
 

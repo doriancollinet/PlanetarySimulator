@@ -300,16 +300,23 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
             generic_stack_push(states, (void*)APP_LAUNCHER_FILE);
             l->error_msg[0] = '\0';
         }
-        if (launcher_button(" Empty simulator", bx, by + 2 * sp, bw, bh,
+        if (launcher_button("Empty simulator", bx, by + 2 * sp, bw, bh,
                             (Color){50, 50, 55, 255})) {
             launcher_clear_bodies(bodies);
             generic_stack_pop(states, &trash); // pop APP_LAUNCHER_MAIN
             return true;
         }
+        if (launcher_button("Exit simulation", bx, by + 4 * sp, bw, bh, 
+                            (Color){150, 0, 0, 255})) {
+            launcher_clear_bodies(bodies);
+            generic_stack_pop(states, &trash); // pop APP_LAUNCHER_MAIN
+            generic_stack_pop(states, &trash); // pop APP_SIMULATION
+            return true;
+        }
  
         // Keyboard control : ESC -> quit
-        DrawText("ESC : quit", bx + bw - MeasureText("ESC : quit", 16) - 8,
-                 sh - 36, 16, DARKGRAY);
+        DrawText("ESC : resume", (sw - MeasureText("ESC : resume", 18)) / 2,
+                 sh - 36, 18, DARKGRAY);
         return false;
     }
 

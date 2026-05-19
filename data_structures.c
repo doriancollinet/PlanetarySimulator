@@ -59,10 +59,9 @@ bool ds_bodies_list_remove(generic_list_t* bodies_list, struct body* body1) {
     return false;
 }
 void ds_trail_destroy(body_t* body) {
-    generic_queue_t queue = body->trail;
-    while (generic_queue_size(&queue)>0) {
+    while (generic_queue_size(&body->trail) > 0) {
         void* pos;
-        generic_queue_dequeue(&queue, &pos);
+        generic_queue_dequeue(&body->trail, &pos);
         free(pos);
     }
     generic_queue_destroy(&body->trail);
