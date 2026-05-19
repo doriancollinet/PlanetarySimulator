@@ -19,19 +19,9 @@
 #define LAUNCHER_PATH_LEN 512    // maximum length of the name of the file
 
 /**
- * @brief Internal substate of the launcher
- */
-typedef enum {
-    LAUNCHER_MAIN,      // Main menu (3 buttons)
-    LAUNCHER_PRESETS,   // List of presets
-    LAUNCHER_FILE,      // Load file
-} LauncherSub;
-
-/**
  * @brief Structure that represents the state of the launcher.
  */
 typedef struct {
-    LauncherSub sub;
     char        file_path[LAUNCHER_PATH_LEN]; // file path typed by the user
     bool        path_field_active;
     char        error_msg[256];               // error message

@@ -232,7 +232,6 @@ static const char* try_load_preset(int idx, generic_list_t* bodies)
  
 void ui_launcher_init(ui_launcher_t* l)
 {
-    l->sub                = LAUNCHER_MAIN;
     l->file_path[0]       = '\0';
     l->path_field_active  = true;
     l->error_msg[0]       = '\0';
@@ -244,6 +243,7 @@ void ui_launcher_init(ui_launcher_t* l)
  
 bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, generic_stack_t* states)
 {
+    AppState state = (AppState)generic_stack_peek(states);
     int sw = GetScreenWidth();
     int sh = GetScreenHeight();
     float t = (float)GetTime();
@@ -282,7 +282,7 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
     /* ----------------------------------------------------------------
        MAIN MENU
        ---------------------------------------------------------------- */
-    if (l->sub == LAUNCHER_MAIN) {
+    if (state == APP_LAUNCHER_MAIN) {
         int bw = 440, bh = 62;
         int bx = (sw - bw) / 2;
         int by = sh / 2 - 20;
@@ -290,18 +290,18 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
  
         if (launcher_button("Presets", bx, by, bw, bh,
                             (Color){0, 70, 150, 255})) {
-            l->sub          = LAUNCHER_PRESETS;
+            generic_stack_push(states, (void*)APP_LAUNCHER_PRESETS);
             l->error_msg[0] = '\0';
         }
         if (launcher_button("Load a file", bx, by + sp, bw, bh,
                             (Color){0, 110, 55, 255})) {
-            l->sub          = LAUNCHER_FILE;
+            generic_stack_push(states, (void*)APP_LAUNCHER_FILE);
             l->error_msg[0] = '\0';
         }
         if (launcher_button(" Empty simulator", bx, by + 2 * sp, bw, bh,
                             (Color){50, 50, 55, 255})) {
             launcher_clear_bodies(bodies);
-            generic_stack_pop(states, &trash);           // pop APP_LAUNCHER from the AppStates stack
+            generic_stack_pop(states, &trash);           // pop APP_LAUNCHER_MAIN
             generic_stack_push(states, (void*)APP_SIMULATION);
             return true;
         }
@@ -315,7 +315,7 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
 /* ----------------------------------------------------------------
        LIST OF PRESETS
        ---------------------------------------------------------------- */
-    if (l->sub == LAUNCHER_PRESETS) {
+    if (state == APP_LAUNCHER_PRESETS) {
         DrawText("Choose a preset",
                  60, sh / 5, 28, SKYBLUE);
         DrawLine(60, sh / 5 + 36, sw - 60, sh / 5 + 36, (Color){50, 50, 50, 255});
@@ -346,7 +346,9 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
                     snprintf(l->error_msg, sizeof(l->error_msg), "%s", err);
                 } else {
                     l->error_msg[0] = '\0';
-                    generic_stack_pop(states, &trash);
+                    // On vide la pile du launcher avant de lancer la simu
+                    generic_stack_pop(states, &trash); // pop PRESETS
+                    generic_stack_pop(states, &trash); // pop MAIN
                     generic_stack_push(states, (void*)APP_SIMULATION);
                     return true;
                 }
@@ -360,7 +362,7 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
         }
  
         if (launcher_button("< Return", 60, sh - 90, 160, 50, (Color){55, 55, 55, 255}))
-            l->sub = LAUNCHER_MAIN;
+            generic_stack_pop(states, &trash);
  
         return false;
     }
@@ -368,7 +370,7 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
     /* ----------------------------------------------------------------
        LOAD A FILE
        ---------------------------------------------------------------- */
-    if (l->sub == LAUNCHER_FILE) {
+    if (state == APP_LAUNCHER_FILE) {
         DrawText("Load a file",
                  60, sh / 5, 28, SKYBLUE);
         DrawLine(60, sh / 5 + 36, sw - 60, sh / 5 + 36, (Color){50, 50, 50, 255});
@@ -414,7 +416,9 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
                     launcher_clear_bodies(bodies); // cleans if partial load
                 } else {
                     l->error_msg[0] = '\0';
-                    generic_stack_pop(states, &trash);
+                    // On vide la pile du launcher avant de lancer la simu
+                    generic_stack_pop(states, &trash); // pop FILE
+                    generic_stack_pop(states, &trash); // pop MAIN
                     generic_stack_push(states, (void*)APP_SIMULATION);
                     return true;
                 }
@@ -428,7 +432,7 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
  
         if (launcher_button("< Return", 260, sh - 90, 160, 50,
                             (Color){55, 55, 55, 255}))
-            l->sub = LAUNCHER_MAIN;
+            generic_stack_pop(states, &trash);
  
         return false;
     }

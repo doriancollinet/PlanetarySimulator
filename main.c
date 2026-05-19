@@ -64,12 +64,12 @@ int main(void) {
     Vector2 p0 = ph_momentum(&bodies);
     double E0 = ph_energy(&bodies);
     int trail_length = 145;
-    AppState state = APP_LAUNCHER; //designates the current state of the application
+    AppState state = APP_LAUNCHER_MAIN; //designates the current state of the application
     void* previous_state; //Used as a trash because of how pop function works
     generic_stack_t states; //contains stacked states of the simulation
     int stack_size;
     generic_stack_init(&states, NULL, NULL, NULL);
-    generic_stack_push(&states, (void*)APP_LAUNCHER);
+    generic_stack_push(&states, (void*)APP_LAUNCHER_MAIN);
     bool text_hidden = false; // Used to hide/show the text with H key
     
     SetExitKey(0); //Disable the default exit key (ESC) so that it can be used to close a panel
@@ -83,28 +83,7 @@ int main(void) {
             break; //stack is empty : simulation has been closed
         }
         state = (AppState)generic_stack_peek(&states);
-
-        if (state == APP_LAUNCHER) {
-            BeginDrawing();
-                bool done = ui_launcher_update_and_draw(&launcher, &bodies, &states);
-            EndDrawing();
-            if (IsKeyPressed(KEY_ESCAPE) && launcher.sub==LAUNCHER_MAIN) generic_stack_pop(&states, &previous_state);
- 
-            if (done) {
-                // The launcher has pushed APP_SIMULATION, now initializing physical quantities
-                p0 = ph_momentum(&bodies);
-                E0 = ph_energy(&bodies);
-                // Centers the camera
-                camera.offset = (Vector2){ (float)GetScreenWidth()/2.f, (float)GetScreenHeight()/2.f };
-                total_time          = 0.0f;
-                physics_accumulator = 0.0f;
-                trail_accumulator   = 0.0f;
-                multiplier          = 100.0f;
-                target              = NULL;
-            }
-            continue;
-        }
-
+        bool is_launcher = (state == APP_LAUNCHER_MAIN || state == APP_LAUNCHER_PRESETS || state == APP_LAUNCHER_FILE);
 
         //Handling of transition inputs
         if (IsKeyPressed(KEY_ESCAPE)) { //ESCAPE IS MANADGED HERE. ADD NEW PANELS IF NECESSARY
@@ -115,23 +94,23 @@ int main(void) {
                 generic_stack_pop(&states, &previous_state);
                 state = (AppState)generic_stack_peek(&states); // Update state after pop
             } else break; //stack is empty : simulation has been closed
-        } else if (IsKeyPressed(KEY_P) && state != APP_EDITTING && state != APP_ADDING) {
+        } else if (!is_launcher && IsKeyPressed(KEY_P) && state != APP_EDITTING && state != APP_ADDING) {
             if (!ds_is_paused(&states, &previous_state, true, APP_PAUSED)) generic_stack_push(&states, (void*)APP_PAUSED);
-        } else if (IsKeyPressed(KEY_N) && (state == APP_SIMULATION || state == APP_PAUSED || state == APP_INFO)) {
+        } else if (!is_launcher && IsKeyPressed(KEY_N) && (state == APP_SIMULATION || state == APP_PAUSED || state == APP_INFO)) {
             ui_adding_panel_open(&adding_panel);
             generic_stack_push(&states, (void*)APP_ADDING);
         } // no "else" because this one is not exclusive
-        if ((IsKeyPressed(KEY_T)) && state != APP_EDITTING && state != APP_ADDING) {
+        if (!is_launcher && (IsKeyPressed(KEY_T)) && state != APP_EDITTING && state != APP_ADDING) {
             if (state == APP_INFO && target != info_panel.selected) target = info_panel.selected;
             else target = NULL;
         }
         
         // 2. Update physics & camera
         //--------------------------------------------------------------------------------------
-        if (state != APP_ADDING && state != APP_EDITTING)
+        if (!is_launcher && state != APP_ADDING && state != APP_EDITTING)
             re_zoom_pan_fullscreen(&camera, &zoom, zoomSpeed);
 
-        if (!ds_is_paused(&states, &previous_state, false, APP_PAUSED) && state != APP_ADDING && state != APP_EDITTING) {
+        if (!is_launcher && !ds_is_paused(&states, &previous_state, false, APP_PAUSED) && state != APP_ADDING && state != APP_EDITTING) {
             physics_accumulator += GetFrameTime() * multiplier * 86400.0f; //total time that has to be computed for this frame ("+" rather than "=" so futures frames can compensate)
             
             float current_step = (multiplier >= 0) ? PHYSICS_STEP : -PHYSICS_STEP; //needed to allow negative timesteps (go back in time)
@@ -158,25 +137,35 @@ int main(void) {
 
         // 3. Rendering
         //--------------------------------------------------------------------------------------
-        //Text
-        if (IsKeyPressed(KEY_F3)) text_hidden = !text_hidden;
-        if (!text_hidden) re_draw_text(&bodies, p0, E0, total_time, multiplier, PHYSICS_STEP, trail_length, &states, target, &info_panel);
-
-        // Update target
-        if (target) camera.target = ph_get_extrapolated_position(target, physics_accumulator);
-
         // Drawing
         BeginDrawing();
             ClearBackground(BLACK);
-            BeginMode2D(camera);
-                re_draw2D_elts(&bodies, camera, physics_accumulator);
-            EndMode2D();
+            if (is_launcher) {
+                bool done = ui_launcher_update_and_draw(&launcher, &bodies, &states);
+                if (done) {
+                    // Initialisation suite au chargement
+                    p0 = ph_momentum(&bodies);
+                    E0 = ph_energy(&bodies);
+                    camera.offset = (Vector2){ (float)GetScreenWidth()/2.f, (float)GetScreenHeight()/2.f };
+                    total_time = 0.0f; physics_accumulator = 0.0f; trail_accumulator = 0.0f;
+                    multiplier = 100.0f; target = NULL;
+                }
+            } else {
+                // Text
+                if (IsKeyPressed(KEY_F3)) text_hidden = !text_hidden;
+                if (!text_hidden) re_draw_text(&bodies, p0, E0, total_time, multiplier, PHYSICS_STEP, trail_length, &states, target, &info_panel);
 
-            ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open, &states, target, physics_accumulator);
+                // Update target
+                if (target) camera.target = ph_get_extrapolated_position(target, physics_accumulator);
 
-            //Update & draw panels
-            ui_info_panel_update_and_draw(&info_panel, &bodies, &target, trail_length, state, &states);
-            ui_adding_panel_update_and_draw(&adding_panel, &bodies, &states);
+                BeginMode2D(camera);
+                    re_draw2D_elts(&bodies, camera, physics_accumulator);
+                EndMode2D();
+
+                ui_hover_and_click(&bodies, camera, &info_panel, adding_panel.is_open, &states, target, physics_accumulator);
+                ui_info_panel_update_and_draw(&info_panel, &bodies, &target, trail_length, state, &states);
+                ui_adding_panel_update_and_draw(&adding_panel, &bodies, &states);
+            }
         EndDrawing();      
     }
 
