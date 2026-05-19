@@ -225,3 +225,90 @@ static const char* try_load_preset(int idx, generic_list_t* bodies)
  
     return load_bodies_from_file(fullPath, bodies);
 }
+
+/* ======================================================================
+   INITIALIZATION
+   ====================================================================== */
+ 
+void ui_launcher_init(ui_launcher_t* l)
+{
+    l->sub                = LAUNCHER_MAIN;
+    l->file_path[0]       = '\0';
+    l->path_field_active  = true;
+    l->error_msg[0]       = '\0';
+}
+ 
+/* ======================================================================
+   LAUNCHER
+   ====================================================================== */
+ 
+bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, generic_stack_t* states)
+{
+    int sw = GetScreenWidth();
+    int sh = GetScreenHeight();
+    float t = (float)GetTime();
+ 
+    // Background
+    DrawRectangleGradientV(0, 0, sw, sh,
+        (Color){4, 6, 22, 255},
+        (Color){12, 4, 30, 255});
+ 
+    // Some decorative stars
+    for (int i = 0; i < 80; i++) {
+        int sx = (int)((i * 137 + 53) % sw);
+        int sy = (int)((i * 251 + 17) % sh);
+        unsigned char brightness = 80 + (unsigned char)((i * 73) % 130);
+        DrawPixel(sx, sy, (Color){brightness, brightness, brightness, 255});
+    }
+ 
+    // Title
+    const char* title = "PLANETARY SIMULATOR";
+    int title_size    = 52;
+    int tw            = MeasureText(title, title_size);
+    unsigned char pulse = (unsigned char)(195 + 55 * sinf(t * 1.6f));
+    DrawText(title, (sw - tw) / 2, sh / 7, title_size,
+             (Color){pulse, (unsigned char)(pulse / 3), 0, 255});
+ 
+    const char* sub = "by Dorian & Severin";
+    int stw = MeasureText(sub, 20);
+    DrawText(sub, (sw - stw) / 2, sh / 7 + title_size + 12, 20, GRAY);
+ 
+    // Line under the title
+    DrawLine(sw / 4, sh / 7 + title_size + 44, 3 * sw / 4, sh / 7 + title_size + 44,
+             (Color){60, 60, 60, 255});
+ 
+    void* trash; // For generic_stack_pop
+
+    /* ----------------------------------------------------------------
+       MAIN MENU
+       ---------------------------------------------------------------- */
+    if (l->sub == LAUNCHER_MAIN) {
+        int bw = 440, bh = 62;
+        int bx = (sw - bw) / 2;
+        int by = sh / 2 - 20;
+        int sp = 82; // vertical spacing between buttons
+ 
+        if (launcher_button("Presets", bx, by, bw, bh,
+                            (Color){0, 70, 150, 255})) {
+            l->sub          = LAUNCHER_PRESETS;
+            l->error_msg[0] = '\0';
+        }
+        if (launcher_button("Load a file", bx, by + sp, bw, bh,
+                            (Color){0, 110, 55, 255})) {
+            l->sub          = LAUNCHER_FILE;
+            l->error_msg[0] = '\0';
+        }
+        if (launcher_button(" Empty simulator", bx, by + 2 * sp, bw, bh,
+                            (Color){50, 50, 55, 255})) {
+            launcher_clear_bodies(bodies);
+            generic_stack_pop(states, &trash);           // pop APP_LAUNCHER from the AppStates stack
+            generic_stack_push(states, (void*)APP_SIMULATION);
+            return true;
+        }
+ 
+        // Keyboard control : ESC -> quit
+        DrawText("ESC : quit", bx + bw - MeasureText("ESC : quit", 16) - 8,
+                 sh - 36, 16, DARKGRAY);
+        return false;
+    }
+
