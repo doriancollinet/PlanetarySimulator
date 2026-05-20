@@ -93,28 +93,23 @@ const char* load_bodies_from_file(const char* path, generic_list_t* bodies, simu
     }
  
     char line[512];
-    int  n        = 0;
-    int  line_num = 0;
+    int n = 0;
+    int line_num = 0;
  
     // Read configuration lines and then the number n
     bool found_n = false;
     while (fgets(line, sizeof(line), f)) {
         line_num++;
-        // Remove spaces at the beginning of a line
         line[strcspn(line, "\r\n")] = '\0';
 
-        // Skip spaces at the front of each line
-        char* ptr = line;
-        while (*ptr == ' ' || *ptr == '\t') ptr++;
-
+        char* ptr = line; //line[0]
+        while (*ptr == ' ' || *ptr == '\t') ptr++; // Skip spaces at the front of each line
         if (*ptr == '\0') continue; // empty line
 
         // Check for configuration lines (starting with #)
         if (*ptr == '#') {
             char key[64], value_str[64];
-            // flexible format : "# KEY=VALUE" ou "#KEY=VALUE"
-            if (sscanf(ptr, "# %63[^=]=%63s", key, value_str) == 2 || 
-                sscanf(ptr, "#%63[^=]=%63s", key, value_str) == 2) {
+            if (sscanf(ptr, "# %63[^=]=%63s", key, value_str) == 2) { // flexible format : handles "# KEY=VALUE" and "#KEY=VALUE"
                 if (strcmp(key, "PHYSICS_STEP") == 0)           config->physics_step = atof(value_str);
                 else if (strcmp(key, "TRAIL_STEP") == 0)       config->trail_step = atof(value_str);
                 else if (strcmp(key, "INITIAL_MULTIPLIER") == 0) config->multiplier = atof(value_str);
@@ -127,8 +122,7 @@ const char* load_bodies_from_file(const char* path, generic_list_t* bodies, simu
 
         if (sscanf(line, "%d", &n) != 1 || n <= 0) {
             fclose(f);
-            snprintf(err, sizeof(err),
-                     "Line %d : invalid number of bodies (must be > 0).", line_num);
+            snprintf(err, sizeof(err), "Line %d : invalid number of bodies (must be > 0).", line_num);
             return err;
         }
         found_n = true;
@@ -155,8 +149,7 @@ const char* load_bodies_from_file(const char* path, generic_list_t* bodies, simu
  
         // Format : name,mass,x,y,vx,vy,radius,R,G,B
         // %63[^,] reads until the coma (spaces are allowed in the name)
-        int parsed = sscanf(line, " %63[^,],%f,%f,%f,%f,%f,%f,%d,%d,%d",
-                            name, &mass, &x, &y, &vx, &vy, &radius, &r, &g, &b);
+        int parsed = sscanf(line, " %63[^,],%f,%f,%f,%f,%f,%f,%d,%d,%d",name, &mass, &x, &y, &vx, &vy, &radius, &r, &g, &b);
  
         if (parsed != 10) {
             fclose(f);
@@ -191,14 +184,12 @@ const char* load_bodies_from_file(const char* path, generic_list_t* bodies, simu
             snprintf(err, sizeof(err), "Line %d : memory error.", line_num);
             return err;
         }
-        strcpy(name_copy, name);
- 
+        strcpy(name_copy, name); 
         Color color = { (unsigned char)r, (unsigned char)g, (unsigned char)b, 255 };
         ds_body_init_from_raw(body, name_copy, mass, x, y, vx, vy, radius, color);
         ds_bodies_list_append(bodies, body);
         loaded++;
     }
- 
     fclose(f);
  
     // Final check
@@ -275,16 +266,14 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
     int title_size    = 52;
     int tw            = MeasureText(title, title_size);
     unsigned char pulse = (unsigned char)(195 + 55 * sinf(t * 1.6f));
-    DrawText(title, (sw - tw) / 2, sh / 7, title_size,
-             (Color){pulse, (unsigned char)(pulse / 3), 0, 255});
+    DrawText(title, (sw - tw) / 2, sh / 7, title_size, (Color){pulse, (unsigned char)(pulse / 3), 0, 255});
  
-    const char* sub = "by Dorian & Severin";
+    const char* sub = "by Dorian & Severin"; //subtitle
     int stw = MeasureText(sub, 20);
     DrawText(sub, (sw - stw) / 2, sh / 7 + title_size + 12, 20, GRAY);
  
     // Line under the title
-    DrawLine(sw / 4, sh / 7 + title_size + 44, 3 * sw / 4, sh / 7 + title_size + 44,
-             (Color){60, 60, 60, 255});
+    DrawLine(sw / 4, sh / 7 + title_size + 44, 3 * sw / 4, sh / 7 + title_size + 44,(Color){60, 60, 60, 255});
  
     void* trash; // For generic_stack_pop
 
@@ -298,7 +287,6 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
         int sp = 82; // vertical spacing between buttons
  
         int current_by = by;
-
         // Reset to last loaded file
         if (l->last_path[0] != '\0') {
             if (launcher_button("Reset to last loaded", bx, current_by, bw, bh, (Color){100, 60, 0, 255})) {
@@ -323,7 +311,7 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
         }
         current_by += sp;
 
-        if (launcher_button("Empty simulator", bx, current_by, bw, bh, (Color){50, 50, 55, 255})) {
+        if (IsKeyPressed(KEY_E) || launcher_button("Empty simulator", bx, current_by, bw, bh, (Color){50, 50, 55, 255})) {
             launcher_clear_bodies(bodies);
             generic_stack_pop(states, &trash);
             return true;
@@ -388,13 +376,9 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
             cy += spacing;
         }
  
-        // Error message
-        if (l->error_msg[0] != '\0') {
-            DrawText(l->error_msg, card_x, cy + 8, 16, RED);
-        }
- 
-        if (launcher_button("< Return", 60, sh - 90, 160, 50, (Color){55, 55, 55, 255}))
-            generic_stack_pop(states, &trash);
+        // Error message & return button
+        if (l->error_msg[0] != '\0') DrawText(l->error_msg, card_x, cy + 8, 16, RED);
+        if (launcher_button("< Return", 60, sh - 90, 160, 50, (Color){55, 55, 55, 255})) generic_stack_pop(states, &trash);
  
         return false;
     }

@@ -102,7 +102,8 @@ int main(void) {
         
         // 2. Update physics & camera
         //--------------------------------------------------------------------------------------
-        if (!is_launcher && state != APP_ADDING && state != APP_EDITTING) re_zoom_pan_fullscreen(&camera, zoomSpeed);
+        if (!is_launcher && state != APP_ADDING && state != APP_EDITTING) re_zoom_and_pan(&camera, zoomSpeed);
+        if (state != APP_ADDING && state != APP_EDITTING) re_fullscreen(&camera);
 
         float effective_step = sim_config.physics_step; //needed to allow negative timesteps (go back in time)
         if (!is_launcher && !ds_is_paused(&states, &previous_state, false, APP_PAUSED) && state != APP_ADDING && state != APP_EDITTING) {

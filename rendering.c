@@ -184,7 +184,7 @@ void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera, float extrapolatio
     }
 }
 
-void re_zoom_pan_fullscreen(Camera2D* camera, float zoomSpeed) {
+void re_zoom_and_pan(Camera2D* camera, float zoomSpeed) {
     float wheel = GetMouseWheelMove();
     if (wheel != 0) {
         Vector2 mouseWorldBefore = GetScreenToWorld2D(GetMousePosition(), *camera);
@@ -203,10 +203,13 @@ void re_zoom_pan_fullscreen(Camera2D* camera, float zoomSpeed) {
         camera->target.x -= delta.x / camera->zoom;
         camera->target.y -= delta.y / camera->zoom;
     }
-            
-    if (IsKeyPressed(KEY_F5)) {
-        ToggleBorderlessWindowed();
-        // Update camera offset to match new screen dimensions
-        camera->offset = (Vector2){ GetScreenWidth()/2.0f, GetScreenHeight()/2.0f };
+}
+
+void re_fullscreen(Camera2D* camera) {
+    if (IsKeyPressed(KEY_F5)) ToggleBorderlessWindowed();
+    if (IsWindowResized()) {
+        camera->offset = (Vector2){ GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
+        int monitor = GetCurrentMonitor();
+        SetWindowPosition((GetMonitorWidth(monitor) - GetScreenWidth()) / 2, (GetMonitorHeight(monitor) - GetScreenHeight()) / 2);
     }
 }

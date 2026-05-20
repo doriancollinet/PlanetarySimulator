@@ -100,6 +100,8 @@ void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera, float extrapolatio
  */
 float re_get_render_radius(Camera2D camera, body_t* b);
 
-void re_zoom_pan_fullscreen(Camera2D* camera, float zoomSpeed);
+void re_zoom_and_pan(Camera2D* camera, float zoomSpeed);
+
+void re_fullscreen(Camera2D* camera);
 
 #endif
