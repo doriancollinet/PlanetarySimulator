@@ -184,16 +184,14 @@ void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera, float extrapolatio
     }
 }
 
-void re_zoom_pan_fullscreen(Camera2D* camera, float *zoom, float zoomSpeed) {
+void re_zoom_pan_fullscreen(Camera2D* camera, float zoomSpeed) {
     float wheel = GetMouseWheelMove();
     if (wheel != 0) {
         Vector2 mouseWorldBefore = GetScreenToWorld2D(GetMousePosition(), *camera);
     
-        if (wheel > 0) *zoom *= zoomSpeed;
-        if (wheel < 0) *zoom /= zoomSpeed;
-    
-        camera->zoom = *zoom;
-    
+        if (wheel > 0) camera->zoom *= zoomSpeed;
+        if (wheel < 0) camera->zoom /= zoomSpeed;
+     
         Vector2 mouseWorldAfter = GetScreenToWorld2D(GetMousePosition(), *camera);
     
         camera->target.x += (mouseWorldBefore.x - mouseWorldAfter.x);

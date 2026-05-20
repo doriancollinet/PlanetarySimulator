@@ -28,7 +28,7 @@ static const preset_info_t PRESETS[] = {
     },
     {
         "Asteroids belt",
-        "The Sun + planets + 102 asteroids + 15 comets —  120 bodies",
+        "The Sun + planets + 102 asteroids + 15 comets —  118 bodies",
         "configs/asteroid_belt.csv"
     },
 };

@@ -42,10 +42,8 @@ int main(void) {
     Camera2D camera = {0};
     body_t* target = NULL;
     camera.target = (Vector2){0, 0}; // What we look at (meters)
-    camera.offset = (Vector2){ screenWidth0/2.0f, screenHeight0/2.0f }; // centre of the screen
-    float zoom = 1e-9f;
     float zoomSpeed = 1.1f;
-    camera.zoom = zoom; // conversion m -> pixels (1e11 -> 100 pixels) : links the physical space to the screen pixels !
+    camera.zoom = 1e-9f; // conversion m -> pixels (1e11 -> 100 pixels) : links the physical space to the screen pixels !
     camera.rotation = 0.0f;
     ToggleBorderlessWindowed();
     camera.offset = (Vector2){ GetScreenWidth()/2.0f, GetScreenHeight()/2.0f };
@@ -70,7 +68,7 @@ int main(void) {
     
     SetExitKey(0); //Disable the default exit key (ESC) so that it can be used as we want.
     //Main simulation loop
-    while (!WindowShouldClose()) { // Detect window close button or ESC key (if no panel is open)
+    while (!WindowShouldClose()) { // Detects window close button
         // 1. Handling of states
         //--------------------------------------------------------------------------------------
         //Update current state from the stack
@@ -90,7 +88,7 @@ int main(void) {
                 generic_stack_pop(&states, &previous_state);
                 if (generic_stack_size(&states) > 0) state = (AppState)generic_stack_peek(&states);
                 else break;
-            } else if (state == APP_SIMULATION) generic_stack_push(&states, (void*)APP_LAUNCHER_MAIN); // Only open launcher if in simulation
+            } else if (state == APP_SIMULATION) generic_stack_push(&states, (void*)APP_LAUNCHER_MAIN); //open launcher if in simulation
         } else if (!is_launcher && IsKeyPressed(KEY_P) && state != APP_EDITTING && state != APP_ADDING) {
             if (!ds_is_paused(&states, &previous_state, true, APP_PAUSED)) generic_stack_push(&states, (void*)APP_PAUSED);
         } else if (!is_launcher && IsKeyPressed(KEY_N) && (state == APP_SIMULATION || state == APP_PAUSED || state == APP_INFO)) {
@@ -104,7 +102,7 @@ int main(void) {
         
         // 2. Update physics & camera
         //--------------------------------------------------------------------------------------
-        if (!is_launcher && state != APP_ADDING && state != APP_EDITTING) re_zoom_pan_fullscreen(&camera, &zoom, zoomSpeed);
+        if (!is_launcher && state != APP_ADDING && state != APP_EDITTING) re_zoom_pan_fullscreen(&camera, zoomSpeed);
 
         float effective_step = sim_config.physics_step; //needed to allow negative timesteps (go back in time)
         if (!is_launcher && !ds_is_paused(&states, &previous_state, false, APP_PAUSED) && state != APP_ADDING && state != APP_EDITTING) {
@@ -149,7 +147,7 @@ int main(void) {
                     p0 = ph_momentum(&bodies);
                     E0 = ph_energy(&bodies);
                     total_time = 0.0f; physics_accumulator = 0.0f; trail_accumulator = 0.0f;
-                    camera.zoom = zoom = sim_config.zoom; 
+                    camera.zoom = sim_config.zoom; 
                     camera.target = (Vector2){0, 0};
                     target = NULL;
                 }

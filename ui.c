@@ -13,7 +13,7 @@ static const char* FIELD_LABELS[UI_FIELD_COUNT] = {
     "Velocity X (m/s) [ex. 0]",
     "Velocity Y (m/s) [ex. 29780]",
     "Radius (m)     [ex. 6.378e6]",
-    "Color [red/blue/green/orange/yellow/purple/white/gray]"
+    "Color [R,G,B or red/blue/green/orange/yellow/purple/white/gray]"
 };
 
 static const struct { const char* name; Color color; } COLOR_TABLE[] = {
@@ -151,6 +151,8 @@ static body_t* try_create_body(ui_adding_panel_t* panel) {
 
     Color color1 = WHITE;
     bool found = false;
+    int r, g, b;
+
     for (int i = 0; i < COLOR_TABLE_SIZE; i++) {
         if (strcmp(panel->inputs[FIELD_COLOR], COLOR_TABLE[i].name) == 0) {
             color1 = COLOR_TABLE[i].color;
@@ -158,8 +160,13 @@ static body_t* try_create_body(ui_adding_panel_t* panel) {
             break;
         }
     }
+    if (!found && sscanf(panel->inputs[FIELD_COLOR], "%d,%d,%d", &r, &g, &b) == 3) {
+        color1 = (Color){(unsigned char)r, (unsigned char)g, (unsigned char)b, 255};
+        found = true;
+    }
+
     if (!found) {
-        snprintf(panel->error_msg, sizeof(panel->error_msg), "Error: unknown color. Use red/blue/green/orange...");
+        snprintf(panel->error_msg, sizeof(panel->error_msg), "Error: use red/blue/green/orange... or R,G,B");
         return NULL;
     }
 
@@ -287,14 +294,19 @@ static void fill_inputs_from_body(ui_info_panel_t* panel, const body_t* b)
     snprintf(panel->inputs[FIELD_VY],     UI_MAX_INPUT_LEN, "%g", b->vel.y);
     snprintf(panel->inputs[FIELD_RADIUS], UI_MAX_INPUT_LEN, "%g", b->radius);
 
+    panel->inputs[FIELD_COLOR][0] = '\0'; //reset
+    bool found = false;
     for (int i=0; i < COLOR_TABLE_SIZE; i++) {
         if (colors_equals(COLOR_TABLE[i].color,b->color)) {
             snprintf(panel->inputs[FIELD_COLOR], UI_MAX_INPUT_LEN,
                      "%s", COLOR_TABLE[i].name);
+            found = true;
             break;
         }
     }
-
+    if (!found) {
+        snprintf(panel->inputs[FIELD_COLOR], UI_MAX_INPUT_LEN, "%d,%d,%d", b->color.r, b->color.g, b->color.b);
+    }
 }
 
 // Applies modifications to the body. Returns false if error.
@@ -322,6 +334,8 @@ static bool try_apply_edit(ui_info_panel_t* panel)
 
     Color color1 = WHITE;
     bool  found  = false;
+    int r, g, b;
+
     for (int i = 0; i < COLOR_TABLE_SIZE; i++) {
         if (strcmp(panel->inputs[FIELD_COLOR], COLOR_TABLE[i].name) == 0) {
             color1 = COLOR_TABLE[i].color;
@@ -329,28 +343,34 @@ static bool try_apply_edit(ui_info_panel_t* panel)
             break;
         }
     }
+
+    if (!found && sscanf(panel->inputs[FIELD_COLOR], "%d,%d,%d", &r, &g, &b) == 3) {
+        color1 = (Color){(unsigned char)r, (unsigned char)g, (unsigned char)b, 255};
+        found = true;
+    }
+
     if (!found) {
         snprintf(panel->error_msg, sizeof(panel->error_msg),
                  "Unknown color -> red/blue/green/orange/yellow/purple/white/gray");
         return false;
     }
 
-    body_t* b = panel->selected;
+    body_t* bo = panel->selected;
 
     // New name : allocation of a copy on the heap
-    if (strcmp(b->name, panel->inputs[FIELD_NAME]) != 0) {
+    if (strcmp(bo->name, panel->inputs[FIELD_NAME]) != 0) {
         char* new_name = (char*)malloc(strlen(panel->inputs[FIELD_NAME]) + 1);
         if (new_name) { 
             strcpy(new_name, panel->inputs[FIELD_NAME]); 
-            free(b->name); // On libère l'ancien nom avant de le remplacer
-            b->name = new_name; 
+            free(bo->name); // On libère l'ancien nom avant de le remplacer
+            bo->name = new_name; 
         }
     }
-    b->mass    = mass;
-    b->pos.x   = x;       b->pos.y  = y;
-    b->vel.x   = vx;      b->vel.y  = vy;
-    b->radius  = radius;
-    b->color   = color1;
+    bo->mass    = mass;
+    bo->pos.x   = x;       bo->pos.y  = y;
+    bo->vel.x   = vx;      bo->vel.y  = vy;
+    bo->radius  = radius;
+    bo->color   = color1;
     return true;
 }
 
