@@ -77,7 +77,7 @@ int main(void) {
             break; //stack is empty : simulation has been closed
         }
         state = (AppState)generic_stack_peek(&states);
-        bool is_launcher = (state == APP_LAUNCHER_MAIN || state == APP_LAUNCHER_PRESETS || state == APP_LAUNCHER_FILE);
+        bool is_launcher = (state == APP_LAUNCHER_MAIN || state == APP_LAUNCHER_PRESETS || state == APP_LAUNCHER_FILE || state == APP_LAUNCHER_SAVE);
 
         //Handling of transition inputs
         if (IsKeyPressed(KEY_ESCAPE)) { //ESCAPE IS MANADGED HERE. ADD NEW PANELS IF NECESSARY
@@ -142,7 +142,7 @@ int main(void) {
         BeginDrawing();
             ClearBackground(BLACK);
             if (is_launcher) {
-                bool done = ui_launcher_update_and_draw(&launcher, &bodies, &states);
+                bool done = ui_launcher_update_and_draw(&launcher, &bodies, &states, &sim_config);
                 if (done) {
                     sim_config = launcher.loaded_config; // loaded parameters are used !
                     p0 = ph_momentum(&bodies);

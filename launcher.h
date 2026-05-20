@@ -11,6 +11,7 @@
 #include "raylib.h"
 #include "data_structures.h"
 #include "generic_stack.h"
+#include "physics.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -29,6 +30,7 @@ typedef struct {
     FilePathList files;                       // List of files in configs/
     int         selected_idx;                 // Index of the currently selected file
     bool        files_loaded;                 // Flag to know if the list is up to date & not to reload at each frame
+    char        save_name[64];                // Name for the file to save
 } ui_launcher_t;
 
 /**
@@ -40,10 +42,10 @@ void ui_launcher_init(ui_launcher_t* l);
  * @brief Updates and draws the launcher.
  * @return true a configuration has been loaded, then the simulation can start
  */
-bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, generic_stack_t* states);
+bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, generic_stack_t* states, simulation_config_t* current_config);
 
 /**
- * @brief Load bodies from a CSV file.
+ * @brief Loads bodies from a CSV file.
  *
  * @param path is the path to the file (absolute or relative to the executable folder)
  * @param bodies is an initialized and empty list of bodies 
@@ -51,6 +53,16 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
  * @param config is a pointer to the simulation_config_t struct to fill with loaded parameters.
  */
 const char* load_bodies_from_file(const char* path, generic_list_t* bodies, simulation_config_t* config);
+
+/**
+ * @brief Saves current bodies and configuration to a CSV file.
+ * 
+ * @param filename Name of the file (without extension)
+ * @param bodies List of bodies to save
+ * @param config Current simulation configuration
+ * @return const char* NULL if success, error message otherwise
+ */
+const char* save_bodies_to_file(const char* filename, generic_list_t* bodies, simulation_config_t* config);
 
 /**
  * @brief Empty and destroys the list of bodies

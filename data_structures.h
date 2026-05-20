@@ -44,6 +44,7 @@ typedef enum {
     APP_LAUNCHER_MAIN,
     APP_LAUNCHER_PRESETS,
     APP_LAUNCHER_FILE,
+    APP_LAUNCHER_SAVE,
     APP_SIMULATION, // simulation is running, no panel is open
     APP_PAUSED, // simulation is paused, no panel is open
     APP_INFO,

@@ -57,6 +57,8 @@ const char* re_text_state(AppState state) {
             return "Launcher (Presets)";
         case APP_LAUNCHER_FILE:
             return "Launcher (File)";
+        case APP_LAUNCHER_SAVE:
+            return "Launcher (Save)";
         case APP_SIMULATION:
             return "Simulation";
         case APP_PAUSED:
@@ -96,7 +98,7 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, double total_t
     re_draw_line(TextFormat("Multiplier = %.1f days/s", config->multiplier), &cursor, col);
     re_draw_line(TextFormat("Computing step : %.2f h", effective_step/3600.0f), &cursor, col);
     re_draw_line(TextFormat("Trail length : %d", config->trail_length), &cursor, col);
-    re_draw_line(TextFormat("FPS : %d", GetFPS()), &cursor, col);
+    if (state == APP_SIMULATION || state == APP_INFO) re_draw_line(TextFormat("FPS : %d", GetFPS()), &cursor, col);
 
     //Bloc 3 : Dynamic debugging info
     col = LIME;

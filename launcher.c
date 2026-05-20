@@ -73,8 +73,7 @@ void launcher_clear_bodies(generic_list_t* bodies)
     generic_list_init(bodies, NULL, NULL, NULL);
 }
  
-const char* load_bodies_from_file(const char* path, generic_list_t* bodies, simulation_config_t* config)
-{
+const char* load_bodies_from_file(const char* path, generic_list_t* bodies, simulation_config_t* config) {
     // Static buffer for the error message
     static char err[256];
 
@@ -203,6 +202,46 @@ const char* load_bodies_from_file(const char* path, generic_list_t* bodies, simu
  
     return NULL; // success
 }
+
+const char* save_bodies_to_file(const char* filename, generic_list_t* bodies, simulation_config_t* config) {
+    if (strlen(filename) == 0) return "Error: filename is empty.";
+    char path[74];
+    snprintf(path, sizeof(path), "configs/%s.csv", filename);
+    FILE* f = fopen(path, "w");
+    if (!f) return "Error: could not create file.";
+
+    fprintf(f, "# PHYSICS_STEP=%f\n", config->physics_step);
+    fprintf(f, "# TRAIL_STEP=%f\n", config->trail_step);
+    fprintf(f, "# INITIAL_MULTIPLIER=%f\n", config->multiplier);
+    fprintf(f, "# INITIAL_TRAIL_LENGTH=%d\n", config->trail_length);
+    fprintf(f, "# INITIAL_ZOOM=%e\n", config->zoom);
+    fprintf(f, "# MAX_PHYSICS_STEP_FACTOR=%f\n", config->max_physics_step_factor);
+
+    int n = generic_list_size(bodies);
+    fprintf(f, "%d\n", n);
+
+    double cm_x = 0, cm_y = 0, cv_x = 0, cv_y = 0;
+    double total_m;
+    for (generic_list_elmt_t* e = generic_list_head(bodies); e != NULL; e = generic_list_next(e)) {
+        body_t* b = (body_t*)generic_list_data(e);
+        total_m += b->mass;
+        cm_x += (double)b->mass * b->pos.x;
+        cm_y += (double)b->mass * b->pos.y;
+        cv_x += (double)b->mass * b->vel.x;
+        cv_y += (double)b->mass * b->vel.y;
+    }
+    if (total_m > 0) { cm_x /= total_m; cm_y /= total_m; cv_x /= total_m; cv_y /= total_m; }
+
+    for (generic_list_elmt_t* e = generic_list_head(bodies); e != NULL; e = generic_list_next(e)) {
+        body_t* b = (body_t*)generic_list_data(e);
+        fprintf(f, "%s,%g,%e,%e,%e,%e,%g,%d,%d,%d\n",
+                b->name, b->mass, b->pos.x - (float)cm_x, b->pos.y - (float)cm_y,
+                b->vel.x - (float)cv_x, b->vel.y - (float)cv_y,
+                b->radius, b->color.r, b->color.g, b->color.b);
+    }
+    fclose(f);
+    return NULL;
+}
  
 // Loads a preset thanks to its index
 static const char* try_load_preset(int idx, generic_list_t* bodies, simulation_config_t* config)
@@ -241,7 +280,7 @@ void ui_launcher_init(ui_launcher_t* l)
    LAUNCHER
    ====================================================================== */
  
-bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, generic_stack_t* states)
+bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, generic_stack_t* states, simulation_config_t* current_config)
 {
     AppState state = (AppState)generic_stack_peek(states);
     int sw = GetScreenWidth();
@@ -287,13 +326,20 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
         int sp = 82; // vertical spacing between buttons
  
         int current_by = by;
-        // Reset to last loaded file
-        if (l->last_path[0] != '\0') {
-            if (launcher_button("Reset to last loaded", bx, current_by, bw, bh, (Color){100, 60, 0, 255})) {
+        
+        // Reset & Save current
+        if (l->last_path[0] != '\0' || generic_list_size(bodies) > 0) {
+            int bw2 = (l->last_path[0] != '\0') ? (bw - 110) : bw;
+            if (l->last_path[0] != '\0' && launcher_button("Reset simulation", bx, current_by, bw2, bh, (Color){100, 60, 0, 255})) {
                 launcher_clear_bodies(bodies);
                 load_bodies_from_file(l->last_path, bodies, &l->loaded_config);
                 generic_stack_pop(states, &trash);
                 return true;
+            }
+            if (launcher_button("Save", bx + (l->last_path[0] != '\0' ? bw2 + 10 : 0), current_by, (l->last_path[0] != '\0' ? 100 : bw), bh, (Color){0, 80, 120, 255})) {
+                generic_stack_push(states, (void*)APP_LAUNCHER_SAVE);
+                l->error_msg[0] = '\0';
+                l->save_name[0] = '\0';
             }
             current_by += sp;
         }
@@ -461,5 +507,58 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
         return false;
     }
  
+    /* ----------------------------------------------------------------
+       SAVE CURRENT STATE
+       ---------------------------------------------------------------- */
+    if (state == APP_LAUNCHER_SAVE) {
+        DrawText("Save the current state of simulation", 60, sh / 5, 28, SKYBLUE);
+        DrawLine(60, sh / 5 + 36, sw - 60, sh / 5 + 36, (Color){50, 50, 50, 255});
+
+        int bw = 500, bh = 50;
+        int bx = (sw - bw) / 2;
+        int by = sh / 2 - 40;
+
+        DrawText("Enter filename (saved as configs/filename.csv)", bx, by - 30, 20, LIGHTGRAY);
+        Rectangle rect = { (float)bx, (float)by, (float)bw, (float)bh };
+        DrawRectangleRec(rect, (Color){30, 30, 50, 255});
+        DrawRectangleLinesEx(rect, 2.0f, SKYBLUE);
+        
+        char display[70];
+        snprintf(display, sizeof(display), "%s%s", l->save_name, (int)(GetTime()*2)%2==0 ? "|" : "");
+        DrawText(display, bx + 12, by + bh/2 - 11, 22, WHITE);
+
+        int c = GetCharPressed();
+        while (c > 0) {
+            int len = (int)strlen(l->save_name);
+            if (len < 60 && ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == '-')) {
+                l->save_name[len] = (char)c;
+                l->save_name[len+1] = '\0';
+            }
+            c = GetCharPressed();
+        }
+        if (IsKeyPressed(KEY_BACKSPACE)) {
+            int len = (int)strlen(l->save_name);
+            if (len > 0) l->save_name[len-1] = '\0';
+        }
+
+        if (l->error_msg[0] != '\0') DrawText(l->error_msg, bx, by + bh + 15, 18, RED);
+
+        if (launcher_button("Confirm Save", bx, by + bh + 50, 240, 50, (Color){0, 110, 55, 255}) || IsKeyPressed(KEY_ENTER)) {
+            const char* err = save_bodies_to_file(l->save_name, bodies, current_config);
+            if (err) strncpy(l->error_msg, err, 255);
+            else {
+                snprintf(l->last_path, LAUNCHER_PATH_LEN, "configs/%s.csv", l->save_name);
+                l->loaded_config = *current_config;
+                generic_stack_pop(states, &trash);
+            }
+        }
+        
+        if (launcher_button("Cancel", bx + 260, by + bh + 50, 240, 50, (Color){55, 55, 55, 255})) {
+            generic_stack_pop(states, &trash);
+        }
+
+        return false;
+    }
+
     return false;
 }
