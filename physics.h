@@ -27,8 +27,14 @@ void ph_2bodies_acceleration(body_t* body1, body_t* body2, float dt);
  * @brief Calculate the acceleration of each body in a list of bodies due to gravity. It will update the acc field of each body in the list.
  * 
  * @param pbodies is a pointer towards the list of bodies.
+ * @param dt timestep for CPA detection.
+ * @param check_collisions if true, performs collision detection and fusion.
+ * @param target pointer to the target body.
+ * @param info_panel UI info panel.
+ * @param states stack of application states.
+ * @return true if a collision occurred (and a body was deleted), false otherwise.
  */
-void ph_compute_accelerations(generic_list_t* pbodies);
+bool ph_compute_accelerations(generic_list_t* pbodies, float dt, bool check_collisions, body_t** target, ui_info_panel_t* info_panel, generic_stack_t* states);
 
 /**
  * @brief Compute the physics of a list of bodies for a given time step. It will update the position and velocity of each body in the list.
@@ -71,18 +77,5 @@ Vector2 ph_momentum(generic_list_t* pbodies);
  * @return is a double : the total energy of the system in joules (J).
  */
 double ph_energy(generic_list_t* pbodies);
-
-/**
- * @brief computes collisions
- * 
- * @param pbodies list of bodies.
- * @param dt timestep of calculation for physics.
- * @param target targetted body (NULL if no body is targetted).
- * @param info_panel info_panel.
- * @param states stack of states.
- * @return true 
- * @return false 
- */
-bool ph_collisions(generic_list_t* pbodies, float dt, body_t** target, ui_info_panel_t* info_panel, generic_stack_t* states);
 
 #endif

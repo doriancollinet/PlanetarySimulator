@@ -85,7 +85,7 @@ void ph_2bodies_acceleration(body_t* body1, body_t* body2, float dt) {
 //     printf("Number of interactions : %d\n", cpt);
 // }
 
-void ph_compute_accelerations(generic_list_t* pbodies) {
+bool ph_compute_accelerations(generic_list_t* pbodies, float dt, bool check_collisions, body_t** target, ui_info_panel_t* info_panel, generic_stack_t* states) {
     // int cpt = 0;
     // reset acc
     for (generic_list_elmt_t* e = generic_list_head(pbodies); e != NULL; e = generic_list_next(e)) {
@@ -106,6 +106,44 @@ void ph_compute_accelerations(generic_list_t* pbodies) {
             double dx = bj->pos.x - bi->pos.x;
             double dy = bj->pos.y - bi->pos.y;
             double r2 = dx*dx + dy*dy;
+
+            if (check_collisions) {
+                double dvx = bj->vel.x - bi->vel.x;
+                double dvy = bj->vel.y - bi->vel.y;
+                double sum_r = (double)bi->radius + (double)bj->radius;
+                double rel_speed_sq = dvx*dvx + dvy*dvy;
+                bool collision = false;
+
+                if (r2 <= sum_r * sum_r) collision = true;
+                else if (rel_speed_sq > 0) {
+                    double t_closest = -(dx*dvx + dy*dvy) / rel_speed_sq;
+                    if (t_closest > 0 && t_closest <= (double)fabsf(dt)) {
+                        double cdx = dx + dvx * t_closest;
+                        double cdy = dy + dvy * t_closest;
+                        if ((cdx*cdx + cdy*cdy) <= sum_r * sum_r) collision = true;
+                    }
+                }
+
+                if (collision) {
+                    float m1 = bi->mass, m2 = bj->mass;
+                    float new_r = powf(powf(bi->radius, 3.0f) + powf(bj->radius, 3.0f), 1.0f/3.0f);
+                    if (m1 < m2) {
+                        bj->mass += m1;
+                        bj->vel.x = (m1*bi->vel.x + m2*bj->vel.x) / (m1+m2);
+                        bj->vel.y = (m1*bi->vel.y + m2*bj->vel.y) / (m1+m2);
+                        bj->radius = new_r;
+                        ui_body_delete(pbodies, bi, info_panel, states, target);
+                    } else {
+                        bi->mass += m2;
+                        bi->vel.x = (m1*bi->vel.x + m2*bj->vel.x) / (m1+m2);
+                        bi->vel.y = (m1*bi->vel.y + m2*bj->vel.y) / (m1+m2);
+                        bi->radius = new_r;
+                        ui_body_delete(pbodies, bj, info_panel, states, target);
+                    }
+                    return true;
+                }
+            }
+
             double r = sqrt(r2);
             double r3 = r2 * r;
             double factor_i = G * bj->mass / r3;
@@ -121,17 +159,15 @@ void ph_compute_accelerations(generic_list_t* pbodies) {
             // cpt++;
         }
     }
-    // printf("Number of interactions : %d\n", cpt);
+    return false;
 }
 
 void ph_compute_physics(generic_list_t* pbodies, float dt, bool update_trail, int trail_length, body_t** target, ui_info_panel_t* info_panel, generic_stack_t* states) {
-    if (ph_collisions(pbodies, dt, target, info_panel, states)) return;
+    // acc(t) + Collision detection
+    if (ph_compute_accelerations(pbodies, dt, true, target, info_panel, states)) return;
 
     int n = generic_list_size(pbodies);
     double ax[n], ay[n];
-
-    // acc(t)
-    ph_compute_accelerations(pbodies);
 
     // Store acc
     generic_list_elmt_t* current = generic_list_head(pbodies);
@@ -150,7 +186,7 @@ void ph_compute_physics(generic_list_t* pbodies, float dt, bool update_trail, in
     }
 
     // acc(t+dt)
-    ph_compute_accelerations(pbodies);
+    ph_compute_accelerations(pbodies, 0.0f, false, NULL, NULL, NULL);
 
     // vel(t+dt)
     current = generic_list_head(pbodies);
@@ -159,7 +195,7 @@ void ph_compute_physics(generic_list_t* pbodies, float dt, bool update_trail, in
         bcurrent->vel.x += 0.5f * (ax[i] + bcurrent->acc.x) * dt;
         bcurrent->vel.y += 0.5f * (ay[i] + bcurrent->acc.y) * dt;
 
-        // Optimisation : on met à jour la traînée ici pour éviter un nouveau parcours de liste
+        // Optimization : trail is updated here to avoid a useless passing through the list.
         if (update_trail) {
             ph_update_trail(bcurrent, trail_length);
         }
@@ -235,62 +271,4 @@ double ph_energy(generic_list_t* pbodies) {
     }
 
     return Ec + Ep ;
-}
-
-bool ph_collisions(generic_list_t* pbodies, float dt, body_t** target, ui_info_panel_t* info_panel, generic_stack_t* states) {
-    for (generic_list_elmt_t *i = generic_list_head(pbodies); i != NULL; i = generic_list_next(i)) {
-        body_t *bi = (body_t *)generic_list_data(i);
-        for (generic_list_elmt_t *j = generic_list_next(i); j != NULL; j = generic_list_next(j)) {
-            body_t *bj = (body_t *)generic_list_data(j);
-            
-            double dx = bj->pos.x - bi->pos.x;
-            double dy = bj->pos.y - bi->pos.y;
-            double dvx = bj->vel.x - bi->vel.x;
-            double dvy = bj->vel.y - bi->vel.y;
-            
-            double r_sq = dx*dx + dy*dy; //r squared
-            double sum_r = (double)bi->radius + (double)bj->radius;
-            double rel_speed_sq = dvx*dvx + dvy*dvy;
-
-            bool collision = false;
-
-            //static detection
-            if (r_sq <= sum_r * sum_r) {
-                collision = true;
-            } 
-            // 2. dynamic detection (CPA : Closest Point of Approach)
-            else if (rel_speed_sq > 0) {
-                // time when bodies are the closest : t = -(P.V) / |V|^2
-                double t_closest = -(dx*dvx + dy*dvy) / rel_speed_sq;
-                
-                if (t_closest > 0 && t_closest <= (double)fabsf(dt)) {
-                    double closest_dx = dx + dvx * t_closest;
-                    double closest_dy = dy + dvy * t_closest;
-                    if ((closest_dx*closest_dx + closest_dy*closest_dy) <= sum_r * sum_r) collision = true;
-                }
-            }
-            
-            if (collision) {
-                float m1 = bi->mass;
-                float m2 = bj->mass;
-                float new_radius = powf(powf(bi->radius, 3.0f) + powf(bj->radius, 3.0f), 1.0f/3.0f);
-
-                if (m1 < m2) {
-                    bj->mass += m1;
-                    bj->vel.x = (m1*bi->vel.x + m2*bj->vel.x) / (m1+m2);
-                    bj->vel.y = (m1*bi->vel.y + m2*bj->vel.y) / (m1+m2);
-                    bj->radius = new_radius;
-                    ui_body_delete(pbodies, bi, info_panel, states, target);
-                } else {
-                    bi->mass += m2;
-                    bi->vel.x = (m1*bi->vel.x + m2*bj->vel.x) / (m1+m2);
-                    bi->vel.y = (m1*bi->vel.y + m2*bj->vel.y) / (m1+m2);
-                    bi->radius = new_radius;
-                    ui_body_delete(pbodies, bj, info_panel, states, target);
-                }
-                return true;
-            }
-        }
-    }
-    return false;
 }
