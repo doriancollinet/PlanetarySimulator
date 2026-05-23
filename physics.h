@@ -10,6 +10,7 @@
 
 #include <stdio.h>
 #include <math.h>
+#include "ui.h"
 #include "data_structures.h"
 
 
@@ -37,8 +38,7 @@ void ph_compute_accelerations(generic_list_t* pbodies);
  * @param update_trail if true, the trail of each body will be updated.
  * @param trail_length default trail length if not custom.
  */
-void ph_compute_physics(generic_list_t* pbodies, float dt, bool update_trail, int trail_length);
-
+void ph_compute_physics(generic_list_t* pbodies, float dt, bool update_trail, int trail_length, body_t** target, ui_info_panel_t* info_panel, generic_stack_t* states);
 /**
  * @brief Get the extrapolated position of a body based on its current state and a time offset.
  * 
@@ -72,6 +72,17 @@ Vector2 ph_momentum(generic_list_t* pbodies);
  */
 double ph_energy(generic_list_t* pbodies);
 
-
+/**
+ * @brief computes collisions
+ * 
+ * @param pbodies list of bodies.
+ * @param dt timestep of calculation for physics.
+ * @param target targetted body (NULL if no body is targetted).
+ * @param info_panel info_panel.
+ * @param states stack of states.
+ * @return true 
+ * @return false 
+ */
+bool ph_collisions(generic_list_t* pbodies, float dt, body_t** target, ui_info_panel_t* info_panel, generic_stack_t* states);
 
 #endif

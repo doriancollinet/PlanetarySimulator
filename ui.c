@@ -481,6 +481,40 @@ void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
     }
 }
 
+bool ui_body_delete(generic_list_t* bodies_list, body_t* b, ui_info_panel_t* panel, generic_stack_t* states, body_t** target) {
+    // looks for the previous element in the bodies list
+    void* trash;
+    generic_list_elmt_t *prev = NULL;
+    generic_list_elmt_t *elem = generic_list_head(bodies_list);
+    void *data;
+    while (elem != NULL)
+    {
+        if ((body_t *)generic_list_data(elem) == b)
+        {
+            ds_trail_destroy(b);
+            free(b->name);
+            free(b);
+            generic_list_rem_next(bodies_list, prev, &data);
+
+            if (prev != NULL)
+                panel->selected = (body_t *)generic_list_data(prev);
+            else if (generic_list_size(bodies_list) > 0)
+                panel->selected = (body_t *)generic_list_data(generic_list_head(bodies_list));
+            else
+            {
+                panel->is_open = false;
+                panel->selected = NULL;
+                generic_stack_pop(states, &trash);
+            }
+            if (b == *target)
+                *target = panel->selected;
+            return true;
+        }
+        prev = elem;
+        elem = generic_list_next(elem);
+    }
+    return false;
+}
 
 // -----------------------------------------------------------------------
 // Main function : update + draw of the info panel
@@ -557,30 +591,7 @@ bool ui_info_panel_update_and_draw(ui_info_panel_t* panel, generic_list_t*  bodi
 
         if (draw_button("Delete", px + 14, btn_y + 50, pw - 28, 40,
                         (Color){160, 30, 30, 255}) || (IsKeyPressed(KEY_DELETE))) {
-            // looks for the previous element in the bodies list
-            generic_list_elmt_t* prev = NULL;
-            generic_list_elmt_t* elem = generic_list_head(bodies_list);
-            void* data;
-            while (elem != NULL) {
-                if ((body_t*)generic_list_data(elem) == b) {
-                    ds_trail_destroy(b);
-                    free(b->name);
-                    free(b);
-                    generic_list_rem_next(bodies_list, prev, &data);
-                    
-                    if (prev!=NULL) panel->selected = (body_t*)generic_list_data(prev);
-                    else if (generic_list_size(bodies_list)>0) panel->selected = (body_t*)generic_list_data(generic_list_head(bodies_list));
-                    else {
-                        panel->is_open  = false;
-                        panel->selected = NULL;
-                        generic_stack_pop(states, &trash);
-                    }
-                    if(b == *target) *target = panel->selected;
-                    return true;
-                }
-                prev = elem;
-                elem = generic_list_next(elem);
-            }
+        ui_body_delete(bodies_list, b, panel, states, target);
         }
 
         if (draw_button("Close", px + 14, btn_y + 100, pw - 28, 40,

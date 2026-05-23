@@ -124,7 +124,7 @@ int main(void) {
                     trail_accumulator -= sim_config.trail_step;
                 }
                 
-                ph_compute_physics(&bodies, step_to_use, do_trail, sim_config.trail_length);
+                ph_compute_physics(&bodies, step_to_use, do_trail, sim_config.trail_length, &target, &info_panel, &states);
                 physics_accumulator -= step_to_use;
                 total_time += step_to_use;
             }

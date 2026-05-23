@@ -96,6 +96,8 @@ void ui_info_panel_init(ui_info_panel_t* panel);
 void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
                         ui_info_panel_t* info_panel, bool adding_panel_open, generic_stack_t* states, body_t* target, float extrapolation_time);
 
+bool ui_body_delete(generic_list_t* bodies_list, body_t* b, ui_info_panel_t* panel, generic_stack_t* states, body_t** target);
+
 /**
  * @brief Draw the info panel and manages interactions with it
  * @param panel is a pointer towards a struct ui_info_panel
