@@ -77,6 +77,7 @@ void ui_adding_panel_open(ui_adding_panel_t* panel);
  * 
  * @param panel is a pointer towards a struct panel where the user will be able to type some text
  * @param bodies_list is a pointer towards the list of bodies
+ * @param states if the stack of simulation states.
  * @return is a boolean that returns true if the user added a new body
  */
 bool ui_adding_panel_update_and_draw(ui_adding_panel_t* panel, generic_list_t* bodies_list, generic_stack_t* states);
@@ -91,11 +92,29 @@ void ui_info_panel_init(ui_info_panel_t* panel);
 /**
  * @brief Displays the tooltip while the mouse is hover a body and opens the info panel when clicked
  *        Does nothing if the adding panel or the info panel is open
- *        Must be called at each frame
+ *        Must be called at each frame * 
+ * @param bodies_list the list of all simulated bodies
+ * @param camera the camera from Raylib.
+ * @param info_panel UI_info_panel
+ * @param adding_panel_open bool : is the adding panel open ?
+ * @param states the stack of simulation states.
+ * @param target the targetted body
+ * @param extrapolation_time time not calculated yet but bodies are rendered accordingly.
  */
 void ui_hover_and_click(generic_list_t* bodies_list, Camera2D camera,
                         ui_info_panel_t* info_panel, bool adding_panel_open, generic_stack_t* states, body_t* target, float extrapolation_time);
 
+/**
+ * @brief delete a body from the list
+ * 
+ * @param bodies_list the list of bodies.
+ * @param b The body to be deleted
+ * @param panel ui_info_panel
+ * @param states the stack of states
+ * @param target the targetted body.
+ * @return true if it all went well
+ * @return false 
+ */
 bool ui_body_delete(generic_list_t* bodies_list, body_t* b, ui_info_panel_t* panel, generic_stack_t* states, body_t** target);
 
 /**

@@ -335,13 +335,13 @@ bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, gener
         // Reset & Save current
         if (l->last_path[0] != '\0' || generic_list_size(bodies) > 0) {
             int bw2 = (l->last_path[0] != '\0') ? (bw - 110) : bw;
-            if (l->last_path[0] != '\0' && launcher_button("Reset simulation", bx, current_by, bw2, bh, (Color){100, 60, 0, 255})) {
+            if (l->last_path[0] != '\0' && (IsKeyPressed(KEY_R) || launcher_button("Reset simulation", bx, current_by, bw2, bh, (Color){100, 60, 0, 255}))) {
                 launcher_clear_bodies(bodies);
                 load_bodies_from_file(l->last_path, bodies, &l->loaded_config);
                 generic_stack_pop(states, &trash);
                 return true;
             }
-            if (launcher_button("Save", bx + (l->last_path[0] != '\0' ? bw2 + 10 : 0), current_by, (l->last_path[0] != '\0' ? 100 : bw), bh, (Color){0, 80, 120, 255})) {
+            if (IsKeyPressed(KEY_S) || launcher_button("Save", bx + (l->last_path[0] != '\0' ? bw2 + 10 : 0), current_by, (l->last_path[0] != '\0' ? 100 : bw), bh, (Color){0, 80, 120, 255})) {
                 generic_stack_push(states, (void*)APP_LAUNCHER_SAVE);
                 l->error_msg[0] = '\0';
                 l->save_name[0] = '\0';
