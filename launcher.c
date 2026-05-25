@@ -60,6 +60,7 @@ static bool launcher_button(const char* label, int x, int y, int w, int h, Color
    FILE LOAD
    ====================================================================== */
  
+// Clears the bodies list and frees the trails of each body
 void launcher_clear_bodies(generic_list_t* bodies)
 {
     // Free the trails of each body
@@ -73,6 +74,7 @@ void launcher_clear_bodies(generic_list_t* bodies)
     generic_list_init(bodies, NULL, NULL, NULL);
 }
  
+// Loads bodies from a file. Returns NULL on success, or an error message on failure (pointer to a static buffer, so no need to free)
 const char* load_bodies_from_file(const char* path, generic_list_t* bodies, simulation_config_t* config) {
     // Static buffer for the error message
     static char err[256];
@@ -203,6 +205,7 @@ const char* load_bodies_from_file(const char* path, generic_list_t* bodies, simu
     return NULL; // success
 }
 
+// Saves the current bodies and configuration to a file. Returns NULL on success, or an error message on failure (pointer to a static buffer, so no need to free)
 const char* save_bodies_to_file(const char* filename, generic_list_t* bodies, simulation_config_t* config) {
     if (strlen(filename) == 0) return "Error: filename is empty.";
     char path[74];
@@ -259,6 +262,7 @@ static const char* try_load_preset(int idx, generic_list_t* bodies, simulation_c
    INITIALIZATION
    ====================================================================== */
  
+// Initializes the launcher state
 void ui_launcher_init(ui_launcher_t* l)
 {
     l->last_path[0]       = '\0';
@@ -280,6 +284,7 @@ void ui_launcher_init(ui_launcher_t* l)
    LAUNCHER
    ====================================================================== */
  
+// Clears the bodies list and frees the trails of each body
 bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, generic_stack_t* states, simulation_config_t* current_config)
 {
     AppState state = (AppState)generic_stack_peek(states);

@@ -17,7 +17,7 @@ void ds_body_init(body_t* body1, char* name, float* mass, float* x, float* y, fl
     generic_queue_init(&(body1->trail),NULL,NULL,NULL);
 }
 
-// Initialisation of a body through pointers. It has already been declared.
+// Initialisation of a body through values. It has already been declared.
 void ds_body_init_from_raw(body_t* body1, char* name, float mass, float x, float y, float vx, float vy, float radius, Color color) {
     body1->name = name;
     body1->mass = mass;

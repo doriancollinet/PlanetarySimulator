@@ -19,7 +19,7 @@
 #include "ui.h"
 
 /**
- * @brief Structure representing a text cursor to render text easily on the screen.
+ * @brief Structure representing a text cursor to render lines of text easily on the screen.
  * 
  */
 typedef struct {
@@ -100,8 +100,20 @@ void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera, float extrapolatio
  */
 float re_get_render_radius(Camera2D camera, body_t* b);
 
+/**
+ * @brief Handles zooming and panning of the camera.
+ * 
+ * @param camera Pointer to the camera structure.
+ * @param zoomSpeed Speed of the zoom.
+ */
 void re_zoom_and_pan(Camera2D* camera, float zoomSpeed);
 
+
+/**
+ * @brief  Handles fullscreen mode switching.
+ * 
+ * @param camera Pointer to the camera structure.
+ */
 void re_fullscreen(Camera2D* camera);
 
 #endif

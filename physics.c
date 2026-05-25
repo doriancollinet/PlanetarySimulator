@@ -85,6 +85,7 @@ void ph_2bodies_acceleration(body_t* body1, body_t* body2, float dt) {
 //     printf("Number of interactions : %d\n", cpt);
 // }
 
+// We only compute the interaction between each pair of bodies once, and we apply the action-reaction principle to update the acceleration of both bodies at the same time. We also check for collisions at the same time to avoid a useless passing through the list.
 bool ph_compute_accelerations(generic_list_t* pbodies, float dt, bool check_collisions, body_t** target, ui_info_panel_t* info_panel, generic_stack_t* states) {
     // int cpt = 0;
     // reset acc
@@ -162,6 +163,7 @@ bool ph_compute_accelerations(generic_list_t* pbodies, float dt, bool check_coll
     return false;
 }
 
+// We use a symplectic integrator (Verlet) to update the position and velocity of each body. The trail is updated at the end of the step to avoid a useless passing through the list.
 void ph_compute_physics(generic_list_t* pbodies, float dt, bool update_trail, int trail_length, body_t** target, ui_info_panel_t* info_panel, generic_stack_t* states) {
     // acc(t) + Collision detection
     if (ph_compute_accelerations(pbodies, dt, true, target, info_panel, states)) return;
@@ -202,6 +204,7 @@ void ph_compute_physics(generic_list_t* pbodies, float dt, bool update_trail, in
     }
 }
 
+// We use the formula : x(t) = x0 + v0*t + 0.5*a*t^2, where x0 and v0 are the current position and velocity of the body, a is the current acceleration of the body, and t is the time we want to extrapolate to (the physics accumulator in our case).
 Vector2 ph_get_extrapolated_position(const body_t* b, float t) {
     return (Vector2){
         b->pos.x + b->vel.x * t + 0.5f * b->acc.x * t * t,
@@ -209,6 +212,7 @@ Vector2 ph_get_extrapolated_position(const body_t* b, float t) {
     };
 }
 
+// We update the trail of a body by adding its current position to the trail queue, and we remove the oldest position if the trail is too long. The trail length can be different for each body if the user has chosen to customize it, or it can be the same for all bodies if the user has chosen to use a global trail length. If the user has chosen to have no trail, we do nothing.
 void ph_update_trail(body_t* bcurrent, int trail_length) {
     int length = trail_length;
     if (bcurrent->trail_state == TRAIL_CUSTOM) length = bcurrent->trail_length;
@@ -231,6 +235,7 @@ void ph_update_trail(body_t* bcurrent, int trail_length) {
 
 }
 
+// We compute the total momentum of the system by summing the momentum of each body, which is given by the formula : p = m * v, where m is the mass of the body and v is its velocity. The total momentum is a vector, so we sum the x and y components separately.
 Vector2 ph_momentum(generic_list_t* pbodies) {
     double px = 0;
     double py = 0;
@@ -243,18 +248,19 @@ Vector2 ph_momentum(generic_list_t* pbodies) {
     return (Vector2){(float)px,(float)py};
 }
 
+// We compute the total energy of the system by summing the kinetic energy and the potential energy of each body. The kinetic energy is given by the formula : Ec = 0.5 * m * v^2, where m is the mass of the body
 double ph_energy(generic_list_t* pbodies) {
     double Ec = 0.0;
     double Ep = 0.0;
 
-    // énergie cinétique
+    // kinetic energy
     generic_list_elmt_t* current = generic_list_head(pbodies);
     for (;current != NULL; current=generic_list_next(current)) {
         body_t* bcurrent = (body_t*)generic_list_data(current);
         Ec += 0.5 * bcurrent->mass *(bcurrent->vel.x * bcurrent->vel.x + bcurrent->vel.y * bcurrent->vel.y);
     }
 
-    // énergie potentielle
+    // potential energy
     generic_list_elmt_t* i = generic_list_head(pbodies);
     for (; i != NULL; i = generic_list_next(i)) {
         body_t* bi = (body_t*)generic_list_data(i);

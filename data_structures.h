@@ -29,7 +29,7 @@ typedef struct body {
     Vector2 pos;     // in m
     Vector2 vel;     // in m/s
     float radius;    // in m
-    Vector2 acc;
+    Vector2 acc;     // in m/s^2
     Color color;
     generic_queue_t trail;
     trail_state trail_state;
@@ -41,15 +41,15 @@ typedef struct body {
  * 
  */
 typedef enum {
-    APP_LAUNCHER_MAIN,
-    APP_LAUNCHER_PRESETS,
-    APP_LAUNCHER_FILE,
-    APP_LAUNCHER_SAVE,
+    APP_LAUNCHER_MAIN, // launcher open but no subpanel
+    APP_LAUNCHER_PRESETS, // subpanel presets from launcher is open
+    APP_LAUNCHER_FILE, // subpanel open_file from launcher is open
+    APP_LAUNCHER_SAVE, // subpanel to save a config from launcher is open
     APP_SIMULATION, // simulation is running, no panel is open
     APP_PAUSED, // simulation is paused, no panel is open
-    APP_INFO,
-    APP_EDITTING,
-    APP_ADDING,
+    APP_INFO, //info panel is the last opened panel
+    APP_EDITTING, //info_panel is open as well as its subpanel to edit a body
+    APP_ADDING, //the panel to add a body is open
 } AppState;
 
 /**
@@ -61,7 +61,7 @@ typedef struct {
     float multiplier;              // Current speed of simulation
     int   trail_length;            // Number of displayed dots
     float zoom;                    // Current zoom
-    float max_physics_step_factor; // Maximum factor for calculation step
+    float max_physics_step_factor; // Maximum factor for calculation step (1 -> unaffected)
 } simulation_config_t;
 
 /**

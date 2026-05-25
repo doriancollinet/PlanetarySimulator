@@ -74,6 +74,7 @@ const char* re_text_state(AppState state) {
     }
 }
 
+//Draws a line of text on the screen and moves the cursor to the next line.
 void re_draw_line(const char* text, TextCursor* cursor, Color color) {
     DrawText(text,cursor->x,cursor->y,cursor->fontSize,color);
     cursor->y+=cursor->fontSize*3/2;
@@ -159,6 +160,7 @@ void re_draw_text(generic_list_t* pbodies, Vector2 p0, double E0, double total_t
     }
 }
 
+//Calculates the radius to render for a celestial body, based on its actual radius and the camera zoom level, to ensure visibility.
 float re_get_render_radius(Camera2D camera, body_t* b) {
     float minVisiblePixels = 1.5f; 
     float hierarchyExaggeration = powf(b->radius, 0.4f) * 0.006f;
@@ -172,6 +174,7 @@ float re_get_render_radius(Camera2D camera, body_t* b) {
     return fmaxf(b->radius, targetPixels / camera.zoom);
 }
 
+// Draws all celestial bodies on the screen, with their trails and extrapolated positions based on their velocities, to create a smooth animation effect.
 void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera, float extrapolation_time) {
     generic_list_elmt_t* elem = generic_list_head(pbodies);
     for (; elem != NULL; elem = generic_list_next(elem)) {
@@ -186,6 +189,7 @@ void re_draw2D_elts(generic_list_t* pbodies, Camera2D camera, float extrapolatio
     }
 }
 
+// Handles zooming and panning of the camera based on mouse input, allowing the user to navigate the simulation space intuitively.
 void re_zoom_and_pan(Camera2D* camera, float zoomSpeed) {
     float wheel = GetMouseWheelMove();
     if (wheel != 0) {
@@ -207,6 +211,7 @@ void re_zoom_and_pan(Camera2D* camera, float zoomSpeed) {
     }
 }
 
+// Toggles fullscreen mode and centers the window on the current monitor when the window is resized, ensuring an optimal viewing experience regardless of screen size or resolution.
 void re_fullscreen(Camera2D* camera) {
     if (IsKeyPressed(KEY_F5)) ToggleBorderlessWindowed();
     if (IsWindowResized()) {

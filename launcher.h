@@ -1,7 +1,7 @@
 /**
  * @file launcher.h
  * @brief Starting screen : choice of the configuration before the simulation begins
- *        Three available options : pre-determined configurations, file load or empty simulator
+ *        Three available options : pre-determined configurations, file load or empty simulator. Can also be reopened from the simulation.
  * @date 2026-05-17
  */
 
@@ -38,10 +38,16 @@ typedef struct {
  */
 void ui_launcher_init(ui_launcher_t* l);
 
-/**
- * @brief Updates and draws the launcher.
- * @return true a configuration has been loaded, then the simulation can start
- */
+ /**
+  * @brief Updates and draws the launcher.
+  * 
+  * @param l the launcher panel itself
+  * @param bodies the list of bodies
+  * @param states the stack of states
+  * @param current_config the current parameters of the simulation.
+  * @return true if a configuration has been loaded, then the simulation can start
+  * @return false 
+  */
 bool ui_launcher_update_and_draw(ui_launcher_t* l, generic_list_t* bodies, generic_stack_t* states, simulation_config_t* current_config);
 
 /**
@@ -65,7 +71,7 @@ const char* load_bodies_from_file(const char* path, generic_list_t* bodies, simu
 const char* save_bodies_to_file(const char* filename, generic_list_t* bodies, simulation_config_t* config);
 
 /**
- * @brief Empty and destroys the list of bodies
+ * @brief Empties and destroys the list of bodies
  * @param bodies is the list that must be emptied
  */
 void launcher_clear_bodies(generic_list_t* bodies);

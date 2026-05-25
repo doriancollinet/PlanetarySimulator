@@ -43,6 +43,10 @@ bool ph_compute_accelerations(generic_list_t* pbodies, float dt, bool check_coll
  * @param dt is the time step of the simulation.
  * @param update_trail if true, the trail of each body will be updated.
  * @param trail_length default trail length if not custom.
+ * @param target pointer to the targetted body.
+ * @param info_panel UI info panel.
+ * @param states stack of application states.
+ * @return void
  */
 void ph_compute_physics(generic_list_t* pbodies, float dt, bool update_trail, int trail_length, body_t** target, ui_info_panel_t* info_panel, generic_stack_t* states);
 /**
