@@ -13,7 +13,7 @@ static const char* FIELD_LABELS[UI_FIELD_COUNT] = {
     "Velocity X (m/s) [ex. 0]",
     "Velocity Y (m/s) [ex. 29780]",
     "Radius (m)     [ex. 6.378e6]",
-    "Color [R,G,B or red/blue/green/orange/yellow/purple/white/gray]"
+    "Color [R,G,B or red/blue/green/orange/...]"
 };
 
 static const struct { const char* name; Color color; } COLOR_TABLE[] = {

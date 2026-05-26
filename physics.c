@@ -87,13 +87,11 @@ void ph_2bodies_acceleration(body_t* body1, body_t* body2, float dt) {
 
 // We only compute the interaction between each pair of bodies once, and we apply the action-reaction principle to update the acceleration of both bodies at the same time. We also check for collisions at the same time to avoid a useless passing through the list.
 bool ph_compute_accelerations(generic_list_t* pbodies, float dt, bool check_collisions, body_t** target, ui_info_panel_t* info_panel, generic_stack_t* states) {
-    // int cpt = 0;
     // reset acc
     for (generic_list_elmt_t* e = generic_list_head(pbodies); e != NULL; e = generic_list_next(e)) {
         body_t* be = (body_t*)generic_list_data(e);
         be->acc.x = 0.0;
         be->acc.y = 0.0;
-        // cpt++;
     }
 
     // double boucle optimisée
@@ -150,14 +148,13 @@ bool ph_compute_accelerations(generic_list_t* pbodies, float dt, bool check_coll
             double factor_i = G * bj->mass / r3;
             double factor_j = G * bi->mass / r3;
 
-            // action sur i
+            // j -> i
             bi->acc.x += factor_i * dx;
             bi->acc.y += factor_i * dy;
 
-            // réaction sur j
+            // i -> j
             bj->acc.x -= factor_j * dx;
             bj->acc.y -= factor_j * dy;
-            // cpt++;
         }
     }
     return false;
